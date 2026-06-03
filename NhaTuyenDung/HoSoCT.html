@@ -1,0 +1,469 @@
+<!DOCTYPE html><html lang="vi" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>JobConnect - Hồ sơ công ty</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-container": "#d7a8ff",
+                        "error": "#ba1a1a",
+                        "primary": "#500088",
+                        "on-surface": "#1e1a22",
+                        "surface-bright": "#fff7fe",
+                        "primary-fixed-dim": "#dfb7ff",
+                        "tertiary": "#4e2d00",
+                        "on-tertiary-fixed": "#2b1700",
+                        "on-error-container": "#93000a",
+                        "surface-container": "#f5ebf6",
+                        "surface": "#fff7fe",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-fixed": "#f1dbff",
+                        "on-background": "#1e1a22",
+                        "on-surface-variant": "#4c4452",
+                        "secondary-fixed": "#e9def5",
+                        "on-primary-fixed-variant": "#661aa3",
+                        "surface-container-high": "#efe5f1",
+                        "surface-variant": "#e9dfeb",
+                        "on-tertiary-fixed-variant": "#673d00",
+                        "surface-dim": "#e0d7e2",
+                        "tertiary-fixed-dim": "#faba72",
+                        "primary-container": "#6b21a8",
+                        "on-primary-fixed": "#2d0050",
+                        "on-secondary-container": "#696174",
+                        "outline": "#7e7383",
+                        "secondary": "#635b6e",
+                        "outline-variant": "#cfc2d4",
+                        "secondary-container": "#e9def5",
+                        "surface-tint": "#803abd",
+                        "secondary-fixed-dim": "#cdc2d9",
+                        "on-secondary-fixed": "#1e1929",
+                        "on-error": "#ffffff",
+                        "background": "#fff7fe",
+                        "inverse-on-surface": "#f7eef9",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-container": "#eeaf68",
+                        "on-secondary": "#ffffff",
+                        "inverse-surface": "#342f37",
+                        "inverse-primary": "#dfb7ff",
+                        "surface-container-highest": "#e9dfeb",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed-variant": "#4a4456",
+                        "on-primary": "#ffffff",
+                        "tertiary-container": "#6d4100",
+                        "surface-container-low": "#faf0fc",
+                        "tertiary-fixed": "#ffddbb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "header_height": "64px",
+                        "margin_mobile": "16px",
+                        "margin_desktop": "32px",
+                        "sidebar_width": "240px",
+                        "container_max": "1440px",
+                        "base_unit": "8px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Manrope"],
+                        "label-lg": ["Manrope"],
+                        "body-md": ["Manrope"],
+                        "headline-lg-mobile": ["Manrope"],
+                        "headline-md": ["Manrope"],
+                        "headline-lg": ["Manrope"],
+                        "body-sm": ["Manrope"],
+                        "display-lg": ["Manrope"],
+                        "label-sm": ["Manrope"],
+                        "body-lg": ["Manrope"],
+                        "headline-sm": ["Manrope"]
+                    },
+                    "fontSize": {
+                        "label-md": ["14px", { "lineHeight": "18px", "fontWeight": "500" }],
+                        "label-lg": ["16px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1;
+        }
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: theme('colors.surface');
+        }
+        ::-webkit-scrollbar-thumb {
+            background: theme('colors.outline-variant');
+            border-radius: theme('borderRadius.full');
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: theme('colors.outline');
+        }
+      .nav-active { background: rgba(107, 33, 168, 0.1); color: #500088; font-weight: 700; position: relative; }
+  .nav-active::after { content: ''; position: absolute; right: 0; top: 20%; height: 60%; width: 3px; background: #500088; border-radius: 2px 0 0 2px; }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-body-md h-screen overflow-hidden flex selection:bg-primary-container selection:text-on-primary-container">
+<!-- SideNavBar (from JSON) -->
+<aside class="fixed left-0 top-0 h-screen w-[240px] bg-surface-container dark:bg-surface-container-high border-r border-outline-variant/30 flex flex-col py-6 px-4 z-20 transition-all duration-300 hidden md:flex">
+<!-- Header / Brand -->
+<div class="flex items-center gap-3 mb-8 px-2">
+<div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[24px]">work</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed tracking-tight">JobConnect</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Hệ thống tuyển dụng</p>
+</div>
+</div>
+<!-- CTA -->
+<button class="w-full bg-primary hover:bg-primary/90 text-on-primary font-label-md text-label-md py-3 px-4 rounded-full mb-6 transition-colors shadow-sm flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-[20px]">add</span>
+            Đăng tin tuyển dụng
+        </button>
+<!-- Navigation Tabs -->
+<nav class="fixed left-0 top-0 h-screen w-[240px] bg-surface border-r border-surface-container flex flex-col py-6 px-4 z-50">
+
+  <!-- Logo -->
+  <div class="flex items-center gap-2 px-3 mb-8">
+    <svg width="44" height="44" viewBox="0 0 100 160" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+      <ellipse cx="52" cy="80" rx="38" ry="50" fill="#7C3AED" transform="rotate(-10, 52, 80)"/>
+      <path d="M 20 110 Q 5 130 0 145 Q 18 128 35 120 Z" fill="#7C3AED"/>
+      <path d="M 52 70 Q 85 55 95 65 Q 78 72 60 80 Z" fill="#7C3AED"/>
+      <path d="M 55 72 Q 82 60 90 67 Q 74 72 60 78 Z" fill="#5B21B6"/>
+      <circle cx="60" cy="42" r="22" fill="#7C3AED"/>
+      <path d="M 78 40 L 94 36 L 80 46 Z" fill="#7C3AED"/>
+      <path d="M 79 39 L 91 36 L 80 43 Z" fill="#5B21B6"/>
+      <circle cx="66" cy="38" r="8" fill="white"/>
+      <circle cx="68" cy="38" r="5" fill="#7C3AED"/>
+      <circle cx="70" cy="36" r="1.5" fill="white"/>
+      <ellipse cx="44" cy="88" rx="18" ry="26" fill="white" opacity="0.92"/>
+      <path d="M 32 105 Q 44 118 58 108 Q 50 125 35 120 Z" fill="white" opacity="0.7"/>
+    </svg>
+    <div>
+      <h1 style="font-family:'Be Vietnam Pro',sans-serif; font-size:17px; font-weight:900; color:#7C3AED; letter-spacing:2.5px; line-height:1.1;">VIECJOB</h1>
+      <p class="font-label-sm text-label-sm text-on-surface-variant" style="font-size:11px;">Hệ thống tuyển dụng</p>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <ul class="flex-1 flex flex-col gap-0.5 overflow-y-auto">
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TongQuan.html">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="font-body-md text-body-md">Tổng quan</span>
+    </a></li>
+    <li><a class="nav-active flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors" href="HoSoCT.html">
+      <span class="material-symbols-outlined fill" style="color:#500088">business</span>
+      <span class="font-body-md text-body-md">Hồ sơ công ty</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="DangTin.html">
+      <span class="material-symbols-outlined">add_box</span>
+      <span class="font-body-md text-body-md">Đăng tin tuyển dụng</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="QLTinDang.html">
+      <span class="material-symbols-outlined">list_alt</span>
+      <span class="font-body-md text-body-md">Quản lý tin đăng</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="DSUV.html">
+      <span class="material-symbols-outlined">groups</span>
+      <span class="font-body-md text-body-md">Danh sách ứng viên</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TinNhan.html">
+      <span class="material-symbols-outlined">chat</span>
+      <span class="font-body-md text-body-md">Tin nhắn</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="LichPhongVan.html">
+      <span class="material-symbols-outlined">calendar_month</span>
+      <span class="font-body-md text-body-md">Lịch phỏng vấn</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TK_BC.html">
+      <span class="material-symbols-outlined">bar_chart</span>
+      <span class="font-body-md text-body-md">Thống kê &amp; Báo cáo</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="CaiDat.html">
+      <span class="material-symbols-outlined">settings</span>
+      <span class="font-body-md text-body-md">Cài đặt &amp; Phân quyền</span>
+    </a></li>
+  </ul>
+
+  <!-- Footer Profile -->
+  <div class="mt-auto pt-4 border-t border-surface-container">
+    <a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="#">
+      <img src="https://i.pravatar.cc/40?img=12" alt="Alex" class="w-8 h-8 rounded-full object-cover border border-outline-variant" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <span class="w-8 h-8 rounded-full bg-secondary-container items-center justify-center text-secondary font-bold text-sm hidden">A</span>
+      <span class="font-body-md text-body-md">Alex</span>
+    </a>
+  </div>
+</nav>
+<!-- Footer / User -->
+<div class="pt-4 mt-4 border-t border-outline-variant/30">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-outline-variant hover:bg-primary-container/10 dark:hover:bg-primary-container/20 transition-colors font-label-md text-label-md w-full" href="#">
+<span class="material-symbols-outlined text-[24px]">account_circle</span>
+<span class="flex-1 text-left truncate">Alex</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex-1 flex flex-col md:ml-[240px] h-screen bg-surface-container-low transition-all duration-300">
+<!-- TopNavBar (from JSON) -->
+<header class="fixed top-0 right-0 h-[64px] left-[240px] bg-surface/80 backdrop-blur-md flex items-center justify-end px-8 w-[calc(100%-240px)] z-40 border-b border-surface-container">
+  <div class="flex items-center gap-3">
+    <button class="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant transition-colors relative">
+      <span class="material-symbols-outlined">notifications</span>
+      <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
+    </button>
+    <img src="https://i.pravatar.cc/40?img=12" alt="Alex Profile" class="w-9 h-9 rounded-full object-cover border-2 border-outline-variant" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <span class="w-9 h-9 rounded-full bg-secondary-container items-center justify-center text-secondary font-bold hidden">A</span>
+  </div>
+</header>
+<!-- Scrollable Content Canvas -->
+<main class="flex-1 overflow-y-auto pt-[80px] pb-[100px] px-margin_mobile md:px-margin_desktop w-full max-w-[1200px] mx-auto">
+<div class="flex flex-col lg:flex-row gap-gutter">
+<!-- Left Column: Main Info -->
+<div class="flex-1 space-y-gutter">
+<!-- Thông tin cơ bản Card -->
+<section class="bg-surface rounded-[16px] shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-outline-variant/20 p-6 overflow-hidden relative">
+<div class="flex items-center justify-between mb-6">
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">domain</span>
+                                Thông tin cơ bản
+                            </h3>
+</div>
+<div class="flex flex-col sm:flex-row gap-8 items-start">
+<!-- Logo Upload -->
+<div class="flex flex-col items-center gap-3 shrink-0">
+<div class="w-[120px] h-[120px] rounded-full bg-surface-variant border-2 border-dashed border-outline-variant flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-primary-container/5 transition-all group relative overflow-hidden">
+<span class="material-symbols-outlined text-[32px] text-outline group-hover:text-primary mb-1">add_photo_alternate</span>
+<span class="font-label-sm text-label-sm text-outline group-hover:text-primary">Tải logo</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-center max-w-[120px]">JPG, PNG <br> Tối đa 2MB</span>
+</div>
+<!-- Inputs -->
+<div class="flex-1 w-full grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+<div class="col-span-1 md:col-span-2">
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Tên công ty *</label>
+<input class="w-full h-11 px-4 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-on-surface transition-colors" placeholder="Nhập tên công ty" type="text" value="TechNova Solutions">
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Lĩnh vực hoạt động</label>
+<input class="w-full h-11 px-4 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-on-surface transition-colors" placeholder="VD: Bán lẻ, IT..." type="text" value="Công nghệ thông tin / Phần mềm">
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Quy mô công ty</label>
+<div class="relative">
+<select class="w-full h-11 px-4 pr-10 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-on-surface appearance-none transition-colors">
+<option>100 - 499 nhân viên</option>
+<option>10 - 99 nhân viên</option>
+<option>500 - 999 nhân viên</option>
+<option>1000+ nhân viên</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none">expand_more</span>
+</div>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Website</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">language</span>
+<input class="w-full h-11 pl-10 pr-4 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-on-surface transition-colors" placeholder="https://..." type="url" value="https://technova.vn">
+</div>
+</div>
+<div class="col-span-1 md:col-span-2">
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Địa chỉ trụ sở chính</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-[14px] text-outline text-[18px]">location_on</span>
+<input class="w-full h-11 pl-10 pr-4 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-on-surface transition-colors" placeholder="Nhập địa chỉ đầy đủ" type="text" value="Tòa nhà Bitexco, Quận 1, TP. Hồ Chí Minh">
+</div>
+</div>
+<div class="col-span-1 md:col-span-2">
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Mô tả ngắn gọn về công ty</label>
+<textarea class="w-full p-4 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-on-surface transition-colors resize-none" placeholder="Giới thiệu về tầm nhìn, sứ mệnh..." rows="4">TechNova là một trong những công ty hàng đầu về giải pháp phần mềm doanh nghiệp, hướng tới việc chuyển đổi số toàn diện cho các tổ chức tại Đông Nam Á.</textarea>
+</div>
+</div>
+</div>
+</section>
+<!-- Văn hóa & Môi trường Card -->
+<section class="bg-surface rounded-[16px] shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-outline-variant/20 p-6">
+<div class="flex items-center justify-between mb-6">
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">diversity_3</span>
+                                Văn hóa &amp; Môi trường làm việc
+                            </h3>
+</div>
+<div class="space-y-6">
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Giới thiệu về môi trường làm việc</label>
+<textarea class="w-full p-4 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-on-surface transition-colors resize-none" placeholder="Mô tả văn hóa công ty, phúc lợi..." rows="3">Môi trường trẻ trung, năng động. Đề cao tính sáng tạo và work-life balance. Văn phòng mở hiện đại với đầy đủ tiện nghi giải trí.</textarea>
+</div>
+<div>
+<div class="flex items-center justify-between mb-3">
+<label class="block font-label-sm text-label-sm text-on-surface-variant">Hình ảnh văn phòng / Hoạt động (Tối đa 3 ảnh)</label>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<!-- Image 1 -->
+<div class="aspect-video bg-surface-variant rounded-lg relative overflow-hidden group border border-outline-variant/50">
+<div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&amp;fit=crop&amp;q=80&amp;w=600')] bg-cover bg-center" data-alt="A bright, modern open-plan office space featuring minimalist white desks, ergonomic chairs, and large floor-to-ceiling windows letting in abundant natural light. The aesthetic is clean, corporate, and tech-forward, matching the bright, sophisticated light-mode UI style with subtle warm accents from indoor plants."></div>
+<div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+<button class="w-8 h-8 rounded-full bg-error text-white flex items-center justify-center hover:bg-error/90 transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Image 2 -->
+<div class="aspect-video bg-surface-variant rounded-lg relative overflow-hidden group border border-outline-variant/50">
+<div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&amp;fit=crop&amp;q=80&amp;w=600')] bg-cover bg-center" data-alt="A diverse group of young professionals collaborating around a modern wooden table in a well-lit, contemporary meeting room. The scene is energetic and collaborative, featuring crisp details, bright corporate lighting, and a clean modern aesthetic that aligns with a professional HR platform's visual identity."></div>
+<div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+<button class="w-8 h-8 rounded-full bg-error text-white flex items-center justify-center hover:bg-error/90 transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Add Image Button -->
+<div class="aspect-video bg-surface rounded-lg border-2 border-dashed border-outline-variant flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-primary-container/5 transition-all text-outline hover:text-primary">
+<span class="material-symbols-outlined text-[28px] mb-1">add_circle</span>
+<span class="font-label-sm text-label-sm">Thêm ảnh</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Settings & Team -->
+<div class="w-full lg:w-[400px] flex flex-col gap-gutter shrink-0">
+<!-- Email nhận hồ sơ Card -->
+<section class="bg-surface rounded-[16px] shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-outline-variant/20 p-6">
+<div class="flex items-center justify-between mb-5">
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">mail</span>
+                                Email nhận hồ sơ
+                            </h3>
+</div>
+<div class="space-y-4">
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Email chính *</label>
+<input class="w-full h-11 px-4 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-on-surface transition-colors bg-surface-variant/30 text-on-surface-variant" readonly="" type="email" value="hr@technova.vn">
+<p class="font-body-sm text-[11px] text-on-surface-variant mt-1 italic">Thay đổi trong cài đặt tài khoản</p>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Email phụ (CC)</label>
+<input class="w-full h-11 px-4 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-on-surface transition-colors" placeholder="Ví dụ: manager@company.com" type="email">
+</div>
+<div class="pt-2">
+<label class="flex items-center justify-between cursor-pointer group">
+<div class="pr-4">
+<span class="block font-label-md text-label-md text-on-surface mb-0.5">Thông báo ứng viên mới</span>
+<span class="block font-body-sm text-body-sm text-on-surface-variant">Nhận email ngay khi có lượt nộp CV</span>
+</div>
+<div class="relative">
+<input checked="" class="sr-only peer" type="checkbox">
+<div class="w-11 h-6 bg-surface-variant rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</div>
+</label>
+</div>
+</div>
+</section>
+<!-- Quản lý tài khoản Card -->
+<section class="bg-surface rounded-[16px] shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-outline-variant/20 p-0 overflow-hidden flex flex-col max-h-[500px]">
+<div class="p-5 border-b border-outline-variant/30 flex items-center justify-between bg-surface-container-lowest/50 backdrop-blur-sm sticky top-0 z-10">
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">manage_accounts</span>
+                                Quản lý tài khoản
+                            </h3>
+<button class="text-primary hover:bg-primary-container/20 p-1.5 rounded-full transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-variant/30 border-b border-outline-variant/30">
+<tr>
+<th class="py-3 px-5 font-label-sm text-label-sm text-on-surface-variant w-1/2">Thành viên</th>
+<th class="py-3 px-5 font-label-sm text-label-sm text-on-surface-variant w-1/3">Vai trò</th>
+<th class="py-3 px-5 font-label-sm text-label-sm text-on-surface-variant w-12 text-center"></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/20 font-body-sm text-body-sm">
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="py-3 px-5">
+<div class="font-label-md text-label-md text-on-surface truncate max-w-[120px]">Nguyễn Văn A</div>
+<div class="text-on-surface-variant truncate max-w-[120px] text-[12px]">a.nguyen@tec...</div>
+</td>
+<td class="py-3 px-5">
+<span class="inline-flex items-center px-2 py-1 rounded-full bg-primary-container/20 text-primary font-label-sm text-[11px]">Admin</span>
+</td>
+<td class="py-3 px-5 text-center">
+<!-- Current user, cannot delete -->
+</td>
+</tr>
+<tr class="hover:bg-surface-container-lowest transition-colors">
+<td class="py-3 px-5">
+<div class="font-label-md text-label-md text-on-surface truncate max-w-[120px]">Trần Thị B</div>
+<div class="text-on-surface-variant truncate max-w-[120px] text-[12px]">b.tran@techn...</div>
+</td>
+<td class="py-3 px-5">
+<div class="relative group cursor-pointer">
+<span class="flex items-center justify-between text-on-surface">Editor <span class="material-symbols-outlined text-[16px] text-outline">arrow_drop_down</span></span>
+</div>
+</td>
+<td class="py-3 px-5 text-center">
+<button class="text-outline hover:text-error transition-colors p-1 rounded-full hover:bg-error-container/20">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 border-t border-outline-variant/30 bg-surface-container-lowest/50 mt-auto">
+<button class="w-full py-2.5 px-4 rounded-full border border-outline text-on-surface font-label-md text-label-md hover:border-primary hover:text-primary hover:bg-primary-container/5 transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+                                Thêm thành viên
+                            </button>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- Floating Action Bar (Save Changes) -->
+<div class="fixed bottom-0 right-0 left-0 md:left-[240px] bg-surface border-t border-outline-variant/20 p-4 px-margin_mobile md:px-margin_desktop flex justify-end gap-3 z-10 shadow-[0_-4px_16px_rgba(0,0,0,0.02)]">
+<button class="py-2.5 px-6 rounded-full font-label-md text-label-md text-on-surface hover:bg-surface-variant transition-colors">
+                Hủy
+            </button>
+<button class="py-2.5 px-6 rounded-full font-label-md text-label-md bg-primary text-on-primary hover:bg-primary/90 transition-colors shadow-sm flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">save</span>
+                Lưu thay đổi
+            </button>
+</div>
+</div>
+
+
+</body></html>

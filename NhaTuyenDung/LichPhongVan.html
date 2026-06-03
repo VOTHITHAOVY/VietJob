@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html class="light" lang="vi">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>JobConnect - Lịch phỏng vấn</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@900&display=swap" rel="stylesheet">
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "on-primary-container": "#d7a8ff","error": "#ba1a1a","primary": "#500088","on-surface": "#1e1a22",
+          "surface-bright": "#fff7fe","primary-fixed-dim": "#dfb7ff","tertiary": "#4e2d00",
+          "on-tertiary-fixed": "#2b1700","on-error-container": "#93000a","surface-container": "#f5ebf6",
+          "surface": "#fff7fe","surface-container-lowest": "#ffffff","primary-fixed": "#f1dbff",
+          "on-background": "#1e1a22","on-surface-variant": "#4c4452","secondary-fixed": "#e9def5",
+          "on-primary-fixed-variant": "#661aa3","surface-container-high": "#efe5f1",
+          "surface-variant": "#e9dfeb","on-tertiary-fixed-variant": "#673d00","surface-dim": "#e0d7e2",
+          "tertiary-fixed-dim": "#faba72","primary-container": "#6b21a8","on-primary-fixed": "#2d0050",
+          "on-secondary-container": "#696174","outline": "#7e7383","secondary": "#635b6e",
+          "outline-variant": "#cfc2d4","secondary-container": "#e9def5","surface-tint": "#803abd",
+          "secondary-fixed-dim": "#cdc2d9","on-secondary-fixed": "#1e1929","on-error": "#ffffff",
+          "background": "#fff7fe","inverse-on-surface": "#f7eef9","error-container": "#ffdad6",
+          "on-tertiary-container": "#eeaf68","on-secondary": "#ffffff","inverse-surface": "#342f37",
+          "inverse-primary": "#dfb7ff","surface-container-highest": "#e9dfeb","on-tertiary": "#ffffff",
+          "on-secondary-fixed-variant": "#4a4456","on-primary": "#ffffff","tertiary-container": "#6d4100",
+          "surface-container-low": "#faf0fc","tertiary-fixed": "#ffddbb"
+        },
+        borderRadius: { "DEFAULT": "0.25rem","lg": "0.5rem","xl": "0.75rem","2xl": "1rem","full": "9999px" },
+        spacing: { "header_height": "64px","margin_mobile": "16px","margin_desktop": "32px","sidebar_width": "240px","container_max": "1440px","base_unit": "8px","gutter": "24px" },
+        fontFamily: { "label-md": ["Manrope"],"label-lg": ["Manrope"],"body-md": ["Manrope"],"headline-lg-mobile": ["Manrope"],"headline-md": ["Manrope"],"headline-lg": ["Manrope"],"body-sm": ["Manrope"],"display-lg": ["Manrope"],"label-sm": ["Manrope"],"body-lg": ["Manrope"],"headline-sm": ["Manrope"] },
+        fontSize: {
+          "label-md": ["14px", { lineHeight: "18px", fontWeight: "500" }],
+          "label-lg": ["16px", { lineHeight: "20px", fontWeight: "500" }],
+          "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+          "headline-lg-mobile": ["28px", { lineHeight: "36px", fontWeight: "700" }],
+          "headline-md": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+          "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "700" }],
+          "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+          "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "800" }],
+          "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }],
+          "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
+          "headline-sm": ["20px", { lineHeight: "28px", fontWeight: "700" }]
+        }
+      }
+    }
+  }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .elevation-1 { box-shadow: 0 4px 24px -8px rgba(30, 26, 34, 0.08); }
+  .nav-active { background: rgba(107, 33, 168, 0.1); color: #500088; font-weight: 700; position: relative; }
+  .nav-active::after { content: ''; position: absolute; right: 0; top: 20%; height: 60%; width: 3px; background: #500088; border-radius: 2px 0 0 2px; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cfc2d4; border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: #7e7383; }
+</style>
+</head>
+<body class="bg-surface text-on-surface font-body-md antialiased overflow-x-hidden min-h-screen">
+
+<!-- SIDEBAR - GIỐNG HỆT TRANG TỔNG QUAN -->
+<nav class="fixed left-0 top-0 h-screen w-[240px] bg-surface border-r border-surface-container flex flex-col py-6 px-4 z-50">
+
+  <!-- Logo -->
+  <div class="flex items-center gap-2 px-3 mb-8">
+    <svg width="44" height="44" viewBox="0 0 100 160" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+      <ellipse cx="52" cy="80" rx="38" ry="50" fill="#7C3AED" transform="rotate(-10, 52, 80)"/>
+      <path d="M 20 110 Q 5 130 0 145 Q 18 128 35 120 Z" fill="#7C3AED"/>
+      <path d="M 52 70 Q 85 55 95 65 Q 78 72 60 80 Z" fill="#7C3AED"/>
+      <path d="M 55 72 Q 82 60 90 67 Q 74 72 60 78 Z" fill="#5B21B6"/>
+      <circle cx="60" cy="42" r="22" fill="#7C3AED"/>
+      <path d="M 78 40 L 94 36 L 80 46 Z" fill="#7C3AED"/>
+      <path d="M 79 39 L 91 36 L 80 43 Z" fill="#5B21B6"/>
+      <circle cx="66" cy="38" r="8" fill="white"/>
+      <circle cx="68" cy="38" r="5" fill="#7C3AED"/>
+      <circle cx="70" cy="36" r="1.5" fill="white"/>
+      <ellipse cx="44" cy="88" rx="18" ry="26" fill="white" opacity="0.92"/>
+      <path d="M 32 105 Q 44 118 58 108 Q 50 125 35 120 Z" fill="white" opacity="0.7"/>
+    </svg>
+    <div>
+      <h1 style="font-family:'Be Vietnam Pro',sans-serif; font-size:17px; font-weight:900; color:#7C3AED; letter-spacing:2.5px; line-height:1.1;">VIECJOB</h1>
+      <p class="font-label-sm text-label-sm text-on-surface-variant" style="font-size:11px;">Hệ thống tuyển dụng</p>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <ul class="flex-1 flex flex-col gap-0.5 overflow-y-auto">
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TongQuan.html">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="font-body-md text-body-md">Tổng quan</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="HoSoCT.html">
+      <span class="material-symbols-outlined">business</span>
+      <span class="font-body-md text-body-md">Hồ sơ công ty</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="DangTin.html">
+      <span class="material-symbols-outlined">add_box</span>
+      <span class="font-body-md text-body-md">Đăng tin tuyển dụng</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="QLTinDang.html">
+      <span class="material-symbols-outlined">list_alt</span>
+      <span class="font-body-md text-body-md">Quản lý tin đăng</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="DSUV.html">
+      <span class="material-symbols-outlined">groups</span>
+      <span class="font-body-md text-body-md">Danh sách ứng viên</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TinNhan.html">
+      <span class="material-symbols-outlined">chat</span>
+      <span class="font-body-md text-body-md">Tin nhắn</span>
+    </a></li>
+    <li><a class="nav-active flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors" href="LichPhongVan.html">
+      <span class="material-symbols-outlined fill" style="color:#500088">calendar_month</span>
+      <span class="font-body-md text-body-md">Lịch phỏng vấn</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TK_BC.html">
+      <span class="material-symbols-outlined">bar_chart</span>
+      <span class="font-body-md text-body-md">Thống kê &amp; Báo cáo</span>
+    </a></li>
+    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="CaiDat.html">
+      <span class="material-symbols-outlined">settings</span>
+      <span class="font-body-md text-body-md">Cài đặt &amp; Phân quyền</span>
+    </a></li>
+  </ul>
+
+  <!-- Footer Profile -->
+  <div class="mt-auto pt-4 border-t border-surface-container">
+    <a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="#">
+      <img src="https://i.pravatar.cc/40?img=12" alt="Alex" class="w-8 h-8 rounded-full object-cover border border-outline-variant" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <span class="w-8 h-8 rounded-full bg-secondary-container items-center justify-center text-secondary font-bold text-sm hidden">A</span>
+      <span class="font-body-md text-body-md">Alex</span>
+    </a>
+  </div>
+</nav>
+
+<!-- TOPBAR - GIỐNG HỆT TRANG TỔNG QUAN -->
+<header class="fixed top-0 right-0 h-[64px] left-[240px] bg-surface/80 backdrop-blur-md flex items-center justify-end px-8 w-[calc(100%-240px)] z-40 border-b border-surface-container">
+  <div class="flex items-center gap-3">
+    <button class="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant transition-colors relative">
+      <span class="material-symbols-outlined">notifications</span>
+      <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
+    </button>
+    <img src="https://i.pravatar.cc/40?img=12" alt="Alex Profile" class="w-9 h-9 rounded-full object-cover border-2 border-outline-variant" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <span class="w-9 h-9 rounded-full bg-secondary-container items-center justify-center text-secondary font-bold hidden">A</span>
+  </div>
+</header>
+
+<!-- MAIN CONTENT - LỊCH PHỎNG VẤN -->
+<main class="ml-[240px] mt-[64px] p-8 min-h-[calc(100vh-64px)] flex flex-col gap-8">
+
+  <!-- Page Header -->
+  <div>
+    <h2 class="font-headline-lg text-headline-lg text-on-surface">Lịch phỏng vấn</h2>
+    <p class="font-body-lg text-body-lg text-on-surface-variant mt-1">Quản lý và sắp xếp các cuộc phỏng vấn với ứng viên.</p>
+  </div>
+
+  <!-- 2-Column Layout -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- Left Column: Calendar (7/12) -->
+    <div class="lg:col-span-7 bg-surface-container-lowest rounded-2xl elevation-1 p-6">
+      
+      <!-- Calendar Header -->
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-4">
+          <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Tháng 10, 2023</h3>
+          <div class="flex items-center bg-surface-container-low rounded-lg p-1">
+            <button class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-surface-variant text-on-surface-variant transition-colors">
+              <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+            </button>
+            <button class="px-3 font-label-sm text-label-sm text-on-surface">Hôm nay</button>
+            <button class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-surface-variant text-on-surface-variant transition-colors">
+              <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+            </button>
+          </div>
+        </div>
+        <button class="h-9 px-4 rounded-lg border border-outline-variant text-on-surface font-label-sm text-label-sm hover:bg-surface-variant flex items-center gap-2 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">filter_list</span> Bộ lọc
+        </button>
+      </div>
+      
+      <!-- Calendar Grid -->
+      <div class="w-full">
+        <!-- Days of week -->
+        <div class="grid grid-cols-7 gap-2 mb-2 text-center">
+          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase">T2</div>
+          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase">T3</div>
+          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase">T4</div>
+          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase">T5</div>
+          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase">T6</div>
+          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase text-error">T7</div>
+          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase text-error">CN</div>
+        </div>
+        
+        <!-- Dates -->
+        <div class="grid grid-cols-7 gap-2">
+          <!-- Empty days -->
+          <div class="aspect-square p-1"></div><div class="aspect-square p-1"></div>
+          <!-- Day 1 -->
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">1</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">2</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group bg-surface-container-low">
+            <span class="font-body-md text-body-md text-on-surface">3</span>
+            <div class="flex gap-1 mt-auto pb-2"><div class="w-1.5 h-1.5 rounded-full bg-primary-container"></div></div>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">4</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface text-error">5</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface text-error">6</span>
+          </div>
+          <!-- Row 2 -->
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group bg-surface-container-low">
+            <span class="font-body-md text-body-md text-on-surface">7</span>
+            <div class="flex gap-1 mt-auto pb-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-tertiary"></div>
+              <div class="w-1.5 h-1.5 rounded-full bg-primary-container"></div>
+            </div>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">8</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">9</span>
+          </div>
+          <!-- Selected day -->
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 cursor-pointer transition-colors relative group bg-primary shadow-md shadow-primary/20">
+            <span class="font-body-md text-body-md text-on-primary font-bold">10</span>
+            <div class="flex gap-1 mt-auto pb-2">
+              <div class="w-1.5 h-1.5 rounded-full bg-surface-bright"></div>
+              <div class="w-1.5 h-1.5 rounded-full bg-surface-bright"></div>
+              <div class="w-1.5 h-1.5 rounded-full bg-surface-bright"></div>
+            </div>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">11</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface text-error">12</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface text-error">13</span>
+          </div>
+          <!-- Row 3 -->
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">14</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">15</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group bg-surface-container-low">
+            <span class="font-body-md text-body-md text-on-surface">16</span>
+            <div class="flex gap-1 mt-auto pb-2"><div class="w-1.5 h-1.5 rounded-full bg-primary-container"></div></div>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">17</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">18</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface text-error">19</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface text-error">20</span>
+          </div>
+          <!-- Row 4 -->
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">21</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">22</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">23</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">24</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface">25</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface text-error">26</span>
+          </div>
+          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
+            <span class="font-body-md text-body-md text-on-surface text-error">27</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Form + List (5/12) -->
+    <div class="lg:col-span-5 flex flex-col gap-6">
+      
+      <!-- Form: Thêm lịch phỏng vấn -->
+      <div class="bg-surface-container-lowest rounded-2xl elevation-1 p-6">
+        <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-5 flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">event_available</span> Thêm lịch phỏng vấn
+        </h3>
+        <form class="space-y-4">
+          <div>
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ứng viên</label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+              <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" placeholder="Tìm tên hoặc email ứng viên" type="text">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ngày</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none">calendar_today</span>
+                <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors cursor-pointer" type="text" value="10/10/2023">
+              </div>
+            </div>
+            <div>
+              <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Giờ</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none">schedule</span>
+                <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors cursor-pointer" type="text" value="09:00">
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Hình thức</label>
+            <div class="flex bg-surface-variant rounded-lg p-1">
+              <button class="flex-1 py-1.5 rounded-md font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" type="button">Trực tiếp</button>
+              <button class="flex-1 py-1.5 rounded-md bg-surface-container-lowest shadow-sm font-label-sm text-label-sm text-primary font-bold transition-colors" type="button">Video call</button>
+            </div>
+          </div>
+          <div>
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Link phòng họp (Google Meet, Zoom...)</label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">link</span>
+              <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" placeholder="https://meet.google.com/..." type="url">
+            </div>
+          </div>
+          <div>
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ghi chú cho ứng viên</label>
+            <textarea class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none" placeholder="Nội dung cần chuẩn bị..." rows="2"></textarea>
+          </div>
+          <div class="pt-2">
+            <button class="w-full bg-primary text-on-primary font-label-md text-label-md py-3 rounded-full hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98]" type="button">
+              Xác nhận lịch hẹn
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- List: Lịch hẹn hôm nay -->
+      <div class="bg-surface-container-lowest rounded-2xl elevation-1 p-6">
+        <div class="flex items-center justify-between mb-5">
+          <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Lịch hẹn hôm nay</h3>
+          <span class="bg-primary-container/20 text-primary px-2 py-0.5 rounded-md font-label-sm text-label-sm">3 lịch</span>
+        </div>
+        <div class="space-y-4">
+          <!-- Item 1 -->
+          <div class="flex items-start gap-4 pb-4 border-b border-surface-variant last:border-0 last:pb-0">
+            <div class="w-14 text-center mt-1">
+              <div class="font-label-lg text-label-lg text-on-surface font-bold">09:00</div>
+              <div class="font-label-sm text-label-sm text-on-surface-variant">45 ph</div>
+            </div>
+            <div class="flex-1">
+              <h4 class="font-label-md text-label-md text-on-surface font-bold">Nguyễn Văn A</h4>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mb-2 flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">videocam</span> Video call (Vòng 1)
+              </p>
+              <button class="px-4 py-1.5 rounded-full border border-primary text-primary font-label-sm text-label-sm hover:bg-primary/5 transition-colors">
+                Gửi kết quả
+              </button>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-primary-container">
+              <span class="material-symbols-outlined text-[18px]">more_vert</span>
+            </div>
+          </div>
+          <!-- Item 2 -->
+          <div class="flex items-start gap-4 pb-4 border-b border-surface-variant last:border-0 last:pb-0">
+            <div class="w-14 text-center mt-1">
+              <div class="font-label-lg text-label-lg text-on-surface font-bold">14:30</div>
+              <div class="font-label-sm text-label-sm text-on-surface-variant">60 ph</div>
+            </div>
+            <div class="flex-1">
+              <h4 class="font-label-md text-label-md text-on-surface font-bold">Trần Thị B</h4>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mb-2 flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">apartment</span> Trực tiếp (Phòng họp 2)
+              </p>
+              <button class="px-4 py-1.5 rounded-full border border-primary text-primary font-label-sm text-label-sm hover:bg-primary/5 transition-colors">
+                Gửi kết quả
+              </button>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-primary-container">
+              <span class="material-symbols-outlined text-[18px]">more_vert</span>
+            </div>
+          </div>
+          <!-- Item 3 (Cancelled) -->
+          <div class="flex items-start gap-4 pb-4 border-b border-surface-variant last:border-0 last:pb-0 opacity-60">
+            <div class="w-14 text-center mt-1">
+              <div class="font-label-lg text-label-lg text-on-surface font-bold line-through">16:00</div>
+            </div>
+            <div class="flex-1">
+              <h4 class="font-label-md text-label-md text-on-surface font-bold">Lê Văn C</h4>
+              <p class="font-body-sm text-body-sm text-error mb-2 flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">cancel</span> Đã hủy bởi ứng viên
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>
