@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onboarding</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #f5ebf6; font-family: 'Manrope', sans-serif; color: #1e1a22; min-height: 100vh; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; line-height: 1; }
+.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+/* ── Layout ── */
+.page { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; display: flex; flex-direction: column; gap: 24px; }
+
+/* ── Stat cards ── */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.stat-card {
+  background: white; border-radius: 16px; padding: 18px 20px;
+  border: 1.5px solid #e9dfeb; display: flex; flex-direction: column; gap: 6px;
+  transition: box-shadow .18s;
+}
+.stat-card:hover { box-shadow: 0 4px 16px rgba(80,0,136,.1); }
+.stat-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+.stat-val { font-size: 28px; font-weight: 800; color: #500088; line-height: 1; }
+.stat-label { font-size: 12px; color: #7e7383; font-weight: 500; }
+
+/* ── Search / filter ── */
+.toolbar {
+  background: white; border-radius: 14px; padding: 12px 16px;
+  border: 1.5px solid #e9dfeb; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+}
+.search-wrap { position: relative; flex: 1; min-width: 200px; }
+.search-wrap input {
+  width: 100%; padding: 8px 13px 8px 36px; border-radius: 10px;
+  border: 1.5px solid #cfc2d4; font-size: 13px; font-family: 'Manrope', sans-serif;
+  outline: none; color: #1e1a22; transition: border-color .15s;
+}
+.search-wrap input:focus { border-color: #500088; }
+.search-wrap input::placeholder { color: #b0a8b8; }
+.s-icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: #7e7383; font-size: 19px; pointer-events: none; }
+.f-sel-wrap { position: relative; }
+.f-sel { appearance: none; padding: 8px 30px 8px 12px; border-radius: 10px; border: 1.5px solid #cfc2d4; font-size: 13px; font-family: 'Manrope', sans-serif; color: #1e1a22; background: white; cursor: pointer; outline: none; transition: border-color .15s; }
+.f-sel:focus { border-color: #500088; }
+.f-sel-icon { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #7e7383; font-size: 17px; }
+
+/* ── Employee cards ── */
+.emp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+.emp-card {
+  background: white; border-radius: 18px; border: 1.5px solid #e9dfeb;
+  overflow: hidden; transition: box-shadow .2s, border-color .2s;
+  display: flex; flex-direction: column;
+}
+.emp-card:hover { box-shadow: 0 8px 28px rgba(80,0,136,.12); border-color: rgba(80,0,136,.3); }
+.emp-card-header { padding: 18px 18px 14px; display: flex; gap: 14px; align-items: flex-start; }
+.emp-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2.5px solid #e9dfeb; flex-shrink: 0; }
+.emp-avatar-placeholder { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; flex-shrink: 0; border: 2.5px solid #e9dfeb; }
+.emp-name { font-size: 15px; font-weight: 800; color: #1e1a22; }
+.emp-role { font-size: 12px; color: #7e7383; margin-top: 2px; }
+.emp-meta { font-size: 11px; color: #b0a8b8; margin-top: 3px; display: flex; align-items: center; gap: 4px; }
+
+/* ── Progress bar ── */
+.prog-wrap { padding: 0 18px 14px; }
+.prog-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.prog-label span { font-size: 12px; font-weight: 600; color: #7e7383; }
+.prog-label strong { font-size: 14px; font-weight: 800; color: #500088; }
+.prog-track { height: 8px; background: #f0ebf5; border-radius: 999px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #500088, #7c3aed); transition: width .5s ease; }
+.prog-fill.done { background: linear-gradient(90deg, #16a34a, #22c55e); }
+
+/* ── Checklist groups ── */
+.checklist-section { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 8px; }
+.group-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; border-radius: 10px; cursor: pointer; transition: background .15s;
+  border: 1px solid #f0ebf5;
+}
+.group-header:hover { background: #faf5ff; }
+.group-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #1e1a22; }
+.group-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.group-items { display: none; flex-direction: column; gap: 1px; padding: 4px 0 0 4px; }
+.group-items.open { display: flex; }
+.check-item {
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px;
+  cursor: pointer; transition: background .12s; user-select: none;
+}
+.check-item:hover { background: #faf5ff; }
+.check-item input[type="checkbox"] { display: none; }
+.check-box {
+  width: 18px; height: 18px; border-radius: 5px; border: 2px solid #cfc2d4;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: all .15s; background: white;
+}
+.check-item.checked .check-box { background: #500088; border-color: #500088; }
+.check-item.checked .check-box::after { content: ''; display: block; width: 5px; height: 9px; border: 2px solid white; border-top: none; border-left: none; transform: rotate(45deg) translateY(-1px); }
+.check-item.checked .check-label { color: #7e7383; text-decoration: line-through; }
+.check-label { font-size: 13px; color: #1e1a22; font-weight: 500; }
+.check-required { font-size: 10px; font-weight: 700; color: #ba1a1a; margin-left: auto; flex-shrink: 0; }
+
+/* ── Card footer ── */
+.emp-card-footer { padding: 12px 18px; border-top: 1px solid #f0ebf5; display: flex; gap: 8px; justify-content: flex-end; margin-top: auto; }
+.foot-btn {
+  height: 30px; padding: 0 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700;
+  font-family: 'Manrope', sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all .15s;
+}
+.foot-btn:hover { filter: brightness(.9); }
+
+/* ── Status pill ── */
+.status-pill { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; margin-left: auto; flex-shrink: 0; }
+
+/* ── Modal overlay ── */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.48); backdrop-filter: blur(4px);
+  z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px;
+  opacity: 0; visibility: hidden; transition: all .22s ease;
+}
+.overlay.active { opacity: 1; visibility: visible; }
+.modal-box {
+  background: white; border-radius: 22px; width: 520px; max-width: 96vw; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 30px 70px rgba(0,0,0,.22); transform: scale(.96) translateY(8px); transition: all .22s;
+}
+.overlay.active .modal-box { transform: scale(1) translateY(0); }
+.modal-hd { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid #e9dfeb; position: sticky; top: 0; background: white; z-index: 1; border-radius: 22px 22px 0 0; }
+.modal-hd h3 { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.modal-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: #f5ebf6; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #7e7383; transition: all .15s; }
+.modal-close:hover { background: #e9dfeb; color: #1e1a22; }
+.modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+.modal-ft { padding: 14px 22px; border-top: 1px solid #e9dfeb; display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ── Form fields ── */
+.field label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #7e7383; margin-bottom: 5px; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 9px 13px; border-radius: 10px; border: 1.5px solid #e9dfeb;
+  font-size: 13px; font-family: 'Manrope', sans-serif; color: #1e1a22; outline: none; background: white;
+  transition: border-color .15s;
+}
+.field input:focus, .field select:focus { border-color: #500088; box-shadow: 0 0 0 3px rgba(80,0,136,.08); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ── Complete banner ── */
+.complete-banner {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  border-radius: 14px; padding: 16px 20px; color: white;
+  display: flex; align-items: center; gap: 14px;
+}
+
+/* ── Toast ── */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+  background: #1e1a22; color: white; padding: 11px 18px; border-radius: 999px;
+  font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px;
+  z-index: 9999; opacity: 0; transition: all .3s; pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,.2); white-space: nowrap;
+}
+
+/* ── Empty state ── */
+#emptyState { display: none; flex-direction: column; align-items: center; padding: 60px 20px; gap: 10px; text-align: center; }
+
+/* ── Confirm modal ── */
+.confirm-box { width: 380px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h2 style="font-size:28px;font-weight:800;color:#1e1a22;">Onboarding nhân viên mới</h2>
+      <p style="font-size:14px;color:#7e7383;margin-top:4px;">Theo dõi tiến trình hội nhập từ khi chấp nhận offer đến nhân viên chính thức</p>
+    </div>
+    <button onclick="openAddModal()" style="padding:10px 22px;border-radius:999px;border:none;background:#500088;color:white;font-size:13px;font-weight:700;font-family:Manrope,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(80,0,136,.25);">
+      <span class="material-symbols-outlined" style="font-size:18px;">person_add</span>Thêm nhân viên
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row" id="statsRow"></div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="s-icon material-symbols-outlined">search</span>
+      <input type="text" id="searchInput" placeholder="Tìm tên, vị trí..." oninput="renderGrid()">
+    </div>
+    <div class="f-sel-wrap">
+      <select class="f-sel" id="filterStatus" onchange="renderGrid()">
+        <option value="">Tất cả trạng thái</option>
+        <option value="pending">Chờ bắt đầu</option>
+        <option value="inprogress">Đang onboarding</option>
+        <option value="done">Hoàn tất</option>
+      </select>
+      <span class="f-sel-icon material-symbols-outlined">expand_more</span>
+    </div>
+    <div class="f-sel-wrap">
+      <select class="f-sel" id="filterDept" onchange="renderGrid()">
+        <option value="">Tất cả phòng ban</option>
+        <option value="Tech">Công nghệ</option>
+        <option value="Design">Thiết kế</option>
+        <option value="Marketing">Marketing</option>
+        <option value="Product">Product</option>
+      </select>
+      <span class="f-sel-icon material-symbols-outlined">expand_more</span>
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div id="emptyState">
+    <span class="material-symbols-outlined" style="font-size:56px;color:#cfc2d4;">search_off</span>
+    <p style="font-size:17px;font-weight:700;color:#1e1a22;">Không tìm thấy nhân viên</p>
+    <p style="font-size:13px;color:#7e7383;">Thử thay đổi bộ lọc.</p>
+  </div>
+
+  <!-- Cards -->
+  <div class="emp-grid" id="empGrid"></div>
+
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODAL: TẠO ONBOARDING MỚI
+═══════════════════════════════════════ -->
+<div class="overlay" id="addOverlay" onclick="closeAddOverlay(event)">
+  <div class="modal-box" style="width:540px;">
+    <div class="modal-hd">
+      <h3><span class="material-symbols-outlined" style="color:#500088;font-size:20px;">person_add</span>Tạo hồ sơ Onboarding</h3>
+      <button class="modal-close" onclick="closeAddOverlay()"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div style="background:rgba(80,0,136,.05);border:1px solid rgba(80,0,136,.12);border-radius:12px;padding:12px 16px;">
+        <p style="font-size:12px;color:#7e7383;margin-bottom:4px;font-weight:600;">📌 Lưu ý</p>
+        <p style="font-size:13px;color:#4c4452;">Tạo hồ sơ onboarding cho ứng viên đã chấp nhận Offer. Sau khi tạo, hệ thống sẽ tự sinh checklist theo vị trí.</p>
+      </div>
+      <div class="grid2">
+        <div class="field" style="grid-column:1/-1;">
+          <label>Họ và tên nhân viên <span style="color:#ba1a1a;">*</span></label>
+          <input type="text" id="add-name" placeholder="Nguyễn Văn A">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Vị trí <span style="color:#ba1a1a;">*</span></label>
+          <input type="text" id="add-role" placeholder="Frontend Developer">
+        </div>
+        <div class="field">
+          <label>Phòng ban <span style="color:#ba1a1a;">*</span></label>
+          <select id="add-dept">
+            <option value="Tech">Công nghệ</option>
+            <option value="Design">Thiết kế</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Product">Product</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Ngày bắt đầu <span style="color:#ba1a1a;">*</span></label>
+          <input type="text" id="add-startdate" placeholder="01/07/2025">
+        </div>
+        <div class="field">
+          <label>Manager phụ trách</label>
+          <input type="text" id="add-manager" placeholder="Trần Văn Manager">
+        </div>
+      </div>
+      <div class="field">
+        <label>Ghi chú thêm</label>
+        <input type="text" id="add-note" placeholder="Remote, thử việc 2 tháng...">
+      </div>
+      <p id="add-error" style="font-size:12px;color:#ba1a1a;font-weight:600;display:none;">Vui lòng điền đầy đủ thông tin bắt buộc.</p>
+    </div>
+    <div class="modal-ft">
+      <button onclick="closeAddOverlay()" style="padding:9px 20px;border-radius:999px;border:1.5px solid #cfc2d4;background:transparent;font-size:13px;font-weight:600;cursor:pointer;font-family:Manrope,sans-serif;">Hủy</button>
+      <button onclick="submitAdd()" style="padding:9px 22px;border-radius:999px;border:none;background:#500088;color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:Manrope,sans-serif;">Tạo Onboarding</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODAL: CHI TIẾT CHECKLIST
+═══════════════════════════════════════ -->
+<div class="overlay" id="detailOverlay" onclick="closeDetailOverlay(event)">
+  <div class="modal-box" style="width:560px;">
+    <div class="modal-hd">
+      <h3><span class="material-symbols-outlined" style="color:#500088;font-size:20px;">checklist</span>Chi tiết checklist</h3>
+      <button class="modal-close" onclick="closeDetailOverlay()"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-ft">
+      <button onclick="closeDetailOverlay()" style="padding:9px 20px;border-radius:999px;border:1.5px solid #cfc2d4;background:transparent;font-size:13px;font-weight:600;cursor:pointer;font-family:Manrope,sans-serif;">Đóng</button>
+      <button id="detailCompleteBtn" onclick="markComplete()" style="padding:9px 22px;border-radius:999px;border:none;background:#16a34a;color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:Manrope,sans-serif;display:flex;align-items:center;gap:6px;">
+        <span class="material-symbols-outlined" style="font-size:16px;">rocket_launch</span>Chuyển sang HRM
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODAL: XÁC NHẬN CHUYỂN HRM
+═══════════════════════════════════════ -->
+<div class="overlay" id="hrmOverlay" onclick="closeHrmOverlay(event)">
+  <div class="modal-box confirm-box">
+    <div class="modal-body" style="padding:24px;">
+      <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#22c55e);display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined fill" style="color:white;font-size:30px;font-variation-settings:'FILL' 1;">rocket_launch</span>
+        </div>
+        <div>
+          <p style="font-size:18px;font-weight:800;color:#1e1a22;margin-bottom:6px;">Chuyển sang hệ thống HRM?</p>
+          <p style="font-size:13px;color:#7e7383;line-height:1.6;"><strong id="hrm-name" style="color:#1e1a22;"></strong> đã hoàn tất onboarding.<br>Xác nhận để chuyển sang hệ thống quản lý nhân sự.</p>
+        </div>
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 16px;width:100%;text-align:left;">
+          <p style="font-size:12px;font-weight:700;color:#166534;margin-bottom:8px;">Sau khi chuyển HRM:</p>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#166534;"><span class="material-symbols-outlined fill" style="font-size:14px;font-variation-settings:'FILL' 1;">check_circle</span>Tài khoản nhân viên được kích hoạt</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#166534;"><span class="material-symbols-outlined fill" style="font-size:14px;font-variation-settings:'FILL' 1;">check_circle</span>Chấm công & bảng lương bắt đầu tính</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#166534;"><span class="material-symbols-outlined fill" style="font-size:14px;font-variation-settings:'FILL' 1;">check_circle</span>Hồ sơ tuyển dụng được lưu trữ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-ft" style="justify-content:center;gap:12px;">
+      <button onclick="closeHrmOverlay()" style="padding:10px 24px;border-radius:999px;border:1.5px solid #cfc2d4;background:transparent;font-size:13px;font-weight:600;cursor:pointer;font-family:Manrope,sans-serif;">Hủy</button>
+      <button onclick="confirmHRM()" style="padding:10px 28px;border-radius:999px;border:none;background:linear-gradient(135deg,#16a34a,#22c55e);color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:Manrope,sans-serif;box-shadow:0 4px 14px rgba(22,163,74,.3);">Xác nhận chuyển HRM</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <span class="material-symbols-outlined" style="font-size:16px;" id="toast-icon">check_circle</span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   CHECKLIST TEMPLATE theo nhóm
+════════════════════════════════════════ */
+const CHECKLIST_TEMPLATE = [
+  {
+    id: 'papers', label: '📄 Giấy tờ & Hợp đồng', color: '#e8f0ff', textColor: '#1a56db',
+    items: [
+      { id: 'contract',  label: 'Ký hợp đồng lao động',               required: true  },
+      { id: 'id_card',   label: 'Nộp bản sao CCCD / CMND',            required: true  },
+      { id: 'degree',    label: 'Nộp bằng cấp / chứng chỉ',          required: false },
+      { id: 'photo',     label: 'Nộp 2 ảnh thẻ 3x4',                  required: false },
+      { id: 'household', label: 'Nộp sổ hộ khẩu (nếu cần)',          required: false },
+      { id: 'health',    label: 'Khám sức khoẻ đầu vào',              required: true  },
+    ]
+  },
+  {
+    id: 'it', label: '💻 IT & Thiết bị', color: '#f1dbff', textColor: '#500088',
+    items: [
+      { id: 'email',     label: 'Cấp tài khoản email công ty',         required: true  },
+      { id: 'slack',     label: 'Tham gia Slack / Teams',               required: true  },
+      { id: 'laptop',    label: 'Nhận & kiểm tra máy tính',            required: true  },
+      { id: 'badge',     label: 'Cấp thẻ nhân viên / badge',          required: false },
+      { id: 'jira',      label: 'Cấp quyền Jira / GitHub / Figma',    required: false },
+      { id: 'vpn',       label: 'Cài đặt VPN công ty',                 required: false },
+    ]
+  },
+  {
+    id: 'admin', label: '📋 Hành chính', color: '#e6f4ea', textColor: '#1a7a3c',
+    items: [
+      { id: 'bank',      label: 'Đăng ký tài khoản ngân hàng nhận lương', required: true  },
+      { id: 'tax',       label: 'Đăng ký mã số thuế cá nhân',          required: true  },
+      { id: 'insurance', label: 'Đăng ký BHXH / BHYT',                required: true  },
+      { id: 'parking',   label: 'Đăng ký gửi xe (nếu có)',            required: false },
+      { id: 'policy',    label: 'Đọc và ký nội quy công ty',           required: true  },
+    ]
+  },
+  {
+    id: 'training', label: '🎓 Training & Hội nhập', color: '#fff3e8', textColor: '#b45309',
+    items: [
+      { id: 'orient',    label: 'Tham gia buổi Orientation',           required: true  },
+      { id: 'team_meet', label: 'Gặp gỡ team & manager',              required: true  },
+      { id: 'ojt',       label: 'OJT – đào tạo nghiệp vụ thực tế',   required: false },
+      { id: 'culture',   label: 'Tìm hiểu văn hoá & giá trị công ty', required: false },
+      { id: 'goal',      label: 'Đặt mục tiêu 30-60-90 ngày',         required: false },
+    ]
+  },
+];
+
+/* ════════════════════════════════════════
+   DỮ LIỆU NHÂN VIÊN ĐANG ONBOARDING
+════════════════════════════════════════ */
+let EMPLOYEES = [
+  {
+    id: 1, name: 'Trần Thị Thanh Trúc', role: 'Senior UI/UX Designer', dept: 'Design',
+    avatar: 'https://i.pravatar.cc/52?img=47', startDate: '01/07/2025', manager: 'Nguyễn Văn Lead',
+    status: 'inprogress', note: 'Remote 2 ngày/tuần',
+    checklist: buildChecklist([
+      'contract','id_card','health','email','slack','laptop','bank','tax','insurance','policy','orient','team_meet'
+    ])
+  },
+  {
+    id: 2, name: 'Lê Thị Lan', role: 'Marketing Executive', dept: 'Marketing',
+    avatar: '', startDate: '15/07/2025', manager: 'Phạm Marketing Lead',
+    status: 'pending', note: 'Thử việc 2 tháng',
+    checklist: buildChecklist([])
+  },
+  {
+    id: 3, name: 'Nguyễn Văn Minh', role: 'Frontend Developer', dept: 'Tech',
+    avatar: 'https://i.pravatar.cc/52?img=12', startDate: '10/06/2025', manager: 'Trần Tech Lead',
+    status: 'done', note: '',
+    checklist: buildChecklist([
+      'contract','id_card','degree','photo','health',
+      'email','slack','laptop','badge','jira','vpn',
+      'bank','tax','insurance','parking','policy',
+      'orient','team_meet','ojt','culture','goal'
+    ])
+  },
+];
+let _nextId = 4;
+
+function buildChecklist(doneIds) {
+  return CHECKLIST_TEMPLATE.map(group => ({
+    ...group,
+    items: group.items.map(item => ({ ...item, done: doneIds.includes(item.id) }))
+  }));
+}
+
+function calcProgress(emp) {
+  const all   = emp.checklist.flatMap(g => g.items);
+  const done  = all.filter(i => i.done).length;
+  return { done, total: all.length, pct: all.length ? Math.round(done / all.length * 100) : 0 };
+}
+
+function getStatusFromProgress(emp) {
+  if (emp.status === 'done') return 'done';
+  const { pct } = calcProgress(emp);
+  if (pct === 0) return 'pending';
+  if (pct === 100) return 'done';
+  return 'inprogress';
+}
+
+/* ════════════════════════════
+   STATS
+════════════════════════════ */
+function renderStats() {
+  const total     = EMPLOYEES.length;
+  const pending   = EMPLOYEES.filter(e => getStatusFromProgress(e) === 'pending').length;
+  const progress  = EMPLOYEES.filter(e => getStatusFromProgress(e) === 'inprogress').length;
+  const done      = EMPLOYEES.filter(e => getStatusFromProgress(e) === 'done').length;
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#f1dbff;"><span class="material-symbols-outlined fill" style="color:#500088;font-size:20px;font-variation-settings:'FILL' 1;">groups</span></div>
+      <div class="stat-val">${total}</div>
+      <div class="stat-label">Tổng đang onboarding</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fff3e8;"><span class="material-symbols-outlined" style="color:#b45309;font-size:20px;">hourglass_top</span></div>
+      <div class="stat-val" style="color:#b45309;">${pending}</div>
+      <div class="stat-label">Chờ bắt đầu</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e8f0ff;"><span class="material-symbols-outlined" style="color:#1a56db;font-size:20px;">pending_actions</span></div>
+      <div class="stat-val" style="color:#1a56db;">${progress}</div>
+      <div class="stat-label">Đang thực hiện</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#dcfce7;"><span class="material-symbols-outlined fill" style="color:#16a34a;font-size:20px;font-variation-settings:'FILL' 1;">check_circle</span></div>
+      <div class="stat-val" style="color:#16a34a;">${done}</div>
+      <div class="stat-label">Hoàn tất → HRM</div>
+    </div>
+  `;
+}
+
+/* ════════════════════════════
+   RENDER CARDS
+════════════════════════════ */
+const STATUS_CFG = {
+  pending:    { label: 'Chờ bắt đầu',    bg: '#fff3e8', color: '#b45309' },
+  inprogress: { label: 'Đang onboarding', bg: '#e8f0ff', color: '#1a56db' },
+  done:       { label: 'Hoàn tất ✓',     bg: '#dcfce7', color: '#166534' },
+};
+
+function renderGrid() {
+  const q  = document.getElementById('searchInput').value.toLowerCase().trim();
+  const st = document.getElementById('filterStatus').value;
+  const dp = document.getElementById('filterDept').value;
+
+  const list = EMPLOYEES.filter(e => {
+    const s = getStatusFromProgress(e);
+    return (!q  || e.name.toLowerCase().includes(q) || e.role.toLowerCase().includes(q))
+        && (!st || s   === st)
+        && (!dp || e.dept === dp);
+  });
+
+  document.getElementById('emptyState').style.display = list.length === 0 ? 'flex' : 'none';
+  document.getElementById('empGrid').style.display    = list.length === 0 ? 'none' : 'grid';
+
+  document.getElementById('empGrid').innerHTML = list.map(emp => {
+    const { done, total, pct } = calcProgress(emp);
+    const s = getStatusFromProgress(emp);
+    const scfg = STATUS_CFG[s];
+    const avatarHtml = emp.avatar
+      ? `<img class="emp-avatar" src="${emp.avatar}" alt="">`
+      : `<div class="emp-avatar-placeholder" style="background:#e9def5;color:#500088;">${emp.name.charAt(0)}</div>`;
+
+    // Checklist summary — chỉ hiện 2 group đầu
+    const groupSummary = emp.checklist.slice(0, 2).map(g => {
+      const doneG = g.items.filter(i => i.done).length;
+      return `<span style="font-size:11px;color:#7e7383;background:#f5ebf6;padding:2px 8px;border-radius:999px;font-weight:600;">${g.label.split(' ')[0]} ${doneG}/${g.items.length}</span>`;
+    }).join('');
+
+    const isDone = s === 'done';
+    return `
+    <div class="emp-card" data-id="${emp.id}">
+      <div class="emp-card-header">
+        ${avatarHtml}
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <p class="emp-name">${emp.name}</p>
+            <span class="status-pill" style="background:${scfg.bg};color:${scfg.color};">${scfg.label}</span>
+          </div>
+          <p class="emp-role">${emp.role} · ${emp.dept}</p>
+          <p class="emp-meta"><span class="material-symbols-outlined" style="font-size:13px;">calendar_today</span>Bắt đầu: ${emp.startDate}</p>
+          ${emp.manager ? `<p class="emp-meta"><span class="material-symbols-outlined" style="font-size:13px;">manage_accounts</span>${emp.manager}</p>` : ''}
+        </div>
+      </div>
+
+      <div class="prog-wrap">
+        <div class="prog-label">
+          <span>Tiến độ checklist</span>
+          <strong>${pct}%</strong>
+        </div>
+        <div class="prog-track"><div class="prog-fill ${isDone?'done':''}" style="width:${pct}%;"></div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${groupSummary}</div>
+      </div>
+
+      ${isDone ? `
+      <div style="margin:0 18px 14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:8px;">
+        <span class="material-symbols-outlined fill" style="color:#16a34a;font-size:18px;font-variation-settings:'FILL' 1;">check_circle</span>
+        <p style="font-size:12px;color:#166534;font-weight:600;margin:0;">Đã hoàn tất — Sẵn sàng chuyển HRM</p>
+      </div>` : ''}
+
+      <div class="emp-card-footer">
+        <button class="foot-btn" onclick="openDetail(${emp.id})" style="background:#f1dbff;color:#500088;">
+          <span class="material-symbols-outlined" style="font-size:15px;">checklist</span>Chi tiết
+        </button>
+        ${!isDone ? `<button class="foot-btn" onclick="openDetail(${emp.id})" style="background:#e8f0ff;color:#1a56db;">
+          <span class="material-symbols-outlined" style="font-size:15px;">edit</span>Cập nhật
+        </button>` : ''}
+        ${isDone ? `<button class="foot-btn" onclick="openHrmModal(${emp.id})" style="background:linear-gradient(135deg,#16a34a,#22c55e);color:white;">
+          <span class="material-symbols-outlined" style="font-size:15px;">rocket_launch</span>Chuyển HRM
+        </button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  renderStats();
+}
+
+/* ════════════════════════════
+   MODAL CHI TIẾT CHECKLIST
+════════════════════════════ */
+let _detailEmpId = null;
+function openDetail(id) {
+  _detailEmpId = id;
+  const emp = EMPLOYEES.find(e => e.id === id);
+  renderDetailModal(emp);
+  document.getElementById('detailOverlay').classList.add('active');
+}
+function closeDetailOverlay(e) {
+  if (e && e.target !== document.getElementById('detailOverlay')) return;
+  document.getElementById('detailOverlay').classList.remove('active');
+}
+
+function renderDetailModal(emp) {
+  const { done, total, pct } = calcProgress(emp);
+  const isDone = pct === 100 || emp.status === 'done';
+  document.getElementById('detailCompleteBtn').style.display = isDone ? 'flex' : 'none';
+
+  const avatarHtml = emp.avatar
+    ? `<img src="${emp.avatar}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #e9dfeb;flex-shrink:0;">`
+    : `<div style="width:44px;height:44px;border-radius:50%;background:#e9def5;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#500088;flex-shrink:0;">${emp.name.charAt(0)}</div>`;
+
+  document.getElementById('detailBody').innerHTML = `
+    <!-- Employee info -->
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:#f5ebf6;border-radius:12px;">
+      ${avatarHtml}
+      <div>
+        <p style="font-size:15px;font-weight:800;color:#1e1a22;margin:0;">${emp.name}</p>
+        <p style="font-size:12px;color:#7e7383;margin:2px 0 0;">${emp.role} · ${emp.dept}</p>
+        <p style="font-size:11px;color:#b0a8b8;margin:3px 0 0;">Bắt đầu: ${emp.startDate}${emp.manager?' · '+emp.manager:''}</p>
+      </div>
+      <div style="margin-left:auto;text-align:right;">
+        <p style="font-size:24px;font-weight:800;color:#500088;margin:0;">${pct}%</p>
+        <p style="font-size:11px;color:#7e7383;margin:2px 0 0;">${done}/${total} mục</p>
+      </div>
+    </div>
+    <!-- Progress -->
+    <div class="prog-track" style="height:10px;">
+      <div class="prog-fill ${isDone?'done':''}" style="width:${pct}%;"></div>
+    </div>
+    <!-- Groups -->
+    <div id="detail-checklist" style="display:flex;flex-direction:column;gap:10px;"></div>
+  `;
+
+  renderDetailChecklist(emp);
+}
+
+function renderDetailChecklist(emp) {
+  const container = document.getElementById('detail-checklist');
+  if (!container) return;
+  container.innerHTML = emp.checklist.map((group, gi) => {
+    const doneG = group.items.filter(i => i.done).length;
+    const allDone = doneG === group.items.length;
+    return `
+    <div>
+      <div class="group-header" onclick="toggleGroup('grp-${emp.id}-${gi}')">
+        <span class="group-title">${group.label}
+          <span class="group-badge" style="background:${group.color};color:${group.textColor};">${doneG}/${group.items.length}</span>
+        </span>
+        <span class="material-symbols-outlined" style="font-size:18px;color:#7e7383;transition:transform .2s;" id="grp-arrow-${emp.id}-${gi}">${allDone?'expand_less':'expand_more'}</span>
+      </div>
+      <div class="group-items ${allDone?'':'open'}" id="grp-${emp.id}-${gi}">
+        ${group.items.map((item, ii) => `
+          <div class="check-item ${item.done?'checked':''}" onclick="toggleItem(${emp.id},${gi},${ii})">
+            <div class="check-box"></div>
+            <span class="check-label">${item.label}</span>
+            ${item.required ? '<span class="check-required">Bắt buộc</span>' : ''}
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleGroup(id) {
+  const el = document.getElementById(id);
+  const empId = id.split('-')[1];
+  const gi    = id.split('-')[2];
+  el.classList.toggle('open');
+  const arrow = document.getElementById(`grp-arrow-${empId}-${gi}`);
+  if (arrow) arrow.textContent = el.classList.contains('open') ? 'expand_less' : 'expand_more';
+}
+
+function toggleItem(empId, gi, ii) {
+  const emp = EMPLOYEES.find(e => e.id === empId);
+  if (!emp) return;
+  emp.checklist[gi].items[ii].done = !emp.checklist[gi].items[ii].done;
+  // Re-check if all done
+  const { pct } = calcProgress(emp);
+  if (pct === 100) emp.status = 'done';
+  else if (pct > 0) emp.status = 'inprogress';
+  else emp.status = 'pending';
+  renderDetailModal(emp);
+  renderGrid();
+}
+
+/* ════════════════════════════
+   MODAL THÊM NHÂN VIÊN
+════════════════════════════ */
+function openAddModal() {
+  ['add-name','add-role','add-startdate','add-manager','add-note'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('add-dept').value = 'Tech';
+  document.getElementById('add-error').style.display = 'none';
+  document.getElementById('addOverlay').classList.add('active');
+}
+function closeAddOverlay(e) {
+  if (e && e.target !== document.getElementById('addOverlay')) return;
+  document.getElementById('addOverlay').classList.remove('active');
+}
+function submitAdd() {
+  const name = document.getElementById('add-name').value.trim();
+  const role = document.getElementById('add-role').value.trim();
+  const sd   = document.getElementById('add-startdate').value.trim();
+  const dept = document.getElementById('add-dept').value;
+  if (!name || !role || !sd) { document.getElementById('add-error').style.display='block'; return; }
+  const newEmp = {
+    id: _nextId++, name, role, dept, avatar: '',
+    startDate: sd,
+    manager: document.getElementById('add-manager').value.trim(),
+    note:    document.getElementById('add-note').value.trim(),
+    status: 'pending',
+    checklist: buildChecklist([]),
+  };
+  EMPLOYEES.unshift(newEmp);
+  document.getElementById('addOverlay').classList.remove('active');
+  renderGrid();
+  showToast(`Đã tạo onboarding cho ${name}`, 'person_add', '#500088');
+}
+
+/* ════════════════════════════
+   MODAL CHUYỂN HRM
+════════════════════════════ */
+let _hrmEmpId = null;
+function openHrmModal(id) {
+  _hrmEmpId = id;
+  const emp = EMPLOYEES.find(e => e.id === id);
+  document.getElementById('hrm-name').textContent = emp?.name || '';
+  document.getElementById('hrmOverlay').classList.add('active');
+}
+function closeHrmOverlay(e) {
+  if (e && e.target !== document.getElementById('hrmOverlay')) return;
+  document.getElementById('hrmOverlay').classList.remove('active');
+}
+function markComplete() {
+  // Từ nút trong detail modal
+  openHrmModal(_detailEmpId);
+  closeDetailOverlay();
+}
+function confirmHRM() {
+  const emp = EMPLOYEES.find(e => e.id === _hrmEmpId);
+  if (emp) {
+    const name = emp.name;
+    // Lưu vào localStorage để HRM system đọc
+    try {
+      const hrm = JSON.parse(localStorage.getItem('hrm_employees') || '[]');
+      hrm.push({
+        ...emp,
+        hrmStatus: 'active',
+        transferredAt: new Date().toISOString(),
+      });
+      localStorage.setItem('hrm_employees', JSON.stringify(hrm));
+      window.dispatchEvent(new CustomEvent('employeeTransferredToHRM', { detail: emp }));
+    } catch(err) {}
+    EMPLOYEES = EMPLOYEES.filter(e => e.id !== _hrmEmpId);
+    document.getElementById('hrmOverlay').classList.remove('active');
+    renderGrid();
+    showToast(`🎉 ${name} đã trở thành nhân viên chính thức!`, 'rocket_launch', '#16a34a');
+  }
+}
+
+/* ════════════════════════════
+   TOAST
+════════════════════════════ */
+function showToast(msg, icon='check_circle', color='#4ade80') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-icon').style.color = color;
+  document.getElementById('toast-msg').textContent  = msg;
+  t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(t._t);
+  t._t = setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(16px)'; }, 3500);
+}
+
+/* ════════════════════════════
+   KEYBOARD
+════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    ['addOverlay','detailOverlay','hrmOverlay'].forEach(id => document.getElementById(id).classList.remove('active'));
+  }
+});
+
+/* ════════════════════════════
+   INIT
+════════════════════════════ */
+renderGrid();
+</script>
+</body>
+</html>

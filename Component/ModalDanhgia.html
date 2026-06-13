@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Đánh giá ứng viên</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Manrope', sans-serif; background: rgba(0,0,0,0.45); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+/* Modal box */
+.modal {
+  background: white; border-radius: 20px; width: 900px; max-width: 96vw;
+  max-height: 92vh; overflow-y: auto; box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+  display: flex; flex-direction: column;
+}
+.modal-header {
+  padding: 24px 28px 16px; border-bottom: 1px solid #e9dfeb;
+  display: flex; justify-content: space-between; align-items: flex-start; flex-shrink: 0;
+}
+.modal-header h2 { font-size: 22px; font-weight: 800; color: #1e1a22; }
+.modal-header p { font-size: 13px; color: #7e7383; margin-top: 3px; }
+.close-btn { background: none; border: none; cursor: pointer; color: #7e7383; display: flex; padding: 2px; border-radius: 50%; transition: all 0.15s; }
+.close-btn:hover { background: #f5ebf6; color: #1e1a22; }
+
+/* Candidate banner */
+.cand-banner {
+  margin: 20px 28px 0; background: #f5ebf6; border-radius: 14px;
+  padding: 18px 20px; display: flex; align-items: center; gap: 16px;
+}
+.cand-avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 3px solid #e9dfeb; flex-shrink: 0; }
+.cand-avatar-placeholder { width: 64px; height: 64px; border-radius: 50%; background: #e9def5; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; color: #500088; flex-shrink: 0; border: 3px solid #e9dfeb; }
+.cand-info { flex: 1; min-width: 0; }
+.cand-name { font-size: 18px; font-weight: 800; color: #1e1a22; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.status-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #e9def5; color: #500088; }
+.cand-role { font-size: 14px; font-weight: 600; color: #500088; margin-top: 3px; }
+.cand-meta { font-size: 12px; color: #7e7383; margin-top: 6px; display: flex; gap: 16px; flex-wrap: wrap; }
+.cand-meta span { display: flex; align-items: center; gap: 4px; }
+.view-profile-btn {
+  padding: 9px 20px; border-radius: 999px; border: 1.5px solid #cfc2d4;
+  background: white; color: #1e1a22; font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: 'Manrope', sans-serif; white-space: nowrap;
+  transition: all 0.15s; flex-shrink: 0;
+}
+.view-profile-btn:hover { border-color: #500088; color: #500088; }
+
+/* Body 2-col */
+.modal-body { display: grid; grid-template-columns: 1fr 320px; gap: 0; padding: 20px 28px 28px; flex: 1; }
+@media (max-width: 640px) { .modal-body { grid-template-columns: 1fr; } }
+
+/* Left: form */
+.form-card { background: white; border: 1.5px solid #e9dfeb; border-radius: 14px; padding: 22px; }
+.form-card h3 { font-size: 15px; font-weight: 700; color: #1e1a22; margin-bottom: 18px; }
+
+/* Stars */
+.rating-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f5ebf6; }
+.rating-row:last-of-type { border-bottom: none; }
+.rating-label { font-size: 14px; color: #4c4452; font-weight: 500; }
+.stars { display: flex; gap: 4px; }
+.star-btn { background: none; border: none; cursor: pointer; padding: 2px; color: #e9dfeb; transition: color 0.1s; font-size: 24px; line-height: 1; }
+.star-btn.active, .star-btn:hover, .star-btn.hover { color: #500088; }
+
+/* Textarea */
+.review-area {
+  width: 100%; margin-top: 16px; padding: 12px 14px; border-radius: 10px;
+  border: 1.5px solid #e9dfeb; font-size: 13px; font-family: 'Manrope', sans-serif;
+  color: #1e1a22; resize: vertical; min-height: 100px; outline: none;
+  background: #f9f4ff; transition: border-color 0.15s;
+}
+.review-area:focus { border-color: #500088; box-shadow: 0 0 0 3px rgba(80,0,136,0.1); }
+.review-area::placeholder { color: #b0a8b8; }
+
+/* Right: sidebar */
+.side-card { background: white; border: 1.5px solid #e9dfeb; border-radius: 14px; padding: 20px; margin-left: 16px; display: flex; flex-direction: column; gap: 20px; }
+@media (max-width: 640px) { .side-card { margin-left: 0; margin-top: 16px; } }
+.side-section h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #7e7383; margin-bottom: 10px; }
+
+/* Skills */
+.skill-tag { display: inline-flex; padding: 4px 10px; border-radius: 999px; background: #f1dbff; color: #500088; font-size: 12px; font-weight: 600; }
+
+/* CV file */
+.cv-file { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #e9dfeb; background: #fff7fe; }
+.cv-file .cv-name { flex: 1; font-size: 13px; font-weight: 500; color: #1e1a22; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-dl-btn { background: none; border: none; cursor: pointer; color: #500088; display: flex; transition: color 0.15s; }
+.cv-dl-btn:hover { color: #6b21a8; }
+
+/* Timeline */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-item { display: flex; gap: 12px; position: relative; }
+.tl-item:not(:last-child) .tl-line { position: absolute; left: 7px; top: 16px; bottom: -4px; width: 2px; background: #e9dfeb; }
+.tl-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; position: relative; z-index: 1; }
+.tl-dot.done { background: #500088; }
+.tl-dot.pending { background: #e9dfeb; border: 2px solid #cfc2d4; }
+.tl-text { padding-bottom: 16px; }
+.tl-text strong { font-size: 13px; font-weight: 700; color: #1e1a22; display: block; }
+.tl-text span { font-size: 12px; color: #7e7383; }
+
+/* Bottom request btn */
+.req-btn { width: 100%; padding: 10px; border-radius: 10px; border: 1.5px solid #cfc2d4; background: white; font-size: 13px; font-weight: 600; color: #4c4452; cursor: pointer; font-family: 'Manrope', sans-serif; transition: all 0.15s; }
+.req-btn:hover { border-color: #500088; color: #500088; background: #f9f4ff; }
+
+/* Footer */
+.modal-footer { padding: 16px 28px 20px; border-top: 1px solid #e9dfeb; display: flex; justify-content: flex-end; gap: 12px; flex-shrink: 0; }
+.btn-cancel { padding: 11px 24px; border-radius: 999px; border: 1.5px solid #cfc2d4; background: transparent; font-size: 14px; font-weight: 600; color: #4c4452; cursor: pointer; font-family: 'Manrope', sans-serif; transition: all 0.15s; }
+.btn-cancel:hover { border-color: #500088; color: #500088; }
+.btn-save { padding: 11px 28px; border-radius: 999px; border: none; background: #500088; color: white; font-size: 14px; font-weight: 700; cursor: pointer; font-family: 'Manrope', sans-serif; box-shadow: 0 2px 8px rgba(80,0,136,0.25); transition: all 0.15s; }
+.btn-save:hover { background: #6b21a8; }
+
+/* Toast */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+  background: #1e1a22; color: white; padding: 11px 20px; border-radius: 999px;
+  font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px;
+  z-index: 999; opacity: 0; transition: all 0.3s ease; pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2); white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<div class="modal" id="modal">
+
+  <!-- Header -->
+  <div class="modal-header">
+    <div>
+      <h2>Đánh giá ứng viên</h2>
+      <p>Thực hiện đánh giá kết quả phỏng vấn để quyết định tuyển dụng.</p>
+    </div>
+    <button class="close-btn" onclick="closeModal()">
+      <span class="material-symbols-outlined" style="font-size:24px;">close</span>
+    </button>
+  </div>
+
+  <!-- Candidate Banner -->
+  <div class="cand-banner">
+    <img class="cand-avatar" id="modal-avatar" src="https://i.pravatar.cc/80?img=5" alt="">
+    <div class="cand-info">
+      <div class="cand-name">
+        <span id="modal-name">Nguyễn Thị Mai</span>
+        <span class="status-badge">Đã phỏng vấn vòng 1</span>
+      </div>
+      <div class="cand-role" id="modal-role">Senior Frontend Developer</div>
+      <div class="cand-meta">
+        <span><span class="material-symbols-outlined" style="font-size:14px;">calendar_today</span> Phỏng vấn: 15/10/2023</span>
+        <span><span class="material-symbols-outlined" style="font-size:14px;">person</span> Người phỏng vấn: Trần Văn A</span>
+      </div>
+    </div>
+    <button class="view-profile-btn" onclick="viewProfile()">Xem hồ sơ</button>
+  </div>
+
+  <!-- Body -->
+  <div class="modal-body">
+
+    <!-- Left: Evaluation form -->
+    <div class="form-card">
+      <h3>Form đánh giá chi tiết</h3>
+
+      <div id="ratings-container">
+        <!-- Rating rows generated by JS -->
+      </div>
+
+      <label style="font-size:13px;font-weight:600;color:#4c4452;display:block;margin-top:16px;margin-bottom:6px;">Nhận xét chi tiết</label>
+      <textarea class="review-area" id="review-text" placeholder="Nhập nhận xét về điểm mạnh, điểm yếu của ứng viên..."></textarea>
+    </div>
+
+    <!-- Right: Sidebar -->
+    <div class="side-card">
+
+      <div class="side-section">
+        <h4>Kỹ năng nổi bật</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="modal-skills">
+          <span class="skill-tag">ReactJS</span>
+          <span class="skill-tag">TypeScript</span>
+          <span class="skill-tag">Tailwind CSS</span>
+          <span class="skill-tag">Figma</span>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <h4>Hồ sơ đính kèm</h4>
+        <div class="cv-file">
+          <span class="material-symbols-outlined" style="font-size:20px;color:#ba1a1a;flex-shrink:0;">picture_as_pdf</span>
+          <span class="cv-name" id="modal-cv-name">CV_NguyenThiMai_Fr...</span>
+          <button class="cv-dl-btn" title="Tải xuống">
+            <span class="material-symbols-outlined" style="font-size:20px;">download</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <h4>Lịch sử tuyển dụng</h4>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-line"></div>
+            <div class="tl-dot done"></div>
+            <div class="tl-text">
+              <strong>Phỏng vấn vòng 1</strong>
+              <span>15/10/2023 - Hoàn thành</span>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-line"></div>
+            <div class="tl-dot done"></div>
+            <div class="tl-text">
+              <strong>Xét duyệt hồ sơ</strong>
+              <span>10/10/2023 - Đạt</span>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot pending"></div>
+            <div class="tl-text">
+              <strong>Ứng tuyển</strong>
+              <span>08/10/2023</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="req-btn" onclick="showToast('Đã gửi yêu cầu bổ sung hồ sơ','send','#16a34a')">
+        Yêu cầu bổ sung hồ sơ
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="modal-footer">
+    <button class="btn-cancel" onclick="closeModal()">Hủy</button>
+    <button class="btn-save" onclick="saveEvaluation()">Lưu đánh giá</button>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <span class="material-symbols-outlined" style="font-size:16px;" id="toast-icon">check_circle</span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+/* ══ RATING CRITERIA ══ */
+const CRITERIA = [
+  { key: 'overall',      label: 'Đánh giá chung',     default: 4 },
+  { key: 'communication',label: 'Kỹ năng giao tiếp',  default: 5 },
+  { key: 'technical',    label: 'Chuyên môn',          default: 3 },
+  { key: 'culture',      label: 'Phù hợp văn hóa',    default: 4 },
+];
+
+const ratings = {};
+
+function buildRatings() {
+  const container = document.getElementById('ratings-container');
+  container.innerHTML = '';
+  CRITERIA.forEach(c => {
+    ratings[c.key] = c.default;
+    const row = document.createElement('div');
+    row.className = 'rating-row';
+    row.innerHTML = `
+      <span class="rating-label">${c.label}</span>
+      <div class="stars" data-key="${c.key}">
+        ${[1,2,3,4,5].map(n => `
+          <button class="star-btn ${n <= c.default ? 'active' : ''}"
+            data-val="${n}" type="button"
+            onmouseenter="hoverStars('${c.key}',${n})"
+            onmouseleave="resetHover('${c.key}')"
+            onclick="setRating('${c.key}',${n})">★</button>
+        `).join('')}
+      </div>`;
+    container.appendChild(row);
+  });
+}
+
+function setRating(key, val) {
+  ratings[key] = val;
+  updateStars(key, val, true);
+}
+function hoverStars(key, val) { updateStars(key, val, false); }
+function resetHover(key) { updateStars(key, ratings[key], true); }
+function updateStars(key, val, persist) {
+  const stars = document.querySelectorAll(`.stars[data-key="${key}"] .star-btn`);
+  stars.forEach((s, i) => {
+    s.classList.toggle('active', i < val);
+    s.classList.toggle('hover', !persist && i < val);
+  });
+}
+
+/* ══ SAVE ══ */
+function saveEvaluation() {
+  const result = { ratings: {...ratings}, review: document.getElementById('review-text').value, candidateName: document.getElementById('modal-name').textContent, savedAt: new Date().toISOString() };
+  try {
+    const all = JSON.parse(localStorage.getItem('evaluations') || '{}');
+    const key = document.getElementById('modal-name').textContent.trim();
+    all[key] = result;
+    localStorage.setItem('evaluations', JSON.stringify(all));
+  } catch(e) {}
+  showToast('Đã lưu đánh giá thành công!', 'check_circle', '#16a34a');
+  setTimeout(() => closeModal(), 1800);
+}
+
+function closeModal() {
+  window.parent?.postMessage({ type: 'closeModal', modal: 'ModalDanhgia' }, '*');
+  document.getElementById('modal').style.opacity = '0';
+  document.getElementById('modal').style.transform = 'scale(0.96)';
+}
+
+function viewProfile() {
+  showToast('Đang mở hồ sơ ứng viên...', 'open_in_new', '#500088');
+}
+
+/* ══ LOAD DATA FROM PARENT ══ */
+window.addEventListener('message', e => {
+  if (e.data?.type === 'loadCandidate') {
+    const d = e.data;
+    if (d.name)   document.getElementById('modal-name').textContent  = d.name;
+    if (d.role)   document.getElementById('modal-role').textContent  = d.role;
+    if (d.avatar) document.getElementById('modal-avatar').src        = d.avatar;
+    if (d.cv)     document.getElementById('modal-cv-name').textContent = d.cv;
+    if (d.skills) {
+      document.getElementById('modal-skills').innerHTML = d.skills.map(s => `<span class="skill-tag">${s}</span>`).join('');
+    }
+  }
+});
+
+/* ══ TOAST ══ */
+function showToast(msg, icon='check_circle', color='#4ade80') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-icon').style.color = color;
+  document.getElementById('toast-msg').textContent = msg;
+  t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(t._t);
+  t._t = setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(16px)'; }, 2800);
+}
+
+/* ══ INIT ══ */
+buildRatings();
+document.getElementById('modal').style.transition = 'all 0.25s ease';
+</script>
+</body>
+</html>

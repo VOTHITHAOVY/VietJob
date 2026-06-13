@@ -1,498 +1,1179 @@
-<!DOCTYPE html><html lang="vi"><head>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>Danh sách ứng viên - JobConnect</title>
-<!-- Google Fonts -->
-<link href="https://fonts.googleapis.com" rel="preconnect">
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
-<!-- Material Symbols -->
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<title>Danh sách ứng viên</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 <style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-      .nav-active { background: rgba(107, 33, 168, 0.1); color: #500088; font-weight: 700; position: relative; }
-  .nav-active::after { content: ''; position: absolute; right: 0; top: 20%; height: 60%; width: 3px; background: #500088; border-radius: 2px 0 0 2px; }
-</style>
-<!-- Tailwind CSS -->
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "on-primary-container": "#d7a8ff",
-                        "error": "#ba1a1a",
-                        "primary": "#500088",
-                        "on-surface": "#1e1a22",
-                        "surface-bright": "#fff7fe",
-                        "primary-fixed-dim": "#dfb7ff",
-                        "tertiary": "#4e2d00",
-                        "on-tertiary-fixed": "#2b1700",
-                        "on-error-container": "#93000a",
-                        "surface-container": "#f5ebf6",
-                        "surface": "#fff7fe",
-                        "surface-container-lowest": "#ffffff",
-                        "primary-fixed": "#f1dbff",
-                        "on-background": "#1e1a22",
-                        "on-surface-variant": "#4c4452",
-                        "secondary-fixed": "#e9def5",
-                        "on-primary-fixed-variant": "#661aa3",
-                        "surface-container-high": "#efe5f1",
-                        "surface-variant": "#e9dfeb",
-                        "on-tertiary-fixed-variant": "#673d00",
-                        "surface-dim": "#e0d7e2",
-                        "tertiary-fixed-dim": "#faba72",
-                        "primary-container": "#6b21a8",
-                        "on-primary-fixed": "#2d0050",
-                        "on-secondary-container": "#696174",
-                        "outline": "#7e7383",
-                        "secondary": "#635b6e",
-                        "outline-variant": "#cfc2d4",
-                        "secondary-container": "#e9def5",
-                        "surface-tint": "#803abd",
-                        "secondary-fixed-dim": "#cdc2d9",
-                        "on-secondary-fixed": "#1e1929",
-                        "on-error": "#ffffff",
-                        "background": "#fff7fe",
-                        "inverse-on-surface": "#f7eef9",
-                        "error-container": "#ffdad6",
-                        "on-tertiary-container": "#eeaf68",
-                        "on-secondary": "#ffffff",
-                        "inverse-surface": "#342f37",
-                        "inverse-primary": "#dfb7ff",
-                        "surface-container-highest": "#e9dfeb",
-                        "on-tertiary": "#ffffff",
-                        "on-secondary-fixed-variant": "#4a4456",
-                        "on-primary": "#ffffff",
-                        "tertiary-container": "#6d4100",
-                        "surface-container-low": "#faf0fc",
-                        "tertiary-fixed": "#ffddbb"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    "spacing": {
-                        "header_height": "64px",
-                        "margin_mobile": "16px",
-                        "margin_desktop": "32px",
-                        "sidebar_width": "240px",
-                        "container_max": "1440px",
-                        "base_unit": "8px",
-                        "gutter": "24px"
-                    },
-                    "fontFamily": {
-                        "label-md": ["Manrope"],
-                        "label-lg": ["Manrope"],
-                        "body-md": ["Manrope"],
-                        "headline-lg-mobile": ["Manrope"],
-                        "headline-md": ["Manrope"],
-                        "headline-lg": ["Manrope"],
-                        "body-sm": ["Manrope"],
-                        "display-lg": ["Manrope"],
-                        "label-sm": ["Manrope"],
-                        "body-lg": ["Manrope"],
-                        "headline-sm": ["Manrope"]
-                    },
-                    "fontSize": {
-                        "label-md": ["14px", { "lineHeight": "18px", "fontWeight": "500" }],
-                        "label-lg": ["16px", { "lineHeight": "20px", "fontWeight": "500" }],
-                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
-                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
-                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
-                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
-                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
-                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
-                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "700" }]
-                    }
-                }
-            }
-        }
-    </script>
-<style>
-        /* Custom subtle shadow for Level 1 elevation as per design guidelines */
-        .elevation-1 {
-            box-shadow: 0 4px 12px rgba(126, 115, 131, 0.08); /* Using outline color for shadow base */
-        }
-    </style>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@900&display=swap" rel="stylesheet">
-</head>
-<body class="bg-background text-on-background font-body-md text-body-md min-h-screen antialiased">
-<!-- SideNavBar (Shared Component) -->
-<nav class="fixed left-0 top-0 h-screen w-[240px] bg-surface border-r border-surface-container flex flex-col py-6 px-4 z-50">
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #f5ebf6; font-family: 'Manrope', sans-serif; color: #1e1a22; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
 
-  <!-- Logo -->
-  <div class="flex items-center gap-2 px-3 mb-8">
-    <svg width="44" height="44" viewBox="0 0 100 160" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
-      <ellipse cx="52" cy="80" rx="38" ry="50" fill="#7C3AED" transform="rotate(-10, 52, 80)"/>
-      <path d="M 20 110 Q 5 130 0 145 Q 18 128 35 120 Z" fill="#7C3AED"/>
-      <path d="M 52 70 Q 85 55 95 65 Q 78 72 60 80 Z" fill="#7C3AED"/>
-      <path d="M 55 72 Q 82 60 90 67 Q 74 72 60 78 Z" fill="#5B21B6"/>
-      <circle cx="60" cy="42" r="22" fill="#7C3AED"/>
-      <path d="M 78 40 L 94 36 L 80 46 Z" fill="#7C3AED"/>
-      <path d="M 79 39 L 91 36 L 80 43 Z" fill="#5B21B6"/>
-      <circle cx="66" cy="38" r="8" fill="white"/>
-      <circle cx="68" cy="38" r="5" fill="#7C3AED"/>
-      <circle cx="70" cy="36" r="1.5" fill="white"/>
-      <ellipse cx="44" cy="88" rx="18" ry="26" fill="white" opacity="0.92"/>
-      <path d="M 32 105 Q 44 118 58 108 Q 50 125 35 120 Z" fill="white" opacity="0.7"/>
-    </svg>
-    <div>
-      <h1 style="font-family:'Be Vietnam Pro',sans-serif; font-size:17px; font-weight:900; color:#7C3AED; letter-spacing:2.5px; line-height:1.1;">VIECJOB</h1>
-      <p class="font-label-sm text-label-sm text-on-surface-variant" style="font-size:11px;">Hệ thống tuyển dụng</p>
+/* ── Layout ── */
+main { padding: 28px; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+/* ── AI Banner ── */
+.ai-banner {
+  background: linear-gradient(135deg, rgba(80,0,136,0.07), #f1dbff);
+  border-radius: 16px; padding: 18px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  border: 1px solid rgba(80,0,136,0.13); flex-wrap: wrap;
+}
+
+/* ── Filter bar ── */
+.filter-bar {
+  background: white; border-radius: 14px; padding: 13px 18px;
+  border: 1.5px solid #e9dfeb; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  box-shadow: 0 2px 8px rgba(30,26,34,0.05);
+}
+.search-wrap { position: relative; flex: 1; min-width: 220px; }
+.search-wrap input {
+  width: 100%; padding: 9px 14px 9px 38px; border-radius: 10px;
+  border: 1.5px solid #cfc2d4; background: white; color: #1e1a22;
+  font-size: 13px; font-family: 'Manrope', sans-serif; outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.search-wrap input:focus { border-color: #500088; box-shadow: 0 0 0 3px rgba(80,0,136,.1); }
+.search-wrap input::placeholder { color: #b0a8b8; }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #7e7383; font-size: 20px; pointer-events: none; }
+.f-sel-wrap { position: relative; min-width: 155px; }
+.f-sel {
+  appearance: none; width: 100%; padding: 9px 34px 9px 13px;
+  border-radius: 10px; border: 1.5px solid #cfc2d4; background: white;
+  font-size: 13px; font-weight: 500; font-family: 'Manrope', sans-serif;
+  color: #1e1a22; cursor: pointer; outline: none; transition: border-color .15s;
+}
+.f-sel:focus { border-color: #500088; }
+.f-sel-icon { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #7e7383; font-size: 18px; display: flex; }
+.btn-reset { padding: 8px 15px; border-radius: 999px; border: 1.5px solid #cfc2d4; background: transparent; color: #7e7383; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Manrope', sans-serif; display: flex; align-items: center; gap: 4px; white-space: nowrap; transition: background .15s; }
+.btn-reset:hover { background: #f5ebf6; }
+
+/* ── Cards grid ── */
+#cardsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.cand-card {
+  background: white; border-radius: 16px; padding: 20px;
+  border: 1.5px solid #e9dfeb; display: flex; flex-direction: column;
+  transition: box-shadow .18s, border-color .18s; position: relative; overflow: hidden;
+}
+.cand-card:hover { box-shadow: 0 6px 22px rgba(80,0,136,.11); border-color: rgba(80,0,136,.28); }
+.cand-card .top-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg,#500088,#803abd); opacity: 0; transition: opacity .18s; }
+.cand-card:hover .top-bar { opacity: 1; }
+.cand-card.rejected-card { opacity: .68; }
+
+/* ── Action buttons ── */
+.act-row { border-top: 1px solid #f0ebf5; padding-top: 12px; display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.act-btn {
+  height: 32px; border-radius: 8px; border: none; display: inline-flex; align-items: center;
+  justify-content: center; gap: 4px; cursor: pointer; transition: all .15s;
+  flex-shrink: 0; font-size: 11px; font-weight: 700; font-family: 'Manrope', sans-serif;
+  padding: 0 10px; white-space: nowrap;
+}
+.act-btn:hover { filter: brightness(.9); transform: translateY(-1px); }
+.act-btn.icon-only { width: 32px; padding: 0; border-radius: 50%; }
+
+/* ── Status badge ── */
+.badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; }
+
+/* ── Modals shared ── */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.48); backdrop-filter: blur(3px);
+  z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px;
+  opacity: 0; visibility: hidden; transition: all .2s ease;
+}
+.overlay.active { opacity: 1; visibility: visible; }
+.modal-box {
+  background: white; border-radius: 20px; width: 420px; max-width: 96vw;
+  box-shadow: 0 25px 60px rgba(0,0,0,.22); transform: scale(.96); transition: transform .2s;
+  max-height: 90vh; overflow-y: auto;
+}
+.overlay.active .modal-box { transform: scale(1); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid #e9dfeb; position: sticky; top: 0; background: white; z-index: 1; border-radius: 20px 20px 0 0; }
+.modal-header h3 { font-size: 17px; font-weight: 800; color: #1e1a22; margin: 0; }
+.modal-close { cursor: pointer; color: #7e7383; transition: color .15s; background: none; border: none; display: flex; padding: 4px; border-radius: 6px; }
+.modal-close:hover { color: #1e1a22; background: #f5ebf6; }
+.modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+.modal-footer { padding: 14px 22px; border-top: 1px solid #e9dfeb; display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ── Form fields ── */
+.field label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #7e7383; margin-bottom: 5px; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 9px 13px; border-radius: 10px; border: 1.5px solid #e9dfeb;
+  font-size: 13px; font-family: 'Manrope', sans-serif; color: #1e1a22; outline: none;
+  transition: border-color .15s; background: white;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: #500088; box-shadow: 0 0 0 3px rgba(80,0,136,.08); }
+.field textarea { resize: vertical; }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ── Offer preview ── */
+.offer-preview {
+  background: linear-gradient(135deg, rgba(80,0,136,.06), #f5ebf6);
+  border: 1px solid rgba(80,0,136,.15); border-radius: 12px; padding: 14px 16px;
+}
+
+/* ── Toast ── */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+  background: #1e1a22; color: white; padding: 11px 18px; border-radius: 999px;
+  font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px;
+  z-index: 9999; opacity: 0; transition: all .3s; pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,.2); white-space: nowrap;
+}
+
+/* ── Pipeline ── */
+.pipeline-option {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px;
+  border: 1.5px solid #e9dfeb; cursor: pointer; transition: all .15s; background: white;
+}
+.pipeline-option:hover { border-color: #500088; background: rgba(80,0,136,.04); }
+.pipeline-option.selected { border-color: #500088; background: rgba(80,0,136,.07); }
+.pipeline-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── Schedule ── */
+.tab-group { display: flex; background: #f0ebf5; border-radius: 10px; padding: 3px; }
+.tab-btn { flex: 1; padding: 7px; border-radius: 8px; border: none; font-size: 13px; font-weight: 600; font-family: 'Manrope', sans-serif; cursor: pointer; transition: all .15s; background: transparent; color: #7e7383; }
+.tab-btn.active { background: #500088; color: white; }
+.dur-btn { flex: 1; padding: 8px; border-radius: 9px; border: 1.5px solid #e9dfeb; font-size: 13px; font-family: 'Manrope', sans-serif; cursor: pointer; background: white; color: #7e7383; transition: all .15s; font-weight: 500; }
+.dur-btn.active { border-color: #500088; color: #500088; background: rgba(80,0,136,.06); font-weight: 700; }
+
+/* ── Pagination ── */
+.pag-btn { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid #e9dfeb; background: white; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #7e7383; font-size: 13px; font-family: 'Manrope', sans-serif; transition: all .15s; }
+.pag-btn:hover { border-color: #500088; color: #500088; }
+.pag-btn.active-page { background: #500088; color: white; border-color: #500088; font-weight: 700; }
+
+/* ── Reject-flow action buttons ── */
+.reject-action-btn {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px;
+  border: 1.5px solid #e9dfeb; cursor: pointer; transition: all .15s; background: white;
+  font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 600; color: #1e1a22;
+  text-align: left; width: 100%;
+}
+.reject-action-btn:hover { border-color: #500088; background: rgba(80,0,136,.04); transform: translateX(2px); }
+.reject-action-btn.selected { border-color: #500088; background: rgba(80,0,136,.07); }
+
+/* ── Reject reason chips ── */
+.reason-chip {
+  padding: 6px 14px; border-radius: 999px; border: 1.5px solid #e9dfeb;
+  font-size: 12px; font-weight: 600; font-family: 'Manrope', sans-serif;
+  cursor: pointer; background: white; color: #4c4452; transition: all .15s;
+}
+.reason-chip.selected { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- Header -->
+  <div>
+    <h2 style="font-size:28px;font-weight:800;color:#1e1a22;margin:0;">Danh sách ứng viên</h2>
+    <p style="font-size:14px;color:#7e7383;margin:5px 0 0;" id="result-count">Quản lý và theo dõi tiến trình ứng viên.</p>
+  </div>
+
+  <!-- AI Banner -->
+  <div class="ai-banner">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div style="width:44px;height:44px;border-radius:50%;background:white;box-shadow:0 2px 8px rgba(80,0,136,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <span class="material-symbols-outlined fill" style="color:#500088;font-size:22px;font-variation-settings:'FILL' 1;">auto_awesome</span>
+      </div>
+      <div>
+        <p style="font-size:15px;font-weight:800;color:#1e1a22;margin:0;">Gợi ý từ AI Hệ thống</p>
+        <p style="font-size:13px;color:#7e7383;margin:3px 0 0;">3 ứng viên phù hợp mới được gợi ý hôm nay dựa trên yêu cầu tuyển dụng.</p>
+      </div>
+    </div>
+    <button onclick="showToast('Đang tải gợi ý AI...','auto_awesome','#500088')" style="padding:9px 22px;border-radius:999px;border:none;background:#500088;color:white;font-size:13px;font-weight:700;font-family:Manrope,sans-serif;cursor:pointer;flex-shrink:0;">Xem ngay</button>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-bar">
+    <div class="search-wrap">
+      <span class="search-icon material-symbols-outlined">search</span>
+      <input type="text" id="searchInput" placeholder="Tìm tên ứng viên, vị trí..." oninput="applyFilters()">
+    </div>
+    <div class="f-sel-wrap">
+      <select class="f-sel" id="filterStatus" onchange="applyFilters()">
+        <option value="">Tất cả trạng thái</option>
+        <option value="new">Mới ứng tuyển</option>
+        <option value="reviewing">Đang xem xét</option>
+        <option value="shortlisted">Chọn lọc</option>
+        <option value="interviewed">Đã phỏng vấn</option>
+        <option value="offer_pending">Chờ phản hồi Offer</option>
+        <option value="offer_accepted">Đã chấp nhận Offer</option>
+        <option value="offer_rejected">Từ chối Offer</option>
+        <option value="rejected">Từ chối</option>
+      </select>
+      <span class="f-sel-icon material-symbols-outlined">expand_more</span>
+    </div>
+    <div class="f-sel-wrap">
+      <select class="f-sel" id="filterTime" onchange="applyFilters()">
+        <option value="">Tất cả thời gian</option>
+        <option value="today">Hôm nay</option>
+        <option value="week">Tuần này</option>
+        <option value="month">Tháng này</option>
+      </select>
+      <span class="f-sel-icon material-symbols-outlined">expand_more</span>
+    </div>
+    <button class="btn-reset" onclick="resetFilters()">
+      <span class="material-symbols-outlined" style="font-size:16px;">filter_alt_off</span>Xóa lọc
+    </button>
+  </div>
+
+  <!-- Empty state -->
+  <div id="emptyState" style="display:none;flex-direction:column;align-items:center;padding:60px 20px;gap:10px;text-align:center;">
+    <span class="material-symbols-outlined" style="font-size:56px;color:#cfc2d4;">search_off</span>
+    <p style="font-size:17px;font-weight:700;color:#1e1a22;margin:0;">Không tìm thấy ứng viên</p>
+    <p style="font-size:13px;color:#7e7383;margin:0;">Thử thay đổi từ khóa hoặc bộ lọc.</p>
+  </div>
+
+  <!-- Cards grid -->
+  <div id="cardsGrid"></div>
+
+  <!-- Pagination -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding-top:20px;border-top:1px solid #e9dfeb;flex-wrap:wrap;gap:12px;">
+    <p style="font-size:13px;color:#7e7383;margin:0;" id="paging-info">Hiển thị 1–8 trên tổng số 248 ứng viên</p>
+    <div style="display:flex;align-items:center;gap:4px;">
+      <button class="pag-btn"><span class="material-symbols-outlined" style="font-size:20px;">chevron_left</span></button>
+      <button class="pag-btn active-page">1</button>
+      <button class="pag-btn">2</button>
+      <button class="pag-btn">3</button>
+      <span style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:#7e7383;">...</span>
+      <button class="pag-btn">25</button>
+      <button class="pag-btn"><span class="material-symbols-outlined" style="font-size:20px;">chevron_right</span></button>
     </div>
   </div>
-
-  <!-- Navigation -->
-  <ul class="flex-1 flex flex-col gap-0.5 overflow-y-auto">
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TongQuan.html">
-      <span class="material-symbols-outlined">dashboard</span>
-      <span class="font-body-md text-body-md">Tổng quan</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="HoSoCT.html">
-      <span class="material-symbols-outlined">business</span>
-      <span class="font-body-md text-body-md">Hồ sơ công ty</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="DangTin.html">
-      <span class="material-symbols-outlined">add_box</span>
-      <span class="font-body-md text-body-md">Đăng tin tuyển dụng</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="QLTinDang.html">
-      <span class="material-symbols-outlined">list_alt</span>
-      <span class="font-body-md text-body-md">Quản lý tin đăng</span>
-    </a></li>
-    <li><a class="nav-active flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors" href="DSUV.html">
-      <span class="material-symbols-outlined fill" style="color:#500088">groups</span>
-      <span class="font-body-md text-body-md">Danh sách ứng viên</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TinNhan.html">
-      <span class="material-symbols-outlined">chat</span>
-      <span class="font-body-md text-body-md">Tin nhắn</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="LichPhongVan.html">
-      <span class="material-symbols-outlined">calendar_month</span>
-      <span class="font-body-md text-body-md">Lịch phỏng vấn</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TK_BC.html">
-      <span class="material-symbols-outlined">bar_chart</span>
-      <span class="font-body-md text-body-md">Thống kê &amp; Báo cáo</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="CaiDat.html">
-      <span class="material-symbols-outlined">settings</span>
-      <span class="font-body-md text-body-md">Cài đặt &amp; Phân quyền</span>
-    </a></li>
-  </ul>
-
-  <!-- Footer Profile -->
-  <div class="mt-auto pt-4 border-t border-surface-container">
-    <a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="#">
-      <img src="https://i.pravatar.cc/40?img=12" alt="Alex" class="w-8 h-8 rounded-full object-cover border border-outline-variant" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-      <span class="w-8 h-8 rounded-full bg-secondary-container items-center justify-center text-secondary font-bold text-sm hidden">A</span>
-      <span class="font-body-md text-body-md">Alex</span>
-    </a>
-  </div>
-</nav>
-<!-- TopNavBar (Shared Component) -->
-<header class="fixed top-0 right-0 h-[64px] left-[240px] bg-surface/80 backdrop-blur-md flex items-center justify-end px-8 w-[calc(100%-240px)] z-40 border-b border-surface-container">
-  <div class="flex items-center gap-3">
-    <button class="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant transition-colors relative">
-      <span class="material-symbols-outlined">notifications</span>
-      <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
-    </button>
-    <img src="https://i.pravatar.cc/40?img=12" alt="Alex Profile" class="w-9 h-9 rounded-full object-cover border-2 border-outline-variant" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-    <span class="w-9 h-9 rounded-full bg-secondary-container items-center justify-center text-secondary font-bold hidden">A</span>
-  </div>
-</header>
-<!-- Main Content Area -->
-<main class="ml-[240px] pt-[64px] min-h-screen">
-<div class="p-margin_desktop max-w-container_max mx-auto space-y-6">
-<!-- Page Header -->
-<div class="flex items-center justify-between">
-<div>
-<h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">Danh sách ứng viên</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Quản lý và theo dõi tiến trình của 248 ứng viên.</p>
-</div>
-</div>
-<!-- AI Banner -->
-<div class="bg-gradient-to-r from-primary-container/20 to-surface-container rounded-xl p-6 flex flex-col md:flex-row items-center justify-between gap-4 border border-primary-container/10 elevation-1 relative overflow-hidden">
-<!-- Decorative background pattern -->
-<div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at 2px 2px, #500088 1px, transparent 0); background-size: 24px 24px;"></div>
-<div class="flex items-center gap-4 z-10">
-<div class="w-12 h-12 rounded-full bg-surface shadow-sm flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
-</div>
-<div>
-<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Gợi ý từ AI Hệ thống</h3>
-<p class="font-body-md text-body-md text-on-surface-variant">3 ứng viên phù hợp mới được gợi ý hôm nay dựa trên yêu cầu tuyển dụng của bạn.</p>
-</div>
-</div>
-<button class="shrink-0 bg-primary hover:bg-primary/90 text-on-primary font-label-md text-label-md px-6 py-2.5 rounded-full transition-colors z-10 whitespace-nowrap">
-                    Xem ngay
-                </button>
-</div>
-<!-- Filters Area -->
-<div class="bg-surface rounded-xl p-4 elevation-1 border border-surface-container-high flex flex-wrap gap-4 items-center justify-between">
-<!-- Search -->
-<div class="relative flex-grow min-w-[280px]">
-<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
-<input class="w-full pl-10 pr-4 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-sm text-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" placeholder="Tìm ứng viên..." type="text">
-</div>
-<!-- Filter Selects -->
-<div class="flex flex-wrap gap-3">
-<div class="relative min-w-[160px]">
-<select class="w-full appearance-none pl-4 pr-10 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all cursor-pointer">
-<option value="">Vị trí</option>
-<option value="frontend">Frontend Developer</option>
-<option value="backend">Backend Developer</option>
-<option value="design">UI/UX Designer</option>
-</select>
-<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none">expand_more</span>
-</div>
-<div class="relative min-w-[160px]">
-<select class="w-full appearance-none pl-4 pr-10 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all cursor-pointer">
-<option value="">Trạng thái</option>
-<option value="new">Mới ứng tuyển</option>
-<option value="interview">Đang phỏng vấn</option>
-<option value="offer">Đã gửi Offer</option>
-<option value="rejected">Từ chối</option>
-</select>
-<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none">expand_more</span>
-</div>
-<div class="relative min-w-[160px]">
-<select class="w-full appearance-none pl-4 pr-10 py-2.5 bg-surface border border-outline-variant rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all cursor-pointer">
-<option value="">Thời gian</option>
-<option value="today">Hôm nay</option>
-<option value="week">Tuần này</option>
-<option value="month">Tháng này</option>
-</select>
-<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none">expand_more</span>
-</div>
-</div>
-</div>
-<!-- Applicant Cards Grid (Bento/Card Layout) -->
-<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-gutter">
-<!-- Card 1 -->
-<div class="bg-surface rounded-xl p-5 elevation-1 border border-surface-container-high hover:border-primary/30 transition-colors group relative overflow-hidden flex flex-col h-full">
-<!-- Accent top line -->
-<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-primary-container opacity-0 group-hover:opacity-100 transition-opacity"></div>
-<div class="flex items-start justify-between mb-4">
-<div class="flex gap-4">
-<img alt="Avatar" class="w-14 h-14 rounded-full object-cover border-2 border-surface-container" data-alt="A professional profile picture of a young Vietnamese woman with long dark hair, wearing a smart white blouse. She has a bright, engaging smile and is set against a neutral, light gray studio background. The lighting is soft and flattering, creating a clean, modern corporate tech aesthetic suitable for a professional recruitment platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD96sz9wemPv8PSSsCSw2VTdHwbX7Dh8yPhqw2CYmJTvyC06FXsCnEHL-oep__UF7pyDTzHoZjQCkGoUjOqK32lIEMur6_ioV4gcpFgcz_Su3culWTcXcltfvktw0ABWPthwiBcUjw1ggJ5YJVgvNbc1hcv-hNli1r-osvr82S_v5R6Zoi__9ztfeWRsFH1O2gEDpNiRRK8fiFRh__pIhLxHHhjZNXkxwlu_P0oC2pPYjbZ1BRLDtk6D4zmI9vcY-t7iVoewowOWFC6">
-<div>
-<h4 class="font-label-lg text-label-lg font-bold text-on-surface group-hover:text-primary transition-colors cursor-pointer">Trần Thị Thanh Trúc</h4>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Senior UI/UX Designer</p>
-<p class="font-label-sm text-label-sm text-outline mt-1">Ứng tuyển: 2 giờ trước</p>
-</div>
-</div>
-</div>
-<div class="flex flex-wrap gap-2 mb-6">
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container/10 text-primary font-label-sm text-label-sm font-bold border border-primary-container/20">
-<span class="material-symbols-outlined text-[14px]">bolt</span> Match: 95%
-                        </span>
-<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
-                            Mới ứng tuyển
-                        </span>
-</div>
-<div class="mt-auto flex items-center justify-end gap-2 pt-4 border-t border-surface-container-high">
-<button class="w-8 h-8 rounded-full bg-tertiary-container/20 text-on-tertiary-container flex items-center justify-center hover:bg-tertiary-container hover:text-on-tertiary transition-colors" title="Chỉnh sửa"><span class="material-symbols-outlined text-[18px]">star</span></button>
-<button class="w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center hover:bg-secondary hover:text-on-secondary transition-colors" title="Gắn nhãn">
-<span class="material-symbols-outlined text-[18px]">label</span>
-</button>
-<button class="w-8 h-8 rounded-full bg-error-container/20 text-on-error-container flex items-center justify-center hover:bg-error-container hover:text-on-error transition-colors ml-2" title="Xóa">
-<span class="material-symbols-outlined text-[18px]">delete</span>
-</button>
-</div>
-</div>
-<!-- Card 2 -->
-<div class="bg-surface rounded-xl p-5 elevation-1 border border-surface-container-high hover:border-primary/30 transition-colors group relative overflow-hidden flex flex-col h-full">
-<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-primary-container opacity-0 group-hover:opacity-100 transition-opacity"></div>
-<div class="flex items-start justify-between mb-4">
-<div class="flex gap-4">
-<img alt="Avatar" class="w-14 h-14 rounded-full object-cover border-2 border-surface-container" data-alt="A professional headshot of a young Vietnamese man with neatly styled dark hair, wearing a dark navy suit jacket over a light shirt. He looks directly at the camera with a confident, slight smile. The background is a soft, blurred modern office environment. The image reflects a polished, professional corporate aesthetic typical of high-tier tech talent profiles." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC2iIpOzGjPTG6anHvDvikpJjK0yLFyMv936uaxVAeKD9SrKQkKBUdHuYrfI9ZVdbWvMzTS6eYWhLxCcdmYiOn_30QwrcPBV-Pvg_5HUxpUt2NxHKbzaOrHXPDcId7YuhOy-ZEA4Pp1c5najzVjXKpzZ0u6tJhlg9CDozJP4VwF7DUoqC9STef9J6z5p5apEQ7pvWh8JzYFPW4y8Xq1xRSBs8dgl4FbNRwxq712JbGUZXuY-T21J6D2I6ZhcRlDcOyNpznJiXvyDbl0">
-<div>
-<h4 class="font-label-lg text-label-lg font-bold text-on-surface group-hover:text-primary transition-colors cursor-pointer">Nguyễn Văn Minh</h4>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Frontend Developer (React)</p>
-<p class="font-label-sm text-label-sm text-outline mt-1">Ứng tuyển: Hôm qua</p>
-</div>
-</div>
-</div>
-<div class="flex flex-wrap gap-2 mb-6">
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container/10 text-primary font-label-sm text-label-sm font-bold border border-primary-container/20">
-<span class="material-symbols-outlined text-[14px]">bolt</span> Match: 88%
-                        </span>
-<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-dim text-on-surface font-label-sm text-label-sm border border-outline-variant">
-                            Đã phỏng vấn V1
-                        </span>
-</div>
-<div class="mt-auto flex items-center justify-end gap-2 pt-4 border-t border-surface-container-high">
-<button class="w-8 h-8 rounded-full bg-tertiary-container/20 text-on-tertiary-container flex items-center justify-center hover:bg-tertiary-container hover:text-on-tertiary transition-colors" title="Chỉnh sửa"><span class="material-symbols-outlined text-[18px]">star</span></button>
-<button class="w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center hover:bg-secondary hover:text-on-secondary transition-colors" title="Gắn nhãn">
-<span class="material-symbols-outlined text-[18px]">label</span>
-</button>
-<button class="w-8 h-8 rounded-full bg-error-container/20 text-on-error-container flex items-center justify-center hover:bg-error-container hover:text-on-error transition-colors ml-2" title="Xóa">
-<span class="material-symbols-outlined text-[18px]">delete</span>
-</button>
-</div>
-</div>
-<!-- Card 3 -->
-<div class="bg-surface rounded-xl p-5 elevation-1 border border-surface-container-high hover:border-primary/30 transition-colors group relative overflow-hidden flex flex-col h-full">
-<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-primary-container opacity-0 group-hover:opacity-100 transition-opacity"></div>
-<div class="flex items-start justify-between mb-4">
-<div class="flex gap-4">
-<div class="w-14 h-14 rounded-full bg-surface-variant flex items-center justify-center border-2 border-surface-container text-on-surface-variant font-headline-md">
-                                L
-                            </div>
-<div>
-<h4 class="font-label-lg text-label-lg font-bold text-on-surface group-hover:text-primary transition-colors cursor-pointer">Lê Hoàng Quân</h4>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Backend Developer (NodeJS)</p>
-<p class="font-label-sm text-label-sm text-outline mt-1">Ứng tuyển: 12/05/2024</p>
-</div>
-</div>
-</div>
-<div class="flex flex-wrap gap-2 mb-6">
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm border border-outline-variant">
-                            Match: 65%
-                        </span>
-<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary text-on-primary font-label-sm text-label-sm">
-                            Đã gửi Offer
-                        </span>
-</div>
-<div class="mt-auto flex items-center justify-end gap-2 pt-4 border-t border-surface-container-high">
-<button class="w-8 h-8 rounded-full bg-tertiary-container/20 text-on-tertiary-container flex items-center justify-center hover:bg-tertiary-container hover:text-on-tertiary transition-colors" title="Chỉnh sửa"><span class="material-symbols-outlined text-[18px]">star</span></button>
-<button class="w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center hover:bg-secondary hover:text-on-secondary transition-colors" title="Gắn nhãn">
-<span class="material-symbols-outlined text-[18px]">label</span>
-</button>
-<button class="w-8 h-8 rounded-full bg-error-container/20 text-on-error-container flex items-center justify-center hover:bg-error-container hover:text-on-error transition-colors ml-2" title="Xóa">
-<span class="material-symbols-outlined text-[18px]">delete</span>
-</button>
-</div>
-</div>
-<!-- Card 4 -->
-<div class="bg-surface rounded-xl p-5 elevation-1 border border-surface-container-high hover:border-primary/30 transition-colors group relative overflow-hidden flex flex-col h-full opacity-70">
-<div class="flex items-start justify-between mb-4">
-<div class="flex gap-4">
-<img alt="Avatar" class="w-14 h-14 rounded-full object-cover border-2 border-surface-container grayscale" data-alt="A portrait of a young professional male looking slightly off-camera. The image is rendered in grayscale, suggesting an inactive or past application status. He wears a casual button-down shirt. The background is a stark, minimal white wall, contributing to a clean, highly structured, and clinical corporate aesthetic typical of a data-heavy HR dashboard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBsfmh3SE1ihgLs89ZFDfmnY_E4ARsphezBATU7XbYkXYY7GTPI74pM_-dzkpztUkt2xL5QP-mlzvXxKacbZ4RM6EHseg2mRX0vcopcFxq1PX1eUFicKQld5b7DcLLvdqERNP_ZFH2S70jeyj7UYUbbiY7M6uOoU7WaQ3TXt5CYw33tAijL_x1_KCfcESVG2tU9tXtfD9pIQbwymfr4Eku_NXwJ4-gjohVKDb4i2L9hIDXNRy3o3si-6E0koLBJId9AMPsb6yA4fCfO">
-<div>
-<h4 class="font-label-lg text-label-lg font-bold text-on-surface line-through">Phạm Thị Mai</h4>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Marketing Specialist</p>
-<p class="font-label-sm text-label-sm text-outline mt-1">Ứng tuyển: 10/05/2024</p>
-</div>
-</div>
-</div>
-<div class="flex flex-wrap gap-2 mb-6">
-<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm">
-                            Từ chối
-                        </span>
-</div>
-<div class="mt-auto flex items-center justify-end gap-2 pt-4 border-t border-surface-container-high">
-<button class="w-8 h-8 rounded-full bg-tertiary-container/20 text-on-tertiary-container flex items-center justify-center hover:bg-tertiary-container hover:text-on-tertiary transition-colors" title="Chỉnh sửa"><span class="material-symbols-outlined text-[18px]">star</span></button>
-<button class="w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center hover:bg-secondary hover:text-on-secondary transition-colors" title="Gắn nhãn">
-<span class="material-symbols-outlined text-[18px]">label</span>
-</button>
-<button class="w-8 h-8 rounded-full bg-error-container/20 text-on-error-container flex items-center justify-center hover:bg-error-container hover:text-on-error transition-colors ml-2" title="Xóa">
-<span class="material-symbols-outlined text-[18px]">delete</span>
-</button>
-</div>
-</div>
-<!-- Card 5 -->
-<div class="bg-surface rounded-xl p-5 elevation-1 border border-surface-container-high hover:border-primary/30 transition-colors group relative overflow-hidden flex flex-col h-full">
-<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-primary-container opacity-0 group-hover:opacity-100 transition-opacity"></div>
-<div class="flex items-start justify-between mb-4">
-<div class="flex gap-4">
-<div class="w-14 h-14 rounded-full bg-primary-container/20 flex items-center justify-center border-2 border-surface-container text-primary font-headline-md">
-                L
-            </div>
-<div>
-<h4 class="font-label-lg text-label-lg font-bold text-on-surface group-hover:text-primary transition-colors cursor-pointer">Lê Thị Lan</h4>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Marketing Executive</p>
-<p class="font-label-sm text-label-sm text-outline mt-1">ሀng tuyển: 5 giờ trước</p>
-</div>
-</div>
-</div>
-<div class="flex flex-wrap gap-2 mb-6">
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container/10 text-primary font-label-sm text-label-sm font-bold border border-primary-container/20">
-<span class="material-symbols-outlined text-[14px]">bolt</span> Match: 90%
-        </span>
-<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-dim text-on-surface font-label-sm text-label-sm border border-outline-variant">
-            Đã phỏng vấn
-        </span>
-</div>
-<div class="mt-auto flex items-center justify-end gap-2 pt-4 border-t border-surface-container-high">
-<button class="w-8 h-8 rounded-full bg-tertiary-container/20 text-on-tertiary-container flex items-center justify-center hover:bg-tertiary-container hover:text-on-tertiary transition-colors" title="Chỉnh sửa"><span class="material-symbols-outlined text-[18px]">star</span></button>
-<button class="w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center hover:bg-secondary hover:text-on-secondary transition-colors" title="Gắn nhãn">
-<span class="material-symbols-outlined text-[18px]">label</span>
-</button>
-<button class="w-8 h-8 rounded-full bg-error-container/20 text-on-error-container flex items-center justify-center hover:bg-error-container hover:text-on-error transition-colors ml-2" title="Xóa">
-<span class="material-symbols-outlined text-[18px]">delete</span>
-</button>
-</div>
-</div>
-<!-- Card 6 -->
-<div class="bg-surface rounded-xl p-5 elevation-1 border border-surface-container-high hover:border-primary/30 transition-colors group relative overflow-hidden flex flex-col h-full">
-<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-primary-container opacity-0 group-hover:opacity-100 transition-opacity"></div>
-<div class="flex items-start justify-between mb-4">
-<div class="flex gap-4">
-<div class="w-14 h-14 rounded-full bg-secondary-container flex items-center justify-center border-2 border-surface-container text-on-secondary-container font-headline-md">
-                N
-            </div>
-<div>
-<h4 class="font-label-lg text-label-lg font-bold text-on-surface group-hover:text-primary transition-colors cursor-pointer">Hoàng Văn Nam</h4>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Backend Developer</p>
-<p class="font-label-sm text-label-sm text-outline mt-1">ሀng tuyển: 8 giờ trước</p>
-</div>
-</div>
-</div>
-<div class="flex flex-wrap gap-2 mb-6">
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm border border-outline-variant">
-            Match: 75%
-        </span>
-<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
-            Mội
-        </span>
-</div>
-<div class="mt-auto flex items-center justify-end gap-2 pt-4 border-t border-surface-container-high">
-<button class="w-8 h-8 rounded-full bg-tertiary-container/20 text-on-tertiary-container flex items-center justify-center hover:bg-tertiary-container hover:text-on-tertiary transition-colors" title="Chỉnh sửa"><span class="material-symbols-outlined text-[18px]">star</span></button>
-<button class="w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center hover:bg-secondary hover:text-on-secondary transition-colors" title="Gắn nhãn">
-<span class="material-symbols-outlined text-[18px]">label</span>
-</button>
-<button class="w-8 h-8 rounded-full bg-error-container/20 text-on-error-container flex items-center justify-center hover:bg-error-container hover:text-on-error transition-colors ml-2" title="Xóa">
-<span class="material-symbols-outlined text-[18px]">delete</span>
-</button>
-</div>
-</div></div>
-<!-- Pagination -->
-<div class="flex items-center justify-between pt-6 mt-4 border-t border-surface-container-high">
-<p class="font-body-sm text-body-sm text-on-surface-variant">Hiển thị 1-6 trén tổng số 248 ứng vién</p>
-<div class="flex items-center gap-1">
-<button class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-variant transition-colors disabled:opacity-50">
-<span class="material-symbols-outlined text-[20px]">chevron_left</span>
-</button>
-<button class="w-9 h-9 rounded-lg flex items-center justify-center bg-primary text-on-primary font-label-md text-label-md">1</button>
-<button class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors font-label-md text-label-md">2</button>
-<button class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors font-label-md text-label-md">3</button>
-<span class="w-9 h-9 flex items-center justify-center text-on-surface-variant">...</span>
-<button class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors font-label-md text-label-md">25</button>
-<button class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-variant transition-colors">
-<span class="material-symbols-outlined text-[20px]">chevron_right</span>
-</button>
-</div>
-</div>
-</div>
 </main>
 
+<!-- ══════════════════════════════
+     MODAL: XÁC NHẬN XÓA
+══════════════════════════════ -->
+<div class="overlay" id="deleteOverlay" onclick="closeDeleteOverlay(event)">
+  <div class="modal-box" style="width:380px;">
+    <div class="modal-body">
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div style="width:44px;height:44px;border-radius:50%;background:#ffdad6;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span class="material-symbols-outlined" style="color:#ba1a1a;font-size:22px;">delete_forever</span>
+        </div>
+        <div>
+          <p style="font-size:16px;font-weight:800;color:#1e1a22;margin:0 0 6px;">Xóa ứng viên?</p>
+          <p style="font-size:13px;color:#7e7383;margin:0;">Hồ sơ của <strong id="del-name"></strong> sẽ bị xóa khỏi danh sách. Bạn không thể hoàn tác.</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button onclick="closeDeleteOverlay()" style="padding:9px 20px;border-radius:999px;border:1.5px solid #cfc2d4;background:transparent;font-size:13px;font-weight:600;cursor:pointer;font-family:Manrope,sans-serif;">Hủy</button>
+      <button onclick="confirmDelete()" style="padding:9px 20px;border-radius:999px;border:none;background:#ba1a1a;color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:Manrope,sans-serif;">Xóa</button>
+    </div>
+  </div>
+</div>
 
+<!-- ══════════════════════════════
+     MODAL: CHUYỂN GIAI ĐOẠN
+══════════════════════════════ -->
+<div class="overlay" id="pipelineOverlay" onclick="closePipelineOverlay(event)">
+  <div class="modal-box" style="width:400px;">
+    <div class="modal-header">
+      <h3>Chuyển giai đoạn</h3>
+      <button class="modal-close" onclick="closePipelineOverlay()"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#7e7383;margin:0 0 4px;">Ứng viên: <strong id="pl-name" style="color:#1e1a22;"></strong></p>
+      <p style="font-size:12px;color:#7e7383;margin:0 0 12px;">Chọn giai đoạn tiếp theo trong phễu tuyển dụng:</p>
+      <div id="pl-options" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button onclick="closePipelineOverlay()" style="padding:9px 20px;border-radius:999px;border:1.5px solid #cfc2d4;background:transparent;font-size:13px;font-weight:600;cursor:pointer;font-family:Manrope,sans-serif;">Hủy</button>
+      <button onclick="confirmPipeline()" style="padding:9px 22px;border-radius:999px;border:none;background:#500088;color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:Manrope,sans-serif;">Xác nhận</button>
+    </div>
+  </div>
+</div>
 
+<!-- ══════════════════════════════
+     MODAL: GỬI OFFER
+══════════════════════════════ -->
+<div class="overlay" id="offerOverlay" onclick="closeOfferOverlay(event)">
+  <div class="modal-box" style="width:480px;">
+    <div class="modal-header">
+      <h3 style="display:flex;align-items:center;gap:8px;">
+        <span class="material-symbols-outlined" style="color:#500088;font-size:20px;">send</span>Gửi Offer
+      </h3>
+      <button class="modal-close" onclick="closeOfferOverlay()"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:10px;background:rgba(80,0,136,.06);border:1px solid rgba(80,0,136,.12);border-radius:10px;padding:10px 14px;">
+        <div id="offer-avatar" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0;background:#e9def5;color:#500088;"></div>
+        <div>
+          <p id="offer-name" style="font-size:14px;font-weight:800;color:#1e1a22;margin:0;"></p>
+          <p id="offer-role" style="font-size:12px;color:#7e7383;margin:0;"></p>
+        </div>
+        <span style="margin-left:auto;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(80,0,136,.1);color:#500088;" id="offer-match-badge"></span>
+      </div>
+      <div class="field">
+        <label>Vị trí chào mời <span style="color:#ba1a1a;">*</span></label>
+        <input type="text" id="offer-position" placeholder="Frontend Developer – Fulltime">
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Mức lương từ <span style="color:#ba1a1a;">*</span></label>
+          <input type="text" id="offer-salary-min" placeholder="15,000,000">
+        </div>
+        <div class="field">
+          <label>Đến</label>
+          <input type="text" id="offer-salary-max" placeholder="20,000,000">
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Ngày bắt đầu dự kiến</label>
+          <input type="text" id="offer-startdate" placeholder="01/07/2025">
+        </div>
+        <div class="field">
+          <label>Deadline phản hồi <span style="color:#ba1a1a;">*</span></label>
+          <input type="text" id="offer-deadline" placeholder="20/06/2025">
+        </div>
+      </div>
+      <div class="field">
+        <label>Nội dung / lợi ích bổ sung</label>
+        <textarea id="offer-note" rows="3" placeholder="Remote 2 ngày/tuần, bảo hiểm sức khoẻ, 13 tháng lương..."></textarea>
+      </div>
+      <div class="offer-preview" id="offer-preview" style="display:none;">
+        <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#7e7383;margin:0 0 8px;">Xem trước offer</p>
+        <p id="offer-preview-text" style="font-size:13px;color:#1e1a22;margin:0;line-height:1.7;"></p>
+      </div>
+      <p id="offer-error" style="font-size:12px;color:#ba1a1a;font-weight:600;display:none;margin:0;">Vui lòng điền đầy đủ các trường bắt buộc.</p>
+    </div>
+    <div class="modal-footer" style="gap:8px;">
+      <button onclick="previewOffer()" style="padding:9px 18px;border-radius:999px;border:1.5px solid #cfc2d4;background:transparent;font-size:13px;font-weight:600;cursor:pointer;font-family:Manrope,sans-serif;">Xem trước</button>
+      <button onclick="closeOfferOverlay()" style="padding:9px 18px;border-radius:999px;border:1.5px solid #cfc2d4;background:transparent;font-size:13px;font-weight:600;cursor:pointer;font-family:Manrope,sans-serif;">Hủy</button>
+      <button onclick="submitOffer()" style="padding:9px 22px;border-radius:999px;border:none;background:#500088;color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:Manrope,sans-serif;display:flex;align-items:center;gap:6px;">
+        <span class="material-symbols-outlined" style="font-size:16px;">send</span>Gửi Offer
+      </button>
+    </div>
+  </div>
+</div>
 
+<!-- ══════════════════════════════
+     MODAL: HẸN LỊCH PHỎNG VẤN
+══════════════════════════════ -->
+<div class="overlay" id="scheduleOverlay" onclick="closeScheduleOverlay(event)">
+  <div class="modal-box" style="width:460px;">
+    <div class="modal-header">
+      <h3 style="display:flex;align-items:center;gap:8px;">
+        <span class="material-symbols-outlined" style="color:#500088;font-size:20px;">event_available</span>Hẹn lịch phỏng vấn
+      </h3>
+      <button class="modal-close" onclick="closeScheduleOverlay()"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:10px;background:rgba(80,0,136,.06);border:1px solid rgba(80,0,136,.12);border-radius:10px;padding:10px 14px;">
+        <span class="material-symbols-outlined" style="color:#500088;font-size:18px;">person</span>
+        <div>
+          <p id="sch-name" style="font-size:13px;font-weight:800;color:#1e1a22;margin:0;"></p>
+          <p id="sch-role" style="font-size:12px;color:#7e7383;margin:0;"></p>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Ngày <span style="color:#ba1a1a;">*</span></label>
+          <input type="text" id="sch-date" placeholder="DD/MM/YYYY">
+        </div>
+        <div class="field">
+          <label>Giờ <span style="color:#ba1a1a;">*</span></label>
+          <input type="text" id="sch-time" placeholder="09:00">
+        </div>
+      </div>
+      <div class="field">
+        <label>Hình thức</label>
+        <div class="tab-group" id="sch-type-tabs">
+          <button class="tab-btn active" data-val="videocall" onclick="selectSchTab(this)">Video call</button>
+          <button class="tab-btn" data-val="tructep" onclick="selectSchTab(this)">Trực tiếp</button>
+        </div>
+      </div>
+      <div class="field" id="sch-link-wrap">
+        <label>Link phòng họp</label>
+        <input type="url" id="sch-link" placeholder="https://meet.google.com/...">
+      </div>
+      <div class="field" id="sch-room-wrap" style="display:none;">
+        <label>Phòng họp</label>
+        <input type="text" id="sch-room" placeholder="Phòng họp 1...">
+      </div>
+      <div class="field">
+        <label>Vòng phỏng vấn</label>
+        <select id="sch-round">
+          <option value="1">Vòng 1 – Sơ loại</option>
+          <option value="2">Vòng 2 – Kỹ thuật</option>
+          <option value="3">Vòng 3 – Giám đốc</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Thời lượng</label>
+        <div style="display:flex;gap:8px;" id="sch-dur-btns">
+          <button class="dur-btn" onclick="selectDur(30)">30 ph</button>
+          <button class="dur-btn active" onclick="selectDur(45)">45 ph</button>
+          <button class="dur-btn" onclick="selectDur(60)">60 ph</button>
+          <button class="dur-btn" onclick="selectDur(90)">90 ph</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Ghi chú</label>
+        <textarea id="sch-note" rows="2" placeholder="Nội dung cần chuẩn bị..."></textarea>
+      </div>
+      <p id="sch-error" style="font-size:12px;color:#ba1a1a;font-weight:600;display:none;margin:0;">Vui lòng điền ngày và giờ.</p>
+    </div>
+    <div class="modal-footer">
+      <button onclick="closeScheduleOverlay()" style="padding:9px 20px;border-radius:999px;border:1.5px solid #cfc2d4;background:transparent;font-size:13px;font-weight:600;cursor:pointer;font-family:Manrope,sans-serif;">Hủy</button>
+      <button onclick="submitSchedule()" style="padding:9px 22px;border-radius:999px;border:none;background:#500088;color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:Manrope,sans-serif;">Xác nhận lịch hẹn</button>
+    </div>
+  </div>
+</div>
 
+<!-- ══════════════════════════════════════════════════
+     MODAL: TỪ CHỐI OFFER → XỬ LÝ (3 bước)
+══════════════════════════════════════════════════ -->
+<div class="overlay" id="rejectFlowOverlay" onclick="closeRejectFlowOverlay(event)">
+  <div class="modal-box" style="width:480px;">
+    <div class="modal-header" id="rejectFlowHeader">
+      <h3 style="display:flex;align-items:center;gap:8px;">
+        <span class="material-symbols-outlined" style="color:#ba1a1a;font-size:20px;">cancel</span>
+        <span id="rejectFlowTitle">Ứng viên từ chối Offer</span>
+      </h3>
+      <button class="modal-close" onclick="closeRejectFlowOverlay()"><span class="material-symbols-outlined">close</span></button>
+    </div>
 
+    <!-- STEP 1: Lý do từ chối + Quyết định NTD -->
+    <div id="rejectStep1" class="modal-body">
+      <!-- Candidate info -->
+      <div style="display:flex;align-items:center;gap:10px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 14px;">
+        <div id="rj-avatar" style="width:36px;height:36px;border-radius:50%;background:#fee2e2;color:#ba1a1a;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0;"></div>
+        <div>
+          <p id="rj-name" style="font-size:14px;font-weight:800;color:#1e1a22;margin:0;"></p>
+          <p id="rj-role" style="font-size:12px;color:#7e7383;margin:0;"></p>
+        </div>
+        <span style="margin-left:auto;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#ffdad6;color:#ba1a1a;">Từ chối Offer</span>
+      </div>
 
+      <!-- Lý do từ chối -->
+      <div>
+        <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#7e7383;margin:0 0 10px;">Lý do từ chối (chọn tất cả phù hợp)</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" id="reason-chips">
+          <button class="reason-chip" onclick="toggleReason(this)" data-val="luong">💰 Lương chưa phù hợp</button>
+          <button class="reason-chip" onclick="toggleReason(this)" data-val="offer_khac">🎯 Nhận offer khác</button>
+          <button class="reason-chip" onclick="toggleReason(this)" data-val="xa">📍 Địa điểm quá xa</button>
+          <button class="reason-chip" onclick="toggleReason(this)" data-val="remote">🏠 Thiếu remote/hybrid</button>
+          <button class="reason-chip" onclick="toggleReason(this)" data-val="ca_nhan">🙏 Lý do cá nhân</button>
+          <button class="reason-chip" onclick="toggleReason(this)" data-val="van_hoa">🏢 Văn hoá không phù hợp</button>
+          <button class="reason-chip" onclick="toggleReason(this)" data-val="khac">Khác</button>
+        </div>
+        <textarea id="rj-note" rows="2" placeholder="Ghi chú thêm về lý do từ chối..." style="margin-top:10px;width:100%;padding:8px 12px;border-radius:10px;border:1.5px solid #e9dfeb;font-size:13px;font-family:Manrope,sans-serif;color:#1e1a22;outline:none;resize:vertical;"></textarea>
+      </div>
 
-</body></html>
+      <!-- NTD quyết định -->
+      <div>
+        <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#7e7383;margin:0 0 10px;">NTD tiếp theo sẽ làm gì?</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="reject-action-btn" id="rja-counter" onclick="selectRejectAction('counter')">
+            <div style="width:38px;height:38px;border-radius:10px;background:#e8f0ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <span class="material-symbols-outlined" style="color:#1a56db;font-size:20px;">price_change</span>
+            </div>
+            <div>
+              <p style="font-size:13px;font-weight:700;color:#1e1a22;margin:0;">Đàm phán lại (Counter-offer)</p>
+              <p style="font-size:12px;color:#7e7383;margin:2px 0 0;">Gửi counter-offer với điều khoản tốt hơn</p>
+            </div>
+            <span class="material-symbols-outlined" style="font-size:18px;color:#cfc2d4;margin-left:auto;" id="rja-counter-check">radio_button_unchecked</span>
+          </button>
+          <button class="reject-action-btn" id="rja-next" onclick="selectRejectAction('next')">
+            <div style="width:38px;height:38px;border-radius:10px;background:#f1dbff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <span class="material-symbols-outlined" style="color:#500088;font-size:20px;">swap_vert</span>
+            </div>
+            <div>
+              <p style="font-size:13px;font-weight:700;color:#1e1a22;margin:0;">Xuống ứng viên tiếp theo</p>
+              <p style="font-size:12px;color:#7e7383;margin:2px 0 0;">Gửi offer cho ứng viên shortlisted khác</p>
+            </div>
+            <span class="material-symbols-outlined" style="font-size:18px;color:#cfc2d4;margin-left:auto;" id="rja-next-check">radio_button_unchecked</span>
+          </button>
+          <button class="reject-action-btn" id="rja-reopen" onclick="selectRejectAction('reopen')">
+            <div style="width:38px;height:38px;border-radius:10px;background:#e6f4ea;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <span class="material-symbols-outlined" style="color:#1a7a3c;font-size:20px;">replay</span>
+            </div>
+            <div>
+              <p style="font-size:13px;font-weight:700;color:#1e1a22;margin:0;">Mở lại vị trí tuyển dụng</p>
+              <p style="font-size:12px;color:#7e7383;margin:2px 0 0;">Đăng tuyển lại, reset toàn bộ pipeline</p>
+            </div>
+            <span class="material-symbols-outlined" style="font-size:18px;color:#cfc2d4;margin-left:auto;" id="rja-reopen-check">radio_button_unchecked</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2a: Counter-offer form -->
+    <div id="rejectStep2Counter" class="modal-body" style="display:none;">
+      <div style="background:#e8f0ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;">
+        <span class="material-symbols-outlined" style="color:#1a56db;font-size:18px;flex-shrink:0;margin-top:1px;">info</span>
+        <p style="font-size:13px;color:#1e3a8a;margin:0;line-height:1.6;">Gửi counter-offer điều chỉnh điều khoản. Ứng viên sẽ nhận thông báo và có cơ hội phản hồi lại.</p>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Mức lương mới từ <span style="color:#ba1a1a;">*</span></label>
+          <input type="text" id="counter-min" placeholder="18,000,000">
+        </div>
+        <div class="field">
+          <label>Đến</label>
+          <input type="text" id="counter-max" placeholder="22,000,000">
+        </div>
+      </div>
+      <div class="field">
+        <label>Deadline phản hồi <span style="color:#ba1a1a;">*</span></label>
+        <input type="text" id="counter-deadline" placeholder="25/06/2025">
+      </div>
+      <div class="field">
+        <label>Cải thiện thêm</label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" id="counter-perks">
+          <button class="reason-chip" onclick="togglePerk(this)" data-val="signing">💎 Signing bonus</button>
+          <button class="reason-chip" onclick="togglePerk(this)" data-val="remote">🏠 Thêm remote days</button>
+          <button class="reason-chip" onclick="togglePerk(this)" data-val="level">⬆️ Nâng cấp bậc</button>
+          <button class="reason-chip" onclick="togglePerk(this)" data-val="insurance">🏥 Bảo hiểm cao hơn</button>
+          <button class="reason-chip" onclick="togglePerk(this)" data-val="stock">📈 Stock options</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Lời nhắn thêm</label>
+        <textarea id="counter-note" rows="3" placeholder="Chúng tôi rất mong muốn có bạn trong team..."></textarea>
+      </div>
+      <p id="counter-error" style="font-size:12px;color:#ba1a1a;font-weight:600;display:none;margin:0;">Vui lòng điền mức lương và deadline.</p>
+    </div>
+
+    <!-- STEP 2b: Next candidate -->
+    <div id="rejectStep2Next" class="modal-body" style="display:none;">
+      <div style="background:#f1dbff;border:1px solid #ddd6fe;border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;">
+        <span class="material-symbols-outlined" style="color:#500088;font-size:18px;flex-shrink:0;margin-top:1px;">info</span>
+        <p style="font-size:13px;color:#3b0764;margin:0;line-height:1.6;">Chọn ứng viên shortlisted để gửi offer tiếp theo.</p>
+      </div>
+      <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#7e7383;margin:0 0 8px;">Ứng viên shortlisted chưa có offer</p>
+      <div style="display:flex;flex-direction:column;gap:8px;" id="next-candidates-list">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- STEP 2c: Reopen confirm -->
+    <div id="rejectStep2Reopen" class="modal-body" style="display:none;">
+      <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;">
+        <div style="width:60px;height:60px;border-radius:50%;background:#e6f4ea;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="color:#1a7a3c;font-size:28px;">replay</span>
+        </div>
+        <div>
+          <p style="font-size:16px;font-weight:800;color:#1e1a22;margin:0 0 6px;">Mở lại vị trí tuyển dụng?</p>
+          <p style="font-size:13px;color:#7e7383;margin:0;line-height:1.6;">Pipeline của vị trí này sẽ được reset. Hệ thống sẽ tự động thông báo để bạn đăng tuyển lại.</p>
+        </div>
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 16px;width:100%;text-align:left;">
+          <p style="font-size:12px;font-weight:700;color:#166534;margin:0 0 8px;">Hành động sẽ thực hiện:</p>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;gap:8px;font-size:12px;color:#166534;align-items:center;"><span class="material-symbols-outlined" style="font-size:14px;">check_circle</span>Lưu data lý do từ chối để cải thiện offer</div>
+            <div style="display:flex;gap:8px;font-size:12px;color:#166534;align-items:center;"><span class="material-symbols-outlined" style="font-size:14px;">check_circle</span>Reset trạng thái pipeline</div>
+            <div style="display:flex;gap:8px;font-size:12px;color:#166534;align-items:center;"><span class="material-symbols-outlined" style="font-size:14px;">check_circle</span>Tạo draft tin đăng tuyển mới</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer" id="rejectFlowFooter">
+      <button onclick="closeRejectFlowOverlay()" style="padding:9px 20px;border-radius:999px;border:1.5px solid #cfc2d4;background:transparent;font-size:13px;font-weight:600;cursor:pointer;font-family:Manrope,sans-serif;">Hủy</button>
+      <button onclick="rejectFlowNext()" id="rejectFlowNextBtn" style="padding:9px 22px;border-radius:999px;border:none;background:#500088;color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:Manrope,sans-serif;">Tiếp tục</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     MODAL: ONBOARDING (sau khi chấp nhận offer)
+══════════════════════════════════════════════════ -->
+<div class="overlay" id="onboardingOverlay" onclick="closeOnboardingOverlay(event)">
+  <div class="modal-box" style="width:460px;">
+    <div class="modal-header">
+      <h3 style="display:flex;align-items:center;gap:8px;">
+        <span class="material-symbols-outlined" style="color:#16a34a;font-size:20px;">rocket_launch</span>Bắt đầu Onboarding
+      </h3>
+      <button class="modal-close" onclick="closeOnboardingOverlay()"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body">
+      <!-- Success banner -->
+      <div style="background:linear-gradient(135deg,#dcfce7,#f0fdf4);border:1px solid #bbf7d0;border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;">
+        <div style="width:44px;height:44px;border-radius:50%;background:#16a34a;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span class="material-symbols-outlined" style="color:white;font-size:22px;font-variation-settings:'FILL' 1;">check_circle</span>
+        </div>
+        <div>
+          <p id="ob-headline" style="font-size:14px;font-weight:800;color:#166534;margin:0;"></p>
+          <p style="font-size:12px;color:#16a34a;margin:2px 0 0;">Hãy khởi tạo quy trình onboarding ngay!</p>
+        </div>
+      </div>
+
+      <!-- Thông tin onboarding -->
+      <div class="field-grid">
+        <div class="field" style="grid-column:1/-1;">
+          <label>Ngày bắt đầu chính thức <span style="color:#ba1a1a;">*</span></label>
+          <input type="text" id="ob-startdate" placeholder="01/07/2025">
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Phòng ban <span style="color:#ba1a1a;">*</span></label>
+          <select id="ob-dept">
+            <option value="Tech">Công nghệ</option>
+            <option value="Design">Thiết kế</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Product">Product</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Manager phụ trách</label>
+          <input type="text" id="ob-manager" placeholder="Trần Văn Lead">
+        </div>
+      </div>
+      <div class="field">
+        <label>Ghi chú</label>
+        <input type="text" id="ob-note" placeholder="Remote, thử việc 2 tháng...">
+      </div>
+
+      <!-- Checklist preview -->
+      <div style="background:#f5ebf6;border-radius:12px;padding:14px 16px;">
+        <p style="font-size:12px;font-weight:700;color:#500088;margin:0 0 10px;">Hệ thống sẽ tự tạo checklist:</p>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#4c4452;"><span class="material-symbols-outlined" style="font-size:15px;color:#500088;">task_alt</span>📄 Giấy tờ & Hợp đồng (6 mục)</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#4c4452;"><span class="material-symbols-outlined" style="font-size:15px;color:#500088;">task_alt</span>💻 IT & Thiết bị (6 mục)</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#4c4452;"><span class="material-symbols-outlined" style="font-size:15px;color:#500088;">task_alt</span>📋 Hành chính (5 mục)</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#4c4452;"><span class="material-symbols-outlined" style="font-size:15px;color:#500088;">task_alt</span>🎓 Training & Hội nhập (5 mục)</div>
+        </div>
+      </div>
+      <p id="ob-error" style="font-size:12px;color:#ba1a1a;font-weight:600;display:none;margin:0;">Vui lòng điền ngày bắt đầu và phòng ban.</p>
+    </div>
+    <div class="modal-footer">
+      <button onclick="closeOnboardingOverlay()" style="padding:9px 20px;border-radius:999px;border:1.5px solid #cfc2d4;background:transparent;font-size:13px;font-weight:600;cursor:pointer;font-family:Manrope,sans-serif;">Để sau</button>
+      <button onclick="submitOnboarding()" style="padding:9px 22px;border-radius:999px;border:none;background:linear-gradient(135deg,#16a34a,#22c55e);color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:Manrope,sans-serif;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(22,163,74,.25);">
+        <span class="material-symbols-outlined" style="font-size:16px;">rocket_launch</span>Tạo Onboarding
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <span class="material-symbols-outlined" style="font-size:16px;" id="toast-icon">check_circle</span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   DỮ LIỆU ỨNG VIÊN
+══════════════════════════════════════════════════ */
+const CANDIDATES = [
+  { id:201, name:'Trần Thị Thanh Trúc', role:'Senior UI/UX Designer', avatar:'https://i.pravatar.cc/52?img=47', match:95, status:'new', time:'today', appliedAt:'2 giờ trước', skills:['Figma','Prototyping','Adobe XD'] },
+  { id:202, name:'Nguyễn Văn Minh',      role:'Frontend Developer (React)', avatar:'https://i.pravatar.cc/52?img=12', match:88, status:'reviewing', time:'today', appliedAt:'Hôm nay', skills:['ReactJS','TypeScript','Tailwind CSS'] },
+  { id:203, name:'Lê Hoàng Quân',        role:'Backend Developer (NodeJS)', avatar:'', match:80, status:'shortlisted', time:'week', appliedAt:'Hôm qua', skills:['NodeJS','PostgreSQL','AWS'] },
+  { id:204, name:'Phạm Trang',           role:'Data Analyst', avatar:'https://i.pravatar.cc/52?img=9', match:91, status:'interviewed', time:'week', appliedAt:'3 ngày trước', skills:['Python','SQL','Power BI'] },
+  { id:205, name:'Hoàng Văn Nam',        role:'Backend Developer', avatar:'', match:75, status:'offer_pending', time:'month', appliedAt:'12/05/2024', skills:['NodeJS','PostgreSQL','Docker'] },
+  { id:206, name:'Lê Thị Lan',          role:'Marketing Executive', avatar:'', match:70, status:'offer_accepted', time:'month', appliedAt:'08/05/2024', skills:['Marketing','Social Media','Canva'] },
+  { id:207, name:'Bùi Minh Tuấn',       role:'DevOps Engineer', avatar:'https://i.pravatar.cc/52?img=15', match:60, status:'offer_rejected', time:'month', appliedAt:'05/05/2024', skills:['Docker','Kubernetes','CI/CD'] },
+  { id:208, name:'Phạm Thị Mai',        role:'Marketing Specialist', avatar:'https://i.pravatar.cc/52?img=32', match:0, status:'rejected', time:'month', appliedAt:'10/05/2024', skills:['Marketing','Content','SEO'] },
+];
+
+const STATUS_CFG = {
+  new:           { label:'Mới ứng tuyển',       bg:'#e9def5', color:'#500088', icon:'fiber_new',        dot:'#803abd' },
+  reviewing:     { label:'Đang xem xét',         bg:'#fff3e8', color:'#b45309', icon:'hourglass_top',    dot:'#f59e0b' },
+  shortlisted:   { label:'Chọn lọc',             bg:'#e0f2fe', color:'#0369a1', icon:'verified',         dot:'#0ea5e9' },
+  interviewed:   { label:'Đã phỏng vấn',         bg:'#e9dfeb', color:'#4c4452', icon:'record_voice_over',dot:'#7e7383' },
+  offer_pending: { label:'Chờ phản hồi Offer',   bg:'#fef9c3', color:'#854d0e', icon:'schedule_send',   dot:'#ca8a04' },
+  offer_accepted:{ label:'Đã chấp nhận Offer',   bg:'#dcfce7', color:'#166534', icon:'check_circle',     dot:'#22c55e' },
+  offer_rejected:{ label:'Từ chối Offer',         bg:'#fee2e2', color:'#991b1b', icon:'cancel',           dot:'#ef4444' },
+  rejected:      { label:'Từ chối',               bg:'#ffdad6', color:'#ba1a1a', icon:'block',            dot:'#ba1a1a' },
+};
+
+/* ════════════════════════════
+   ACTION BUTTONS
+════════════════════════════ */
+function renderActionButtons(c) {
+  const s  = c.status;
+  const ia = `data-id="${c.id}"`;
+  const view     = `<button class="act-btn icon-only" title="Xem hồ sơ" ${ia} onclick="viewCandidate(this)" style="background:#e8f0ff;color:#1a56db;"><span class="material-symbols-outlined" style="font-size:17px;">visibility</span></button>`;
+  const del      = `<button class="act-btn icon-only" title="Xóa" ${ia} onclick="openDelete(this)" style="background:#ffdad6;color:#ba1a1a;"><span class="material-symbols-outlined" style="font-size:17px;">delete</span></button>`;
+  const schedule = `<button class="act-btn icon-only" title="Hẹn lịch phỏng vấn" ${ia} onclick="openSchedule(this)" style="background:#e6f4ea;color:#1a7a3c;"><span class="material-symbols-outlined" style="font-size:17px;">event_available</span></button>`;
+  const evaluate = `<button class="act-btn icon-only" title="Đánh giá hồ sơ" ${ia} onclick="openEval(this)" style="background:#f1dbff;color:#500088;"><span class="material-symbols-outlined" style="font-size:17px;">rate_review</span></button>`;
+  const advance  = `<button class="act-btn" ${ia} onclick="openPipeline(this)" style="background:#f1dbff;color:#500088;font-size:11px;"><span class="material-symbols-outlined" style="font-size:15px;">arrow_forward</span>Chuyển GĐ</button>`;
+  const offer    = `<button class="act-btn" ${ia} onclick="openOffer(this)" style="background:#500088;color:white;font-size:11px;"><span class="material-symbols-outlined" style="font-size:15px;">send</span>Gửi Offer</button>`;
+  const reviewPV = `<button class="act-btn icon-only" title="Ghi nhận xét PV" ${ia} onclick="openEval(this)" style="background:#f1dbff;color:#500088;"><span class="material-symbols-outlined" style="font-size:17px;">edit_note</span></button>`;
+  const reSched  = `<button class="act-btn icon-only" title="Xếp lại lịch" ${ia} onclick="openSchedule(this)" style="background:#fff3e8;color:#b45309;"><span class="material-symbols-outlined" style="font-size:17px;">event_repeat</span></button>`;
+
+  // ★ Nút Onboarding (offer_accepted)
+  const onboarding = `<button class="act-btn" ${ia} onclick="openOnboarding(this)" style="background:#dcfce7;color:#166534;font-size:11px;"><span class="material-symbols-outlined" style="font-size:15px;">rocket_launch</span>Onboarding</button>`;
+
+  // ★ Nút xử lý từ chối (offer_rejected) — gọi reject flow modal
+  const handleReject = `<button class="act-btn" ${ia} onclick="openRejectFlow(this)" style="background:#fff3e8;color:#b45309;font-size:11px;"><span class="material-symbols-outlined" style="font-size:15px;">manage_search</span>Xử lý</button>`;
+  const reopen       = `<button class="act-btn" ${ia} onclick="doReopen(this)" style="background:#e0f2fe;color:#0369a1;font-size:11px;"><span class="material-symbols-outlined" style="font-size:15px;">refresh</span>Mở lại</button>`;
+
+  switch(s) {
+    case 'new': case 'reviewing': return view + schedule + evaluate + advance + del;
+    case 'shortlisted':           return view + schedule + evaluate + offer + del;
+    case 'interviewed':           return view + reviewPV + reSched + offer + del;
+    case 'offer_pending':         return view + del;
+    case 'offer_accepted':        return view + onboarding + del;
+    case 'offer_rejected':        return view + handleReject + reopen + del;  // ★ đầy đủ
+    case 'rejected':              return view + del;
+    default:                      return view + del;
+  }
+}
+
+/* ════════════════════════════
+   RENDER CARDS
+════════════════════════════ */
+function renderCards(list) {
+  document.getElementById('cardsGrid').innerHTML = list.map(c => {
+    const cfg = STATUS_CFG[c.status];
+    const avatarHtml = c.avatar
+      ? `<img src="${c.avatar}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #e9dfeb;flex-shrink:0;${c.status==='rejected'?'filter:grayscale(1)':''}">`
+      : `<div style="width:52px;height:52px;border-radius:50%;background:#e9def5;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#500088;flex-shrink:0;border:2px solid #e9dfeb;">${c.name.charAt(0)}</div>`;
+
+    const matchBadge = c.status !== 'rejected' && c.match > 0
+      ? `<span style="display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:999px;background:rgba(80,0,136,.08);color:#500088;font-size:11px;font-weight:700;border:1px solid rgba(80,0,136,.15);"><span class="material-symbols-outlined" style="font-size:12px;">bolt</span>Match: ${c.match}%</span>`
+      : '';
+    const statusBadge = `<span class="badge" style="background:${cfg.bg};color:${cfg.color};"><span class="material-symbols-outlined" style="font-size:12px;">${cfg.icon}</span>${cfg.label}</span>`;
+
+    const offerNote = c.status === 'offer_pending'
+      ? `<div style="background:#fef9c3;border:1px solid #fde68a;border-radius:8px;padding:8px 12px;font-size:12px;color:#854d0e;display:flex;align-items:center;gap:6px;margin-top:4px;"><span class="material-symbols-outlined" style="font-size:15px;">schedule_send</span>Offer đã gửi – đang chờ ứng viên phản hồi</div>` : '';
+
+    const offerAcceptNote = c.status === 'offer_accepted'
+      ? `<div style="background:#dcfce7;border:1px solid #bbf7d0;border-radius:8px;padding:8px 12px;font-size:12px;color:#166534;display:flex;align-items:center;gap:6px;margin-top:4px;"><span class="material-symbols-outlined" style="font-size:15px;">check_circle</span>Ứng viên đã chấp nhận Offer ✓</div>` : '';
+
+    const offerRejectNote = c.status === 'offer_rejected'
+      ? `<div style="background:#fee2e2;border:1px solid #fecaca;border-radius:8px;padding:8px 12px;font-size:12px;color:#991b1b;display:flex;align-items:center;gap:6px;margin-top:4px;">
+           <span class="material-symbols-outlined" style="font-size:15px;">cancel</span>
+           <div><p style="margin:0;font-weight:700;">Ứng viên đã từ chối Offer</p>
+           ${c.rejectReason ? `<p style="margin:2px 0 0;font-size:11px;color:#b91c1c;">Lý do: ${c.rejectReason}</p>` : ''}
+           </div></div>` : '';
+
+    return `
+    <div class="cand-card ${c.status==='rejected'?'rejected-card':''}"
+         data-id="${c.id}" data-name="${c.name}" data-role="${c.role}"
+         data-status="${c.status}" data-time="${c.time}" data-match="${c.match}"
+         data-avatar="${c.avatar||''}" data-skills='${JSON.stringify(c.skills)}'>
+      <div class="top-bar"></div>
+      <div style="display:flex;gap:12px;margin-bottom:12px;">
+        ${avatarHtml}
+        <div style="min-width:0;">
+          <p style="font-size:15px;font-weight:800;color:#1e1a22;margin:0;${c.status==='rejected'?'text-decoration:line-through':''}">${c.name}</p>
+          <p style="font-size:13px;color:#7e7383;margin:3px 0 0;">${c.role}</p>
+          <p style="font-size:11px;color:#b0a8b8;margin:3px 0 0;">Ứng tuyển: ${c.appliedAt}</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        ${matchBadge}${statusBadge}
+      </div>
+      ${offerNote}${offerAcceptNote}${offerRejectNote}
+      <div class="act-row">${renderActionButtons(c)}</div>
+    </div>`;
+  }).join('');
+  updateCount();
+}
+
+/* ════════════════════════════
+   FILTER
+════════════════════════════ */
+function applyFilters() {
+  const q  = document.getElementById('searchInput').value.toLowerCase().trim();
+  const st = document.getElementById('filterStatus').value;
+  const tm = document.getElementById('filterTime').value;
+  const filtered = CANDIDATES.filter(c =>
+    (!q  || c.name.toLowerCase().includes(q) || c.role.toLowerCase().includes(q)) &&
+    (!st || c.status === st) &&
+    (!tm || c.time   === tm)
+  );
+  document.getElementById('emptyState').style.display = filtered.length === 0 ? 'flex' : 'none';
+  document.getElementById('cardsGrid').style.display  = filtered.length === 0 ? 'none' : 'grid';
+  renderCards(filtered);
+}
+function resetFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('filterStatus').value = '';
+  document.getElementById('filterTime').value = '';
+  applyFilters();
+}
+function updateCount() {
+  const v = document.querySelectorAll('#cardsGrid .cand-card').length;
+  document.getElementById('result-count').textContent = `Hiển thị ${v} ứng viên`;
+  document.getElementById('paging-info').textContent  = `Hiển thị 1–${v} trên tổng số 248 ứng viên`;
+}
+
+/* ════════════════════════════
+   XEM HỒ SƠ
+════════════════════════════ */
+function viewCandidate(btn) {
+  const card = btn.closest('.cand-card');
+  showToast(`Đang mở hồ sơ: ${card.dataset.name}`, 'open_in_new', '#1a56db');
+}
+
+/* ════════════════════════════
+   XÓA ỨNG VIÊN
+════════════════════════════ */
+let _delCard = null;
+function openDelete(btn) {
+  _delCard = btn.closest('.cand-card');
+  document.getElementById('del-name').textContent = _delCard.dataset.name;
+  document.getElementById('deleteOverlay').classList.add('active');
+}
+function closeDeleteOverlay(e) {
+  if (e && e.target !== document.getElementById('deleteOverlay')) return;
+  document.getElementById('deleteOverlay').classList.remove('active');
+}
+function confirmDelete() {
+  if (!_delCard) return;
+  const name = _delCard.dataset.name;
+  const id   = parseInt(_delCard.dataset.id);
+  _delCard.style.transition = 'all .3s'; _delCard.style.opacity = '0'; _delCard.style.transform = 'scale(.94)';
+  setTimeout(() => { const i = CANDIDATES.findIndex(c => c.id === id); if (i > -1) CANDIDATES.splice(i,1); applyFilters(); _delCard=null; }, 280);
+  document.getElementById('deleteOverlay').classList.remove('active');
+  showToast(`Đã xóa ${name}`, 'delete', '#ba1a1a');
+}
+
+/* ════════════════════════════
+   CHUYỂN GIAI ĐOẠN
+════════════════════════════ */
+const PIPELINE_NEXT = { new:['reviewing','shortlisted'], reviewing:['shortlisted','interviewed'] };
+const PIPELINE_LABELS = {
+  reviewing:   { label:'Đang xem xét', desc:'Đưa vào hàng đợi đánh giá thêm', dot:'#f59e0b' },
+  shortlisted: { label:'Chọn lọc',     desc:'Đã qua sàng lọc, sẵn sàng PV',  dot:'#0ea5e9' },
+  interviewed: { label:'Đã phỏng vấn', desc:'Xác nhận đã phỏng vấn xong',     dot:'#7e7383' },
+};
+let _plCard=null, _plSelected=null;
+function openPipeline(btn) {
+  _plCard = btn.closest('.cand-card'); _plSelected = null;
+  document.getElementById('pl-name').textContent = _plCard.dataset.name;
+  const nexts = PIPELINE_NEXT[_plCard.dataset.status] || [];
+  document.getElementById('pl-options').innerHTML = nexts.map(n => {
+    const info = PIPELINE_LABELS[n];
+    return `<div class="pipeline-option" data-val="${n}" onclick="selectPipelineOpt(this)">
+      <div class="pipeline-dot" style="background:${info.dot};"></div>
+      <div><p style="font-size:13px;font-weight:700;color:#1e1a22;margin:0;">${info.label}</p>
+      <p style="font-size:12px;color:#7e7383;margin:2px 0 0;">${info.desc}</p></div>
+      <span class="material-symbols-outlined" style="font-size:18px;color:#cfc2d4;margin-left:auto;">check_circle</span>
+    </div>`;
+  }).join('');
+  document.getElementById('pipelineOverlay').classList.add('active');
+}
+function selectPipelineOpt(el) {
+  document.querySelectorAll('#pl-options .pipeline-option').forEach(o => { o.classList.remove('selected'); o.querySelector('.material-symbols-outlined').style.color='#cfc2d4'; });
+  el.classList.add('selected'); el.querySelector('.material-symbols-outlined').style.color='#500088'; _plSelected=el.dataset.val;
+}
+function closePipelineOverlay(e) { if (e && e.target !== document.getElementById('pipelineOverlay')) return; document.getElementById('pipelineOverlay').classList.remove('active'); }
+function confirmPipeline() {
+  if (!_plSelected||!_plCard) { showToast('Chọn giai đoạn trước!','warning','#b45309'); return; }
+  const cand = CANDIDATES.find(c => c.id === parseInt(_plCard.dataset.id));
+  if (cand) cand.status = _plSelected;
+  document.getElementById('pipelineOverlay').classList.remove('active');
+  showToast(`Đã chuyển ${cand?.name} sang "${PIPELINE_LABELS[_plSelected]?.label}"`, 'arrow_forward', '#500088');
+  applyFilters();
+}
+
+/* ════════════════════════════
+   GỬI OFFER
+════════════════════════════ */
+let _offerCard=null;
+function openOffer(btn) {
+  _offerCard = btn.closest('.cand-card');
+  const { name, role, avatar, match } = _offerCard.dataset;
+  const avatarEl = document.getElementById('offer-avatar');
+  if (avatar) { avatarEl.innerHTML = `<img src="${avatar}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">`; }
+  else { avatarEl.textContent = name.charAt(0); }
+  document.getElementById('offer-name').textContent = name;
+  document.getElementById('offer-role').textContent = role;
+  document.getElementById('offer-match-badge').textContent = match>0 ? `Match ${match}%` : '';
+  ['offer-position','offer-salary-min','offer-salary-max','offer-startdate','offer-deadline','offer-note'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('offer-preview').style.display='none';
+  document.getElementById('offer-error').style.display='none';
+  document.getElementById('offerOverlay').classList.add('active');
+}
+function closeOfferOverlay(e) { if (e && e.target !== document.getElementById('offerOverlay')) return; document.getElementById('offerOverlay').classList.remove('active'); }
+function previewOffer() {
+  const pos = document.getElementById('offer-position').value.trim();
+  const min = document.getElementById('offer-salary-min').value.trim();
+  const dl  = document.getElementById('offer-deadline').value.trim();
+  if (!pos||!min||!dl) { document.getElementById('offer-error').style.display='block'; return; }
+  document.getElementById('offer-error').style.display='none';
+  const name   = document.getElementById('offer-name').textContent;
+  const salary = document.getElementById('offer-salary-max').value.trim() ? `${min} – ${document.getElementById('offer-salary-max').value.trim()} VNĐ` : `${min} VNĐ`;
+  document.getElementById('offer-preview-text').innerHTML = `Kính gửi <strong>${name}</strong>,<br>Chúng tôi xin gửi lời mời làm việc cho vị trí <strong>${pos}</strong> với mức lương <strong>${salary}</strong>.<br>Vui lòng phản hồi trước <strong>${dl}</strong>.`;
+  document.getElementById('offer-preview').style.display='block';
+}
+function submitOffer() {
+  const pos = document.getElementById('offer-position').value.trim();
+  const min = document.getElementById('offer-salary-min').value.trim();
+  const dl  = document.getElementById('offer-deadline').value.trim();
+  if (!pos||!min||!dl) { document.getElementById('offer-error').style.display='block'; return; }
+  const cand = CANDIDATES.find(c => c.id === parseInt(_offerCard.dataset.id));
+  if (cand) {
+    cand.status = 'offer_pending';
+    const payload = { candidateId:cand.id, jobTitle:pos, salaryMin:min, salaryMax:document.getElementById('offer-salary-max').value.trim(), startDate:document.getElementById('offer-startdate').value.trim(), deadline:dl, note:document.getElementById('offer-note').value.trim(), status:'pending', sentAt:new Date().toISOString() };
+    try { const all=JSON.parse(localStorage.getItem('offers')||'{}'); all[cand.id]=payload; localStorage.setItem('offers',JSON.stringify(all)); window.dispatchEvent(new CustomEvent('offerSent',{detail:payload})); } catch(e){}
+  }
+  document.getElementById('offerOverlay').classList.remove('active');
+  showToast(`Đã gửi Offer cho ${cand?.name}`, 'send', '#500088');
+  applyFilters();
+}
+
+/* ════════════════════════════
+   ĐÁNH GIÁ (placeholder)
+════════════════════════════ */
+function openEval(btn) { const card=btn.closest('.cand-card'); showToast(`Đang mở đánh giá: ${card.dataset.name}`, 'rate_review', '#500088'); }
+
+/* ════════════════════════════
+   HẸN LỊCH PHỎNG VẤN
+════════════════════════════ */
+let _schCard=null;
+function openSchedule(btn) {
+  _schCard = btn.closest('.cand-card');
+  document.getElementById('sch-name').textContent = _schCard.dataset.name;
+  document.getElementById('sch-role').textContent = _schCard.dataset.role;
+  ['sch-date','sch-time','sch-link','sch-room','sch-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sch-round').value='1';
+  document.getElementById('sch-error').style.display='none';
+  document.querySelectorAll('#sch-type-tabs .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('#sch-type-tabs .tab-btn[data-val="videocall"]').classList.add('active');
+  document.getElementById('sch-link-wrap').style.display='block';
+  document.getElementById('sch-room-wrap').style.display='none';
+  selectDur(45);
+  document.getElementById('scheduleOverlay').classList.add('active');
+}
+function closeScheduleOverlay(e) { if(e&&e.target!==document.getElementById('scheduleOverlay'))return; document.getElementById('scheduleOverlay').classList.remove('active'); }
+function selectSchTab(btn) {
+  document.querySelectorAll('#sch-type-tabs .tab-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  document.getElementById('sch-link-wrap').style.display = btn.dataset.val==='videocall'?'block':'none';
+  document.getElementById('sch-room-wrap').style.display = btn.dataset.val==='tructep'?'block':'none';
+}
+function selectDur(val) { document.querySelectorAll('.dur-btn').forEach(b=>b.classList.toggle('active', parseInt(b.textContent)===val)); }
+function submitSchedule() {
+  const date=document.getElementById('sch-date').value.trim();
+  const time=document.getElementById('sch-time').value.trim();
+  if(!date||!time){document.getElementById('sch-error').style.display='block';return;}
+  document.getElementById('sch-error').style.display='none';
+  const name=document.getElementById('sch-name').textContent;
+  document.getElementById('scheduleOverlay').classList.remove('active');
+  showToast(`Đã hẹn lịch PV cho ${name} vào ${time} ngày ${date}`, 'event_available', '#1a7a3c');
+}
+
+/* ════════════════════════════════════════════
+   ONBOARDING FLOW (sau khi offer_accepted)
+════════════════════════════════════════════ */
+let _obCard=null;
+function openOnboarding(btn) {
+  _obCard = btn.closest('.cand-card');
+  document.getElementById('ob-headline').textContent = `${_obCard.dataset.name} đã chấp nhận Offer! 🎉`;
+  ['ob-startdate','ob-manager','ob-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ob-dept').value='Tech';
+  document.getElementById('ob-error').style.display='none';
+  document.getElementById('onboardingOverlay').classList.add('active');
+}
+function closeOnboardingOverlay(e) { if(e&&e.target!==document.getElementById('onboardingOverlay'))return; document.getElementById('onboardingOverlay').classList.remove('active'); }
+function submitOnboarding() {
+  const sd = document.getElementById('ob-startdate').value.trim();
+  const dp = document.getElementById('ob-dept').value;
+  if (!sd) { document.getElementById('ob-error').style.display='block'; return; }
+  const cand = CANDIDATES.find(c=>c.id===parseInt(_obCard.dataset.id));
+  if (cand) {
+    // Đẩy vào localStorage để NhaTuyenDung.html cập nhật badge onboarding
+    try {
+      const pending = JSON.parse(localStorage.getItem('onboarding_pending')||'[]');
+      pending.push({ id:cand.id, name:cand.name, role:cand.role, dept:dp, startDate:sd, manager:document.getElementById('ob-manager').value.trim(), note:document.getElementById('ob-note').value.trim() });
+      localStorage.setItem('onboarding_pending', JSON.stringify(pending));
+    } catch(e) {}
+    // Xóa khỏi danh sách ứng viên (đã qua onboarding)
+    const idx = CANDIDATES.findIndex(c=>c.id===cand.id);
+    if(idx>-1) CANDIDATES.splice(idx,1);
+  }
+  document.getElementById('onboardingOverlay').classList.remove('active');
+  applyFilters();
+  showToast(`🚀 Đã tạo Onboarding cho ${cand?.name}!`, 'rocket_launch', '#16a34a');
+  // Báo cho parent frame cập nhật badge
+  try { window.parent.postMessage({type:'onboardingUpdated'},'*'); } catch(e){}
+}
+
+/* ══════════════════════════════════════════════════
+   REJECT FLOW MODAL (3 bước)
+══════════════════════════════════════════════════ */
+let _rjCard=null, _rjAction=null, _rjStep=1, _rjNextCandId=null;
+
+function openRejectFlow(btn) {
+  _rjCard   = btn.closest('.cand-card');
+  _rjAction = null; _rjStep = 1; _rjNextCandId = null;
+  // Fill candidate info
+  const { name, role, avatar } = _rjCard.dataset;
+  const avatarEl = document.getElementById('rj-avatar');
+  if(avatar){ avatarEl.innerHTML=`<img src="${avatar}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">`; avatarEl.style.background='transparent'; }
+  else { avatarEl.textContent=name.charAt(0); avatarEl.style.background='#fee2e2'; }
+  document.getElementById('rj-name').textContent=name;
+  document.getElementById('rj-role').textContent=role;
+  // Reset
+  document.querySelectorAll('.reason-chip').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('rj-note').value='';
+  ['.reject-action-btn'].forEach(s=>document.querySelectorAll(s).forEach(b=>{ b.classList.remove('selected'); }));
+  ['rja-counter-check','rja-next-check','rja-reopen-check'].forEach(id=>{ document.getElementById(id).textContent='radio_button_unchecked'; });
+  document.getElementById('counter-error').style.display='none';
+  showRejectStep(1);
+  document.getElementById('rejectFlowOverlay').classList.add('active');
+}
+
+function showRejectStep(step) {
+  _rjStep = step;
+  ['rejectStep1','rejectStep2Counter','rejectStep2Next','rejectStep2Reopen'].forEach(id=>document.getElementById(id).style.display='none');
+  const nextBtn = document.getElementById('rejectFlowNextBtn');
+  if (step === 1) {
+    document.getElementById('rejectStep1').style.display='flex';
+    document.getElementById('rejectFlowTitle').textContent='Ứng viên từ chối Offer';
+    nextBtn.textContent='Tiếp tục';
+    nextBtn.style.background='#500088';
+  } else if (step === '2counter') {
+    document.getElementById('rejectStep2Counter').style.display='flex';
+    document.getElementById('rejectFlowTitle').textContent='Gửi Counter-offer';
+    nextBtn.textContent='Gửi Counter-offer';
+    nextBtn.style.background='#1a56db';
+  } else if (step === '2next') {
+    // Populate shortlisted candidates
+    const eligible = CANDIDATES.filter(c=>c.status==='shortlisted'||c.status==='interviewed');
+    document.getElementById('next-candidates-list').innerHTML = eligible.length > 0
+      ? eligible.map(c=>`
+        <div class="pipeline-option" data-id="${c.id}" onclick="selectNextCand(this)">
+          <div style="width:36px;height:36px;border-radius:50%;background:#e9def5;display:flex;align-items:center;justify-content:center;font-weight:800;color:#500088;font-size:14px;flex-shrink:0;">${c.name.charAt(0)}</div>
+          <div><p style="font-size:13px;font-weight:700;color:#1e1a22;margin:0;">${c.name}</p>
+          <p style="font-size:12px;color:#7e7383;margin:2px 0 0;">${c.role} · Match ${c.match}%</p></div>
+          <span class="material-symbols-outlined" style="font-size:18px;color:#cfc2d4;margin-left:auto;" id="next-check-${c.id}">radio_button_unchecked</span>
+        </div>`).join('')
+      : `<div style="text-align:center;padding:20px;color:#7e7383;font-size:13px;"><span class="material-symbols-outlined" style="font-size:36px;color:#cfc2d4;display:block;margin-bottom:8px;">group_off</span>Không có ứng viên shortlisted khác</div>`;
+    document.getElementById('rejectStep2Next').style.display='flex';
+    document.getElementById('rejectFlowTitle').textContent='Chọn ứng viên tiếp theo';
+    nextBtn.textContent='Gửi Offer cho ứng viên này';
+    nextBtn.style.background='#500088';
+  } else if (step === '2reopen') {
+    document.getElementById('rejectStep2Reopen').style.display='flex';
+    document.getElementById('rejectFlowTitle').textContent='Mở lại vị trí tuyển dụng';
+    nextBtn.textContent='Xác nhận mở lại';
+    nextBtn.style.background='#1a7a3c';
+  }
+}
+
+function toggleReason(el) { el.classList.toggle('selected'); }
+function togglePerk(el) { el.classList.toggle('selected'); }
+
+function selectRejectAction(action) {
+  _rjAction = action;
+  ['counter','next','reopen'].forEach(a=>{
+    const el = document.getElementById(`rja-${a}`);
+    const ic = document.getElementById(`rja-${a}-check`);
+    if(a===action){ el.classList.add('selected'); ic.textContent='radio_button_checked'; ic.style.color='#500088'; }
+    else { el.classList.remove('selected'); ic.textContent='radio_button_unchecked'; ic.style.color='#cfc2d4'; }
+  });
+}
+
+function selectNextCand(el) {
+  _rjNextCandId = parseInt(el.dataset.id);
+  document.querySelectorAll('#next-candidates-list .pipeline-option').forEach(o=>{
+    o.classList.remove('selected');
+    const ic = o.querySelector('.material-symbols-outlined:last-child');
+    if(ic) { ic.textContent='radio_button_unchecked'; ic.style.color='#cfc2d4'; }
+  });
+  el.classList.add('selected');
+  const ic = document.getElementById(`next-check-${_rjNextCandId}`);
+  if(ic) { ic.textContent='radio_button_checked'; ic.style.color='#500088'; }
+}
+
+function rejectFlowNext() {
+  if (_rjStep === 1) {
+    if (!_rjAction) { showToast('Chọn hành động tiếp theo!','warning','#b45309'); return; }
+    // Lưu lý do từ chối
+    const reasons = [...document.querySelectorAll('.reason-chip.selected')].map(c=>c.dataset.val);
+    const note    = document.getElementById('rj-note').value.trim();
+    const cand    = CANDIDATES.find(c=>c.id===parseInt(_rjCard.dataset.id));
+    if(cand && reasons.length > 0) {
+      cand.rejectReason = [...document.querySelectorAll('.reason-chip.selected')].map(c=>c.textContent.trim()).join(', ');
+    }
+    // Lưu insight vào localStorage
+    try {
+      const insights = JSON.parse(localStorage.getItem('offer_reject_insights')||'[]');
+      insights.push({ candId:cand?.id, name:cand?.name, role:cand?.role, reasons, note, at:new Date().toISOString() });
+      localStorage.setItem('offer_reject_insights', JSON.stringify(insights));
+    } catch(e){}
+    showRejectStep(`2${_rjAction}`);
+  } else if (_rjStep === '2counter') {
+    const min = document.getElementById('counter-min').value.trim();
+    const dl  = document.getElementById('counter-deadline').value.trim();
+    if(!min||!dl){ document.getElementById('counter-error').style.display='block'; return; }
+    const cand = CANDIDATES.find(c=>c.id===parseInt(_rjCard.dataset.id));
+    if(cand) cand.status='offer_pending';
+    closeRejectFlowOverlay();
+    applyFilters();
+    showToast(`Đã gửi counter-offer cho ${cand?.name}`, 'price_change', '#1a56db');
+  } else if (_rjStep === '2next') {
+    if (!_rjNextCandId) { showToast('Chọn ứng viên trước!','warning','#b45309'); return; }
+    const next = CANDIDATES.find(c=>c.id===_rjNextCandId);
+    if(next) { next.status='offer_pending'; try{ const a=JSON.parse(localStorage.getItem('offers')||'{}'); a[next.id]={candidateId:next.id,status:'pending',sentAt:new Date().toISOString()}; localStorage.setItem('offers',JSON.stringify(a)); }catch(e){} }
+    closeRejectFlowOverlay();
+    applyFilters();
+    showToast(`Đã gửi offer cho ${next?.name}`, 'send', '#500088');
+  } else if (_rjStep === '2reopen') {
+    const cand=CANDIDATES.find(c=>c.id===parseInt(_rjCard.dataset.id));
+    if(cand) cand.status='rejected';
+    closeRejectFlowOverlay();
+    applyFilters();
+    showToast('Đã mở lại vị trí tuyển dụng 🔄', 'replay', '#1a7a3c');
+  }
+}
+
+function doReopen(btn) {
+  const card = btn.closest('.cand-card');
+  const cand = CANDIDATES.find(c=>c.id===parseInt(card.dataset.id));
+  if(cand) cand.status='rejected';
+  applyFilters();
+  showToast('Đã mở lại vị trí tuyển dụng 🔄', 'replay', '#1a7a3c');
+}
+
+function closeRejectFlowOverlay(e) {
+  if(e&&e.target!==document.getElementById('rejectFlowOverlay'))return;
+  document.getElementById('rejectFlowOverlay').classList.remove('active');
+}
+
+/* ════════════════════════════
+   TOAST
+════════════════════════════ */
+function showToast(msg, icon='check_circle', color='#4ade80') {
+  const t=document.getElementById('toast');
+  document.getElementById('toast-icon').textContent=icon;
+  document.getElementById('toast-icon').style.color=color;
+  document.getElementById('toast-msg').textContent=msg;
+  t.style.opacity='1'; t.style.transform='translateX(-50%) translateY(0)';
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(16px)'; },3000);
+}
+
+/* ════════════════════════════
+   KEYBOARD
+════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape') {
+    ['deleteOverlay','pipelineOverlay','offerOverlay','scheduleOverlay','rejectFlowOverlay','onboardingOverlay'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  }
+});
+
+/* ════════════════════════════
+   INIT
+════════════════════════════ */
+applyFilters();
+
+// Lắng nghe phản hồi offer từ storage (simulate luồng 2 chiều)
+window.addEventListener('storage', e => {
+  if(e.key!=='offer_response') return;
+  try {
+    const resp=JSON.parse(e.newValue);
+    const cand=CANDIDATES.find(c=>c.id===resp.candidateId);
+    if(!cand) return;
+    cand.status=resp.status==='accepted'?'offer_accepted':'offer_rejected';
+    applyFilters();
+    showToast(resp.status==='accepted'?`🎉 ${cand.name} đã chấp nhận Offer!`:`❌ ${cand.name} đã từ chối Offer`, resp.status==='accepted'?'check_circle':'cancel', resp.status==='accepted'?'#166534':'#ba1a1a');
+  } catch(e){}
+});
+</script>
+</body>
+</html>

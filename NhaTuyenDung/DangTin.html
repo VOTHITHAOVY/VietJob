@@ -1,319 +1,651 @@
-<!DOCTYPE html><html lang="vi" style=""><head>
+<!DOCTYPE html>
+<html class="light" lang="vi">
+<head>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>Đăng tin tuyển dụng - JobConnect</title>
-<!-- Google Fonts -->
-<link href="https://fonts.googleapis.com" rel="preconnect">
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
-<!-- Material Symbols -->
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
-<!-- Tailwind CSS -->
+<title>Đăng tin tuyển dụng</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<!-- Tailwind Config -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "on-primary-container": "#d7a8ff",
-                        "error": "#ba1a1a",
-                        "primary": "#500088",
-                        "on-surface": "#1e1a22",
-                        "surface-bright": "#fff7fe",
-                        "primary-fixed-dim": "#dfb7ff",
-                        "tertiary": "#4e2d00",
-                        "on-tertiary-fixed": "#2b1700",
-                        "on-error-container": "#93000a",
-                        "surface-container": "#f5ebf6",
-                        "surface": "#fff7fe",
-                        "surface-container-lowest": "#ffffff",
-                        "primary-fixed": "#f1dbff",
-                        "on-background": "#1e1a22",
-                        "on-surface-variant": "#4c4452",
-                        "secondary-fixed": "#e9def5",
-                        "on-primary-fixed-variant": "#661aa3",
-                        "surface-container-high": "#efe5f1",
-                        "surface-variant": "#e9dfeb",
-                        "on-tertiary-fixed-variant": "#673d00",
-                        "surface-dim": "#e0d7e2",
-                        "tertiary-fixed-dim": "#faba72",
-                        "primary-container": "#6b21a8",
-                        "on-primary-fixed": "#2d0050",
-                        "on-secondary-container": "#696174",
-                        "outline": "#7e7383",
-                        "secondary": "#635b6e",
-                        "outline-variant": "#cfc2d4",
-                        "secondary-container": "#e9def5",
-                        "surface-tint": "#803abd",
-                        "secondary-fixed-dim": "#cdc2d9",
-                        "on-secondary-fixed": "#1e1929",
-                        "on-error": "#ffffff",
-                        "background": "#fff7fe",
-                        "inverse-on-surface": "#f7eef9",
-                        "error-container": "#ffdad6",
-                        "on-tertiary-container": "#eeaf68",
-                        "on-secondary": "#ffffff",
-                        "inverse-surface": "#342f37",
-                        "inverse-primary": "#dfb7ff",
-                        "surface-container-highest": "#e9dfeb",
-                        "on-tertiary": "#ffffff",
-                        "on-secondary-fixed-variant": "#4a4456",
-                        "on-primary": "#ffffff",
-                        "tertiary-container": "#6d4100",
-                        "surface-container-low": "#faf0fc",
-                        "tertiary-fixed": "#ffddbb"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    "spacing": {
-                        "header_height": "64px",
-                        "margin_mobile": "16px",
-                        "margin_desktop": "32px",
-                        "sidebar_width": "240px",
-                        "container_max": "1440px",
-                        "base_unit": "8px",
-                        "gutter": "24px"
-                    },
-                    "fontFamily": {
-                        "label-md": ["Manrope"],
-                        "label-lg": ["Manrope"],
-                        "body-md": ["Manrope"],
-                        "headline-lg-mobile": ["Manrope"],
-                        "headline-md": ["Manrope"],
-                        "headline-lg": ["Manrope"],
-                        "body-sm": ["Manrope"],
-                        "display-lg": ["Manrope"],
-                        "label-sm": ["Manrope"],
-                        "body-lg": ["Manrope"],
-                        "headline-sm": ["Manrope"]
-                    },
-                    "fontSize": {
-                        "label-md": ["14px", { "lineHeight": "18px", "fontWeight": "500" }],
-                        "label-lg": ["16px", { "lineHeight": "20px", "fontWeight": "500" }],
-                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
-                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
-                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
-                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
-                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
-                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
-                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "700" }]
-                    }
-                }
-            }
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "on-primary-container": "#d7a8ff","error": "#ba1a1a","primary": "#500088","on-surface": "#1e1a22",
+          "surface-bright": "#fff7fe","primary-fixed-dim": "#dfb7ff","tertiary": "#4e2d00",
+          "on-tertiary-fixed": "#2b1700","on-error-container": "#93000a","surface-container": "#f5ebf6",
+          "surface": "#fff7fe","surface-container-lowest": "#ffffff","primary-fixed": "#f1dbff",
+          "on-background": "#1e1a22","on-surface-variant": "#4c4452","secondary-fixed": "#e9def5",
+          "on-primary-fixed-variant": "#661aa3","surface-container-high": "#efe5f1",
+          "surface-variant": "#e9dfeb","on-tertiary-fixed-variant": "#673d00","surface-dim": "#e0d7e2",
+          "tertiary-fixed-dim": "#faba72","primary-container": "#6b21a8","on-primary-fixed": "#2d0050",
+          "on-secondary-container": "#696174","outline": "#7e7383","secondary": "#635b6e",
+          "outline-variant": "#cfc2d4","secondary-container": "#e9def5","surface-tint": "#803abd",
+          "secondary-fixed-dim": "#cdc2d9","on-secondary-fixed": "#1e1929","on-error": "#ffffff",
+          "background": "#fff7fe","inverse-on-surface": "#f7eef9","error-container": "#ffdad6",
+          "on-tertiary-container": "#eeaf68","on-secondary": "#ffffff","inverse-surface": "#342f37",
+          "inverse-primary": "#dfb7ff","surface-container-highest": "#e9dfeb","on-tertiary": "#ffffff",
+          "on-secondary-fixed-variant": "#4a4456","on-primary": "#ffffff","tertiary-container": "#6d4100",
+          "surface-container-low": "#faf0fc","tertiary-fixed": "#ffddbb"
+        },
+        borderRadius: { "DEFAULT": "0.25rem","lg": "0.5rem","xl": "0.75rem","2xl": "1rem","full": "9999px" },
+        fontFamily: {
+          "label-md": ["Manrope"],"label-lg": ["Manrope"],"body-md": ["Manrope"],
+          "headline-lg": ["Manrope"],"body-sm": ["Manrope"],"display-lg": ["Manrope"],
+          "label-sm": ["Manrope"],"body-lg": ["Manrope"],"headline-sm": ["Manrope"],"headline-md": ["Manrope"]
+        },
+        fontSize: {
+          "label-md": ["14px", { lineHeight: "18px", fontWeight: "500" }],
+          "label-lg": ["16px", { lineHeight: "20px", fontWeight: "500" }],
+          "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+          "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "700" }],
+          "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+          "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "800" }],
+          "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }],
+          "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
+          "headline-sm": ["20px", { lineHeight: "28px", fontWeight: "700" }],
+          "headline-md": ["24px", { lineHeight: "32px", fontWeight: "700" }]
         }
-    </script>
+      }
+    }
+  }
+</script>
 <style>
-        body { font-family: 'Manrope', sans-serif; }
-      .nav-active { background: rgba(107, 33, 168, 0.1); color: #500088; font-weight: 700; position: relative; }
-  .nav-active::after { content: ''; position: absolute; right: 0; top: 20%; height: 60%; width: 3px; background: #500088; border-radius: 2px 0 0 2px; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Manrope', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+  .step-content { display: none; }
+  .step-content.active { display: flex; flex-direction: column; gap: 24px; }
+
+  /* Tags */
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #f1dbff; color: #500088;
+    font-size: 13px; font-weight: 500; padding: 4px 10px 4px 12px;
+    border-radius: 999px; white-space: nowrap;
+  }
+  .tag button {
+    background: none; border: none; cursor: pointer; color: #803abd;
+    display: flex; align-items: center; padding: 0; font-size: 17px;
+    line-height: 1; transition: color 0.1s;
+  }
+  .tag button:hover { color: #ba1a1a; }
+
+  /* Pill toggle */
+  .pill-toggle { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill-toggle input[type="radio"] { display: none; }
+  .pill-toggle label {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 18px; border-radius: 999px; cursor: pointer;
+    font-size: 14px; font-weight: 500; font-family: 'Manrope', sans-serif;
+    border: 1.5px solid #cfc2d4; color: #4c4452;
+    transition: all 0.15s ease; user-select: none;
+  }
+  .pill-toggle input[type="radio"]:checked + label {
+    background: #500088; color: #fff; border-color: #500088;
+  }
+
+  /* Pricing card */
+  .pricing-card {
+    border: 2px solid #e9dfeb; border-radius: 16px; padding: 24px;
+    cursor: pointer; transition: all 0.2s ease; background: white;
+  }
+  .pricing-card:hover { border-color: #803abd; box-shadow: 0 4px 16px rgba(80,0,136,0.08); }
+  .pricing-card.selected { border-color: #500088; background: rgba(241,219,255,0.15); }
+  .pricing-card.recommended { border-color: #500088; }
+
+  /* Select wrapper — icon luôn đúng vị trí */
+  .select-wrap { position: relative; display: block; }
+  .select-wrap select {
+    width: 100%; appearance: none; -webkit-appearance: none;
+    padding: 12px 44px 12px 16px;
+    border-radius: 10px; border: 1.5px solid #cfc2d4;
+    background: white; color: #1e1a22;
+    font-size: 15px; font-family: 'Manrope', sans-serif;
+    cursor: pointer; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .select-wrap select:focus { border-color: #500088; box-shadow: 0 0 0 3px rgba(80,0,136,0.12); }
+  .select-wrap .sel-icon {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    pointer-events: none; color: #7e7383; font-size: 20px;
+    /* Đảm bảo icon không bị chèn vào select */
+    display: flex; align-items: center;
+  }
+
+  /* Text input */
+  .txt-input {
+    width: 100%; padding: 12px 16px;
+    border-radius: 10px; border: 1.5px solid #cfc2d4;
+    background: white; color: #1e1a22;
+    font-size: 15px; font-family: 'Manrope', sans-serif;
+    outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .txt-input:focus { border-color: #500088; box-shadow: 0 0 0 3px rgba(80,0,136,0.12); }
+  .txt-input::placeholder { color: #b0a8b8; }
+
+  textarea.txt-input { resize: vertical; }
+
+  /* Salary input group */
+  .salary-group {
+    display: flex; align-items: stretch; border-radius: 10px;
+    border: 1.5px solid #cfc2d4; overflow: hidden; background: white;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .salary-group:focus-within { border-color: #500088; box-shadow: 0 0 0 3px rgba(80,0,136,0.12); }
+  .salary-group input {
+    flex: 1; padding: 12px 14px; border: none; outline: none;
+    font-size: 15px; font-family: 'Manrope', sans-serif; color: #1e1a22;
+    background: transparent; min-width: 0;
+  }
+  .salary-group input::placeholder { color: #b0a8b8; }
+  .salary-sep {
+    display: flex; align-items: center; padding: 0 10px;
+    color: #7e7383; font-size: 14px; background: #f9f4ff;
+    border-left: 1px solid #e9dfeb; border-right: 1px solid #e9dfeb;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .salary-unit {
+    display: flex; align-items: center; padding: 0 14px;
+    font-size: 13px; font-weight: 600; color: #500088;
+    background: #f1dbff; border-left: 1px solid #e9dfeb; flex-shrink: 0;
+  }
+
+  /* Salary hint chips */
+  .salary-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    padding: 4px 12px; border-radius: 999px; border: 1.5px solid #cfc2d4;
+    font-size: 12px; font-weight: 600; color: #500088; cursor: pointer;
+    background: white; font-family: 'Manrope', sans-serif;
+    transition: all 0.12s;
+  }
+  .chip:hover { background: #f1dbff; border-color: #803abd; }
+
+  /* Tags container */
+  .tags-wrap {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 10px 14px; border-radius: 10px;
+    border: 1.5px solid #cfc2d4; background: white; cursor: text;
+    min-height: 50px; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .tags-wrap:focus-within { border-color: #500088; box-shadow: 0 0 0 3px rgba(80,0,136,0.12); }
+  .tags-wrap input {
+    border: none; outline: none; background: transparent;
+    font-size: 14px; font-family: 'Manrope', sans-serif;
+    color: #1e1a22; min-width: 140px; flex: 1;
+  }
+  .tags-wrap input::placeholder { color: #b0a8b8; }
+
+  /* Form label */
+  .f-label {
+    font-size: 14px; font-weight: 600; color: #1e1a22;
+    font-family: 'Manrope', sans-serif; display: block; margin-bottom: 6px;
+  }
+  .f-label .req { color: #ba1a1a; margin-left: 2px; }
+  .f-hint { font-size: 12px; color: #7e7383; font-family: 'Manrope', sans-serif; margin-top: 5px; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-thumb { background: #cfc2d4; border-radius: 10px; }
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@900&display=swap" rel="stylesheet">
 </head>
-<body class="bg-surface text-on-surface antialiased overflow-x-hidden min-h-screen flex">
-<!-- SideNavBar -->
-<aside class="fixed left-0 top-0 h-screen w-[240px] bg-surface border-r border-surface-container-high flex flex-col py-6 px-4 z-20">
-<div class="flex items-center gap-3 px-4 mb-8">
-<div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-on-primary font-bold">JC</div>
-<div>
-<h1 class="font-headline-md text-headline-md font-bold text-primary">JobConnect</h1>
-<p class="font-label-sm text-label-sm text-on-surface-variant">Hệ thống tuyển dụng</p>
-</div>
-</div>
-<button class="w-full mb-6 bg-primary text-on-primary py-3 px-4 rounded-full font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-primary-container transition-colors shadow-sm">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">add</span>
-            + Đăng tin tuyển dụng
-        </button>
-<nav class="fixed left-0 top-0 h-screen w-[240px] bg-surface border-r border-surface-container flex flex-col py-6 px-4 z-50">
+<body class="bg-surface-container-low text-on-surface" style="min-height:100vh; padding:32px 20px; display:flex; flex-direction:column; gap:32px;">
 
-  <!-- Logo -->
-  <div class="flex items-center gap-2 px-3 mb-8">
-    <svg width="44" height="44" viewBox="0 0 100 160" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
-      <ellipse cx="52" cy="80" rx="38" ry="50" fill="#7C3AED" transform="rotate(-10, 52, 80)"/>
-      <path d="M 20 110 Q 5 130 0 145 Q 18 128 35 120 Z" fill="#7C3AED"/>
-      <path d="M 52 70 Q 85 55 95 65 Q 78 72 60 80 Z" fill="#7C3AED"/>
-      <path d="M 55 72 Q 82 60 90 67 Q 74 72 60 78 Z" fill="#5B21B6"/>
-      <circle cx="60" cy="42" r="22" fill="#7C3AED"/>
-      <path d="M 78 40 L 94 36 L 80 46 Z" fill="#7C3AED"/>
-      <path d="M 79 39 L 91 36 L 80 43 Z" fill="#5B21B6"/>
-      <circle cx="66" cy="38" r="8" fill="white"/>
-      <circle cx="68" cy="38" r="5" fill="#7C3AED"/>
-      <circle cx="70" cy="36" r="1.5" fill="white"/>
-      <ellipse cx="44" cy="88" rx="18" ry="26" fill="white" opacity="0.92"/>
-      <path d="M 32 105 Q 44 118 58 108 Q 50 125 35 120 Z" fill="white" opacity="0.7"/>
-    </svg>
-    <div>
-      <h1 style="font-family:'Be Vietnam Pro',sans-serif; font-size:17px; font-weight:900; color:#7C3AED; letter-spacing:2.5px; line-height:1.1;">VIECJOB</h1>
-      <p class="font-label-sm text-label-sm text-on-surface-variant" style="font-size:11px;">Hệ thống tuyển dụng</p>
+  <div>
+    <h2 class="font-headline-lg text-headline-lg text-on-surface" style="font-size:28px;font-weight:800;margin:0;">Tạo tin đăng mới</h2>
+    <p style="font-size:15px;color:#4c4452;margin-top:4px;">Điền thông tin để thu hút ứng viên phù hợp nhất.</p>
+  </div>
+
+  <div style="max-width:780px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:28px;">
+
+    <!-- ── Stepper ── -->
+    <div style="position:relative;display:flex;align-items:flex-start;justify-content:space-between;">
+      <div style="position:absolute;left:20px;right:20px;top:20px;height:4px;background:#efe5f1;border-radius:99px;z-index:0;"></div>
+      <div id="step-line" style="position:absolute;left:20px;top:20px;height:4px;background:#500088;border-radius:99px;z-index:1;width:0%;transition:width 0.4s ease;"></div>
+      <div class="step-ind" id="step-indicator-1" style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <div id="step-circle-1" class="sc active-sc">1</div>
+        <span id="step-label-1" style="font-size:12px;font-weight:700;color:#500088;font-family:Manrope,sans-serif;text-align:center;max-width:80px;">Nội dung cốt lõi</span>
+      </div>
+      <div class="step-ind" id="step-indicator-2" style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <div id="step-circle-2" class="sc">2</div>
+        <span id="step-label-2" style="font-size:12px;font-weight:500;color:#7e7383;font-family:Manrope,sans-serif;text-align:center;max-width:80px;">Thông tin chi tiết</span>
+      </div>
+      <div class="step-ind" id="step-indicator-3" style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <div id="step-circle-3" class="sc">3</div>
+        <span id="step-label-3" style="font-size:12px;font-weight:500;color:#7e7383;font-family:Manrope,sans-serif;text-align:center;max-width:80px;">Chọn gói đăng</span>
+      </div>
     </div>
-  </div>
 
-  <!-- Navigation -->
-  <ul class="flex-1 flex flex-col gap-0.5 overflow-y-auto">
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TongQuan.html">
-      <span class="material-symbols-outlined">dashboard</span>
-      <span class="font-body-md text-body-md">Tổng quan</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="HoSoCT.html">
-      <span class="material-symbols-outlined">business</span>
-      <span class="font-body-md text-body-md">Hồ sơ công ty</span>
-    </a></li>
-    <li><a class="nav-active flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors" href="DangTin.html">
-      <span class="material-symbols-outlined fill" style="color:#500088">add_box</span>
-      <span class="font-body-md text-body-md">Đăng tin tuyển dụng</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="QLTinDang.html">
-      <span class="material-symbols-outlined">list_alt</span>
-      <span class="font-body-md text-body-md">Quản lý tin đăng</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="DSUV.html">
-      <span class="material-symbols-outlined">groups</span>
-      <span class="font-body-md text-body-md">Danh sách ứng viên</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TinNhan.html">
-      <span class="material-symbols-outlined">chat</span>
-      <span class="font-body-md text-body-md">Tin nhắn</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="LichPhongVan.html">
-      <span class="material-symbols-outlined">calendar_month</span>
-      <span class="font-body-md text-body-md">Lịch phỏng vấn</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TK_BC.html">
-      <span class="material-symbols-outlined">bar_chart</span>
-      <span class="font-body-md text-body-md">Thống kê &amp; Báo cáo</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="CaiDat.html">
-      <span class="material-symbols-outlined">settings</span>
-      <span class="font-body-md text-body-md">Cài đặt &amp; Phân quyền</span>
-    </a></li>
-  </ul>
+    <style>
+      .sc {
+        width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        font-size: 15px; font-weight: 700; font-family: 'Manrope',sans-serif;
+        background: white; color: #7e7383; border: 2px solid #e9dfeb; transition: all 0.3s;
+      }
+      .sc.active-sc { background: #500088; color: white; border-color: #500088; }
+      .sc.done-sc   { background: #500088; color: white; border-color: #500088; }
+    </style>
 
-  <!-- Footer Profile -->
-  <div class="mt-auto pt-4 border-t border-surface-container">
-    <a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="#">
-      <img src="https://i.pravatar.cc/40?img=12" alt="Alex" class="w-8 h-8 rounded-full object-cover border border-outline-variant" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-      <span class="w-8 h-8 rounded-full bg-secondary-container items-center justify-center text-secondary font-bold text-sm hidden">A</span>
-      <span class="font-body-md text-body-md">Alex</span>
-    </a>
-  </div>
-</nav>
-<div class="mt-auto pt-4 border-t border-surface-container-high">
-<a class="flex items-center gap-3 px-4 py-3 rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="#">
-<span class="material-symbols-outlined">account_circle</span>
-                Alex
-            </a>
-</div>
-</aside>
-<!-- TopNavBar -->
-<header class="fixed top-0 right-0 h-[64px] left-[240px] bg-surface/80 backdrop-blur-md flex items-center justify-end px-8 w-[calc(100%-240px)] z-40 border-b border-surface-container">
-  <div class="flex items-center gap-3">
-    <button class="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant transition-colors relative">
-      <span class="material-symbols-outlined">notifications</span>
-      <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
-    </button>
-    <img src="https://i.pravatar.cc/40?img=12" alt="Alex Profile" class="w-9 h-9 rounded-full object-cover border-2 border-outline-variant" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-    <span class="w-9 h-9 rounded-full bg-secondary-container items-center justify-center text-secondary font-bold hidden">A</span>
-  </div>
-</header>
-<!-- Main Canvas -->
-<main class="ml-[240px] mt-[64px] flex-1 p-margin_desktop bg-surface-container-low min-h-[calc(100vh-64px)]">
-<div class="max-w-[720px] mx-auto w-full">
-<!-- Page Header -->
-<div class="mb-8">
-<h2 class="font-headline-lg text-headline-lg text-on-surface mb-2">Tạo tin đăng mới</h2>
-<p class="font-body-md text-body-md text-on-surface-variant">Điền thông tin chi tiết để thu hút ứng viên phù hợp nhất cho doanh nghiệp của bạn.</p>
-</div>
-<!-- Stepper Indicator -->
-<div class="mb-10">
-<div class="flex items-center justify-between relative">
-<!-- Progress Line Background -->
-<div class="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-surface-container-high rounded-full z-0"></div>
-<!-- Progress Line Active -->
-<div class="absolute left-0 top-1/2 -translate-y-1/2 w-[15%] h-1 bg-primary rounded-full z-0"></div>
-<!-- Step 1: Active -->
-<div class="relative z-10 flex flex-col items-center gap-2">
-<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-lg text-label-lg shadow-sm border-4 border-surface-container-low">
-                            1
-                        </div>
-<span class="font-label-md text-label-md text-primary">Nội dung cốt lõi</span>
-</div>
-<!-- Step 2: Inactive -->
-<div class="relative z-10 flex flex-col items-center gap-2">
-<div class="w-10 h-10 rounded-full bg-surface text-on-surface-variant border-2 border-surface-container-high flex items-center justify-center font-label-lg text-label-lg bg-surface-container-lowest">
-                            2
-                        </div>
-<span class="font-label-md text-label-md text-on-surface-variant">Thông tin chi tiết</span>
-</div>
-<!-- Step 3: Inactive -->
-<div class="relative z-10 flex flex-col items-center gap-2">
-<div class="w-10 h-10 rounded-full bg-surface text-on-surface-variant border-2 border-surface-container-high flex items-center justify-center font-label-lg text-label-lg bg-surface-container-lowest">
-                            3
-                        </div>
-<span class="font-label-md text-label-md text-on-surface-variant">Chọn gói đăng</span>
-</div>
-</div>
-</div>
-<!-- Form Card (Step 1) -->
-<div class="bg-surface-container-lowest rounded-xl shadow-[0_4px_24px_-4px_rgba(30,26,34,0.08)] p-8 border border-surface-container-high">
-<form class="flex flex-col gap-6">
-<!-- Section: Tiêu đề -->
-<div class="flex flex-col gap-2">
-<label class="font-label-md text-label-md text-on-surface" for="job-title">Tiêu đề công việc <span class="text-error">*</span></label>
-<input class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-on-surface-variant/50" id="job-title" placeholder="VD: Senior Frontend Developer (ReactJS)" type="text">
-</div>
-<!-- Section: Danh mục -->
-<div class="flex flex-col gap-2">
-<label class="font-label-md text-label-md text-on-surface" for="job-category">Danh mục ngành nghề <span class="text-error">*</span></label>
-<div class="relative">
-<select class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all appearance-none" id="job-category">
-<option disabled="" selected="" value="">Chọn danh mục phù hợp</option>
-<option value="it">Công nghệ thông tin (IT)</option>
-<option value="marketing">Marketing / Truyền thông</option>
-<option value="sales">Kinh doanh / Bán hàng</option>
-<option value="hr">Nhân sự</option>
-</select>
-<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
-</div>
-</div>
-<!-- Section: Mô tả -->
-<div class="flex flex-col gap-2">
-<label class="font-label-md text-label-md text-on-surface" for="job-description">Mô tả công việc <span class="text-error">*</span></label>
-<textarea class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-on-surface-variant/50 resize-y" id="job-description" placeholder="Mô tả chi tiết các nhiệm vụ và trách nhiệm chính của vị trí này..." rows="5"></textarea>
-</div>
-<!-- Section: Yêu cầu -->
-<div class="flex flex-col gap-2">
-<label class="font-label-md text-label-md text-on-surface" for="job-requirements">Yêu cầu ứng viên <span class="text-error">*</span></label>
-<textarea class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-on-surface-variant/50 resize-y" id="job-requirements" placeholder="Liệt kê các kỹ năng, kinh nghiệm và bằng cấp cần thiết..." rows="4"></textarea>
-</div>
-<!-- Section: Phúc lợi -->
-<div class="flex flex-col gap-2">
-<label class="font-label-md text-label-md text-on-surface" for="job-benefits">Quyền lợi / Phúc lợi <span class="text-error">*</span></label>
-<textarea class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-md text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-on-surface-variant/50 resize-y" id="job-benefits" placeholder="Những đãi ngộ và quyền lợi hấp dẫn mà công ty mang lại..." rows="4"></textarea>
-</div>
-</form>
-</div>
-<!-- Footer Actions -->
-<div class="mt-8 flex items-center justify-between bg-surface-container-lowest p-6 rounded-xl shadow-sm border border-surface-container-high">
-<button class="px-8 py-3 rounded-full border border-outline text-primary font-label-lg text-label-lg hover:bg-surface-variant transition-colors flex items-center gap-2" type="button">
-                    Lưu nháp
-                </button>
-<div class="flex gap-4">
-<button class="px-8 py-3 rounded-full bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm flex items-center gap-2" type="button">
-                        Đăng tin
-                        <span class="material-symbols-outlined">arrow_forward</span>
-</button>
-</div>
-</div>
-</div>
-</main>
+    <!-- ── Form Card ── -->
+    <div style="background:white;border-radius:20px;box-shadow:0 4px 24px -4px rgba(30,26,34,0.09);border:1px solid #efe5f1;padding:32px;">
 
+      <!-- BƯỚC 1 -->
+      <div class="step-content active" id="step-1">
+        <div style="margin-bottom:4px;">
+          <h3 style="font-size:20px;font-weight:700;color:#1e1a22;margin:0 0 4px;font-family:Manrope,sans-serif;">Nội dung cốt lõi</h3>
+          <p style="font-size:13px;color:#7e7383;margin:0;font-family:Manrope,sans-serif;">Thông tin cơ bản về vị trí tuyển dụng.</p>
+        </div>
 
-</body></html>
+        <div>
+          <label class="f-label">Tiêu đề công việc <span class="req">*</span></label>
+          <input class="txt-input" id="job-title" type="text" placeholder="VD: Senior Frontend Developer (ReactJS)">
+        </div>
+
+        <div>
+          <label class="f-label">Danh mục ngành nghề <span class="req">*</span></label>
+          <div class="select-wrap">
+            <select>
+              <option disabled selected value="">Chọn danh mục phù hợp</option>
+              <option>Công nghệ thông tin (IT)</option>
+              <option>Marketing / Truyền thông</option>
+              <option>Kinh doanh / Bán hàng</option>
+              <option>Nhân sự</option>
+              <option>Kế toán / Tài chính</option>
+              <option>Thiết kế / Sáng tạo</option>
+            </select>
+            <span class="sel-icon material-symbols-outlined">expand_more</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="f-label">Mô tả công việc <span class="req">*</span></label>
+          <textarea class="txt-input" rows="5" placeholder="Mô tả chi tiết các nhiệm vụ và trách nhiệm chính của vị trí..."></textarea>
+        </div>
+
+        <div>
+          <label class="f-label">Yêu cầu ứng viên <span class="req">*</span></label>
+          <textarea class="txt-input" rows="4" placeholder="Liệt kê kỹ năng, kinh nghiệm và bằng cấp cần thiết..."></textarea>
+        </div>
+
+        <div>
+          <label class="f-label">Quyền lợi / Phúc lợi</label>
+          <textarea class="txt-input" rows="4" placeholder="Đãi ngộ và quyền lợi hấp dẫn công ty mang lại..."></textarea>
+        </div>
+      </div>
+
+      <!-- BƯỚC 2 -->
+      <div class="step-content" id="step-2">
+        <div style="margin-bottom:4px;">
+          <h3 style="font-size:20px;font-weight:700;color:#1e1a22;margin:0 0 4px;font-family:Manrope,sans-serif;">Thông tin chi tiết</h3>
+          <p style="font-size:13px;color:#7e7383;margin:0;font-family:Manrope,sans-serif;">Tối ưu tin đăng để tiếp cận đúng ứng viên.</p>
+        </div>
+
+        <!-- Địa điểm -->
+        <div>
+          <label class="f-label">Địa điểm làm việc <span class="req">*</span></label>
+          <div class="select-wrap">
+            <select>
+              <option disabled selected>Chọn tỉnh / thành phố</option>
+              <option>Hồ Chí Minh</option>
+              <option>Hà Nội</option>
+              <option>Đà Nẵng</option>
+              <option>Cần Thơ</option>
+              <option>Làm việc từ xa (Remote)</option>
+            </select>
+            <span class="sel-icon material-symbols-outlined">expand_more</span>
+          </div>
+        </div>
+
+        <!-- Mức lương -->
+        <div>
+          <label class="f-label">Mức lương</label>
+
+          <!-- Input group -->
+          <div class="salary-group" id="salary-group">
+            <input id="sal-from" type="text" inputmode="numeric" placeholder="Từ"
+              oninput="fmtSalary(this)" onfocus="salFocus()" onblur="salBlur()">
+            <span class="salary-sep">—</span>
+            <input id="sal-to" type="text" inputmode="numeric" placeholder="Đến"
+              oninput="fmtSalary(this)" onfocus="salFocus()" onblur="salBlur()">
+            <span class="salary-unit">đ/tháng</span>
+          </div>
+
+          <!-- Quick pick chips -->
+          <div class="salary-chips">
+            <span style="font-size:12px;color:#7e7383;font-family:Manrope,sans-serif;align-self:center;margin-right:2px;">Gợi ý:</span>
+            <button type="button" class="chip" onclick="setSalary(5000000,8000000)">5 – 8 triệu</button>
+            <button type="button" class="chip" onclick="setSalary(8000000,12000000)">8 – 12 triệu</button>
+            <button type="button" class="chip" onclick="setSalary(12000000,20000000)">12 – 20 triệu</button>
+            <button type="button" class="chip" onclick="setSalary(20000000,35000000)">20 – 35 triệu</button>
+            <button type="button" class="chip" onclick="setSalary(35000000,0)">35 triệu+</button>
+          </div>
+
+          <!-- Preview + negotiate -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:wrap;gap:8px;">
+            <p class="f-hint" id="salary-preview" style="margin:0;"></p>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;">
+              <input type="checkbox" id="negotiate-chk" style="width:16px;height:16px;accent-color:#500088;cursor:pointer;" onchange="toggleNegotiate(this)">
+              <span style="font-size:13px;color:#4c4452;font-family:Manrope,sans-serif;">Thỏa thuận (không hiển thị lương)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Kỹ năng -->
+        <div>
+          <label class="f-label">Kỹ năng yêu cầu</label>
+          <div class="tags-wrap" id="tags-container" onclick="document.getElementById('tag-input').focus()">
+            <span class="tag">ReactJS <button onclick="removeTag(this)" type="button">×</button></span>
+            <span class="tag">TypeScript <button onclick="removeTag(this)" type="button">×</button></span>
+            <span class="tag">REST API <button onclick="removeTag(this)" type="button">×</button></span>
+            <input id="tag-input" type="text" placeholder="Nhập kỹ năng rồi nhấn Enter...">
+          </div>
+          <p class="f-hint">Nhấn <kbd style="background:#f1dbff;color:#500088;padding:1px 6px;border-radius:4px;font-family:Manrope,sans-serif;font-size:11px;border:1px solid #cfc2d4;">Enter</kbd> để thêm kỹ năng</p>
+        </div>
+
+        <!-- Ngoại ngữ -->
+        <div>
+          <label class="f-label">Yêu cầu ngoại ngữ</label>
+          <div class="select-wrap">
+            <select>
+              <option>Không yêu cầu</option>
+              <option>Tiếng Anh (Cơ bản)</option>
+              <option>Tiếng Anh (Giao tiếp)</option>
+              <option>Tiếng Anh (Thành thạo)</option>
+              <option>Tiếng Nhật</option>
+              <option>Tiếng Hàn</option>
+            </select>
+            <span class="sel-icon material-symbols-outlined">expand_more</span>
+          </div>
+        </div>
+
+        <!-- Tính chất công việc -->
+        <div>
+          <label class="f-label">Tính chất công việc <span class="req">*</span></label>
+          <div class="pill-toggle">
+            <input type="radio" name="job-type" id="toan-tg" value="full" checked>
+            <label for="toan-tg">Toàn thời gian</label>
+            <input type="radio" name="job-type" id="ban-tg" value="part">
+            <label for="ban-tg">Bán thời gian</label>
+            <input type="radio" name="job-type" id="remote" value="remote">
+            <label for="remote">Remote</label>
+            <input type="radio" name="job-type" id="hybrid" value="hybrid">
+            <label for="hybrid">Hybrid</label>
+            <input type="radio" name="job-type" id="thuviec" value="intern">
+            <label for="thuviec">Thực tập</label>
+          </div>
+        </div>
+
+        <!-- Hạn nộp -->
+        <div>
+          <label class="f-label">Hạn nộp hồ sơ <span class="req">*</span></label>
+          <input class="txt-input" type="date" id="deadline">
+        </div>
+      </div>
+
+      <!-- BƯỚC 3 -->
+      <div class="step-content" id="step-3">
+        <div style="margin-bottom:4px;">
+          <h3 style="font-size:20px;font-weight:700;color:#1e1a22;margin:0 0 4px;font-family:Manrope,sans-serif;">Chọn gói đăng tin</h3>
+          <p style="font-size:13px;color:#7e7383;margin:0;font-family:Manrope,sans-serif;">Gói đăng phù hợp giúp tin của bạn tiếp cận nhiều ứng viên hơn.</p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+
+          <!-- Cơ bản -->
+          <div class="pricing-card" onclick="selectPlan(this,'basic')">
+            <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#7e7383;margin:0 0 6px;font-family:Manrope,sans-serif;">Cơ Bản</p>
+            <p style="font-size:24px;font-weight:800;color:#1e1a22;margin:0 0 16px;font-family:Manrope,sans-serif;">500K <span style="font-size:13px;font-weight:400;color:#7e7383;">/lượt</span></p>
+            <ul style="list-style:none;padding:0;margin:0 0 20px;display:flex;flex-direction:column;gap:8px;">
+              <li style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1e1a22;font-family:Manrope,sans-serif;"><span class="material-symbols-outlined" style="font-size:17px;color:#7e7383;">check</span>Hiển thị tiêu chuẩn</li>
+              <li style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1e1a22;font-family:Manrope,sans-serif;"><span class="material-symbols-outlined" style="font-size:17px;color:#7e7383;">check</span>30 ngày hiệu lực</li>
+              <li style="display:flex;align-items:center;gap:8px;font-size:13px;color:#7e7383;font-family:Manrope,sans-serif;"><span class="material-symbols-outlined" style="font-size:17px;color:#cfc2d4;">close</span>Không nổi bật</li>
+              <li style="display:flex;align-items:center;gap:8px;font-size:13px;color:#7e7383;font-family:Manrope,sans-serif;"><span class="material-symbols-outlined" style="font-size:17px;color:#cfc2d4;">close</span>Không AI Matching</li>
+            </ul>
+            <div class="plan-radio" style="width:20px;height:20px;border-radius:50%;border:2px solid #cfc2d4;margin:0 auto;"></div>
+          </div>
+
+          <!-- Nổi bật -->
+          <div class="pricing-card recommended selected" onclick="selectPlan(this,'featured')" style="position:relative;">
+            <span style="position:absolute;top:-1px;right:16px;background:#500088;color:white;font-size:11px;font-weight:700;font-family:Manrope,sans-serif;padding:3px 10px;border-radius:0 0 8px 8px;">Phổ biến</span>
+            <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#7e7383;margin:0 0 6px;font-family:Manrope,sans-serif;">Nổi Bật</p>
+            <p style="font-size:24px;font-weight:800;color:#500088;margin:0 0 16px;font-family:Manrope,sans-serif;">1.2M <span style="font-size:13px;font-weight:400;color:#7e7383;">/lượt</span></p>
+            <ul style="list-style:none;padding:0;margin:0 0 20px;display:flex;flex-direction:column;gap:8px;">
+              <li style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1e1a22;font-family:Manrope,sans-serif;"><span class="material-symbols-outlined" style="font-size:17px;color:#500088;">check</span>Hiển thị nổi bật trang chủ</li>
+              <li style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1e1a22;font-family:Manrope,sans-serif;"><span class="material-symbols-outlined" style="font-size:17px;color:#500088;">check</span>45 ngày hiệu lực</li>
+              <li style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1e1a22;font-family:Manrope,sans-serif;"><span class="material-symbols-outlined" style="font-size:17px;color:#500088;">check</span>AI Matching cơ bản</li>
+              <li style="display:flex;align-items:center;gap:8px;font-size:13px;color:#7e7383;font-family:Manrope,sans-serif;"><span class="material-symbols-outlined" style="font-size:17px;color:#cfc2d4;">close</span>Không quảng bá MXH</li>
+            </ul>
+            <div class="plan-radio" style="width:20px;height:20px;border-radius:50%;border:2px solid #500088;background:#500088;margin:0 auto;display:flex;align-items:center;justify-content:center;">
+              <div style="width:8px;height:8px;border-radius:50%;background:white;"></div>
+            </div>
+          </div>
+
+          <!-- Premium -->
+          <div class="pricing-card" onclick="selectPlan(this,'premium')">
+            <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#7e7383;margin:0 0 6px;font-family:Manrope,sans-serif;">Premium</p>
+            <p style="font-size:24px;font-weight:800;color:#1e1a22;margin:0 0 16px;font-family:Manrope,sans-serif;">2.5M <span style="font-size:13px;font-weight:400;color:#7e7383;">/lượt</span></p>
+            <ul style="list-style:none;padding:0;margin:0 0 20px;display:flex;flex-direction:column;gap:8px;">
+              <li style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1e1a22;font-family:Manrope,sans-serif;"><span class="material-symbols-outlined" style="font-size:17px;color:#7e7383;">check</span>Ưu tiên top trang chủ</li>
+              <li style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1e1a22;font-family:Manrope,sans-serif;"><span class="material-symbols-outlined" style="font-size:17px;color:#7e7383;">check</span>60 ngày hiệu lực</li>
+              <li style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1e1a22;font-family:Manrope,sans-serif;"><span class="material-symbols-outlined" style="font-size:17px;color:#7e7383;">check</span>AI Matching nâng cao</li>
+              <li style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1e1a22;font-family:Manrope,sans-serif;"><span class="material-symbols-outlined" style="font-size:17px;color:#7e7383;">check</span>Quảng bá Facebook & Indeed</li>
+            </ul>
+            <div class="plan-radio" style="width:20px;height:20px;border-radius:50%;border:2px solid #cfc2d4;margin:0 auto;"></div>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div style="background:#f5ebf6;border-radius:14px;padding:20px 24px;border:1px solid #e9dfeb;">
+          <h4 style="font-size:15px;font-weight:700;color:#1e1a22;margin:0 0 12px;font-family:Manrope,sans-serif;">Tóm tắt tin đăng</h4>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-family:Manrope,sans-serif;">
+              <span style="color:#7e7383;">Vị trí:</span>
+              <span style="color:#1e1a22;font-weight:600;" id="summary-title">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-family:Manrope,sans-serif;">
+              <span style="color:#7e7383;">Gói đã chọn:</span>
+              <span style="color:#500088;font-weight:700;" id="summary-plan">Nổi Bật — 1.200.000đ</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /form card -->
+
+    <!-- Footer Actions -->
+    <div style="display:flex;align-items:center;justify-content:space-between;background:white;padding:18px 24px;border-radius:16px;box-shadow:0 2px 8px rgba(30,26,34,0.07);border:1px solid #efe5f1;flex-wrap:wrap;gap:12px;">
+      <button onclick="saveDraft()" type="button" id="btn-draft"
+        style="display:flex;align-items:center;gap:8px;padding:11px 22px;border-radius:999px;border:1.5px solid #7e7383;background:transparent;color:#500088;font-size:14px;font-weight:600;font-family:Manrope,sans-serif;cursor:pointer;transition:all 0.15s;">
+        <span class="material-symbols-outlined" style="font-size:18px;flex-shrink:0;">save</span>Lưu nháp
+      </button>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="btn-back" onclick="prevStep()" type="button"
+          style="display:none;align-items:center;gap:8px;padding:11px 22px;border-radius:999px;border:1.5px solid #cfc2d4;background:transparent;color:#4c4452;font-size:14px;font-weight:600;font-family:Manrope,sans-serif;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:18px;flex-shrink:0;">arrow_back</span>Quay lại
+        </button>
+        <button id="btn-next" onclick="nextStep()" type="button"
+          style="display:flex;align-items:center;gap:8px;padding:11px 28px;border-radius:999px;border:none;background:#500088;color:white;font-size:14px;font-weight:700;font-family:Manrope,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(80,0,136,0.25);">
+          Tiếp theo<span class="material-symbols-outlined" style="font-size:18px;flex-shrink:0;">arrow_forward</span>
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /max-w -->
+
+<script>
+/* ══ STEPPER ══ */
+let currentStep = 1;
+const totalSteps = 3;
+const planLabels = {
+  basic:    'Cơ Bản — 500.000đ',
+  featured: 'Nổi Bật — 1.200.000đ',
+  premium:  'Premium — 2.500.000đ'
+};
+
+function updateStepper() {
+  for (let i = 1; i <= totalSteps; i++) {
+    const circle = document.getElementById('step-circle-' + i);
+    const label  = document.getElementById('step-label-' + i);
+    if (i < currentStep) {
+      circle.className = 'sc done-sc';
+      circle.innerHTML = '<span class="material-symbols-outlined fill" style="font-size:19px;font-variation-settings:\'FILL\' 1">check</span>';
+      label.style.color = '#500088'; label.style.fontWeight = '600';
+    } else if (i === currentStep) {
+      circle.className = 'sc active-sc';
+      circle.textContent = i;
+      label.style.color = '#500088'; label.style.fontWeight = '700';
+    } else {
+      circle.className = 'sc';
+      circle.textContent = i;
+      label.style.color = '#7e7383'; label.style.fontWeight = '500';
+    }
+  }
+  const pct = ((currentStep - 1) / (totalSteps - 1)) * 100;
+  document.getElementById('step-line').style.width = pct + '%';
+
+  document.querySelectorAll('.step-content').forEach((el, idx) => {
+    el.classList.toggle('active', idx + 1 === currentStep);
+  });
+
+  const btnBack = document.getElementById('btn-back');
+  const btnNext = document.getElementById('btn-next');
+  btnBack.style.display = currentStep > 1 ? 'flex' : 'none';
+
+  if (currentStep === totalSteps) {
+    btnNext.innerHTML = '<span class="material-symbols-outlined fill" style="font-size:18px;flex-shrink:0;font-variation-settings:\'FILL\' 1">rocket_launch</span>Đăng tin ngay';
+    btnNext.onclick = publishJob;
+  } else {
+    btnNext.innerHTML = 'Tiếp theo<span class="material-symbols-outlined" style="font-size:18px;flex-shrink:0;">arrow_forward</span>';
+    btnNext.onclick = nextStep;
+  }
+
+  if (currentStep === 3) {
+    const title = document.getElementById('job-title')?.value || '—';
+    document.getElementById('summary-title').textContent = title || '—';
+  }
+}
+
+function nextStep() {
+  if (currentStep < totalSteps) { currentStep++; updateStepper(); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+function prevStep() {
+  if (currentStep > 1) { currentStep--; updateStepper(); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+
+/* ══ PRICING ══ */
+function selectPlan(card, planKey) {
+  document.querySelectorAll('.pricing-card').forEach(c => {
+    c.classList.remove('selected');
+    const r = c.querySelector('.plan-radio');
+    r.style.cssText = 'width:20px;height:20px;border-radius:50%;border:2px solid #cfc2d4;margin:0 auto;';
+    r.innerHTML = '';
+  });
+  card.classList.add('selected');
+  const r = card.querySelector('.plan-radio');
+  r.style.cssText = 'width:20px;height:20px;border-radius:50%;border:2px solid #500088;background:#500088;margin:0 auto;display:flex;align-items:center;justify-content:center;';
+  r.innerHTML = '<div style="width:8px;height:8px;border-radius:50%;background:white;"></div>';
+  document.getElementById('summary-plan').textContent = planLabels[planKey];
+}
+
+/* ══ SALARY FORMATTER ══ */
+function parseSalary(str) {
+  return parseInt(str.replace(/[^\d]/g, ''), 10) || 0;
+}
+function formatSalary(num) {
+  if (!num) return '';
+  return num.toLocaleString('vi-VN');
+}
+function fmtSalary(input) {
+  const raw = parseSalary(input.value);
+  const pos = input.selectionStart;
+  const prevLen = input.value.length;
+  input.value = raw ? formatSalary(raw) : '';
+  // Restore cursor roughly
+  const newLen = input.value.length;
+  input.setSelectionRange(pos + (newLen - prevLen), pos + (newLen - prevLen));
+  updateSalaryPreview();
+}
+function setSalary(from, to) {
+  const chk = document.getElementById('negotiate-chk');
+  if (chk.checked) { chk.checked = false; toggleNegotiate(chk); }
+  document.getElementById('sal-from').value = from ? formatSalary(from) : '';
+  document.getElementById('sal-to').value   = to   ? formatSalary(to)   : '';
+  updateSalaryPreview();
+}
+function updateSalaryPreview() {
+  const from = parseSalary(document.getElementById('sal-from').value);
+  const to   = parseSalary(document.getElementById('sal-to').value);
+  const p    = document.getElementById('salary-preview');
+  if (!from && !to) { p.textContent = ''; return; }
+  const fmt = n => {
+    if (n >= 1000000) return (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1) + ' triệu';
+    if (n >= 1000)    return (n / 1000).toFixed(0) + 'K';
+    return n + 'đ';
+  };
+  if (from && !to)  p.textContent = '≥ ' + fmt(from) + ' / tháng';
+  else if (!from)   p.textContent = '≤ ' + fmt(to)   + ' / tháng';
+  else              p.textContent = fmt(from) + ' – ' + fmt(to) + ' / tháng';
+  p.style.color = '#500088';
+}
+function salFocus() { document.getElementById('salary-group').style.borderColor = '#500088'; document.getElementById('salary-group').style.boxShadow = '0 0 0 3px rgba(80,0,136,0.12)'; }
+function salBlur()  { document.getElementById('salary-group').style.borderColor = ''; document.getElementById('salary-group').style.boxShadow = ''; }
+function toggleNegotiate(chk) {
+  const grp   = document.getElementById('salary-group');
+  const chips = document.querySelector('.salary-chips');
+  const prev  = document.getElementById('salary-preview');
+  if (chk.checked) {
+    grp.style.opacity = '0.45'; grp.style.pointerEvents = 'none';
+    chips.style.opacity = '0.45'; chips.style.pointerEvents = 'none';
+    prev.textContent = '✓ Lương thỏa thuận – sẽ không hiển thị trên tin đăng';
+    prev.style.color = '#7e7383';
+  } else {
+    grp.style.opacity = ''; grp.style.pointerEvents = '';
+    chips.style.opacity = ''; chips.style.pointerEvents = '';
+    updateSalaryPreview();
+  }
+}
+
+/* ══ TAGS ══ */
+function removeTag(btn) { btn.closest('.tag').remove(); }
+document.getElementById('tag-input')?.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && this.value.trim()) {
+    e.preventDefault();
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.innerHTML = this.value.trim() + ' <button onclick="removeTag(this)" type="button">×</button>';
+    document.getElementById('tags-container').insertBefore(tag, this);
+    this.value = '';
+  }
+  if (e.key === 'Backspace' && !this.value) {
+    const tags = document.querySelectorAll('#tags-container .tag');
+    if (tags.length) tags[tags.length - 1].remove();
+  }
+});
+
+/* ══ DRAFT ══ */
+function saveDraft() {
+  const btn = document.getElementById('btn-draft');
+  btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;flex-shrink:0;color:#16a34a;">check_circle</span><span style="color:#16a34a;">Đã lưu nháp</span>';
+  setTimeout(() => {
+    btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;flex-shrink:0;">save</span>Lưu nháp';
+  }, 2200);
+}
+
+/* ══ PUBLISH ══ */
+function publishJob() {
+  alert('Tin đăng đã được gửi duyệt thành công!');
+  window.parent?.postMessage({ type: 'navigate', url: 'QLTinDang.html', title: 'Quản lý tin đăng' }, '*');
+}
+
+/* ══ INIT ══ */
+const dl = document.getElementById('deadline');
+if (dl) {
+  const d = new Date(); d.setDate(d.getDate() + 30);
+  dl.value = d.toISOString().split('T')[0];
+}
+updateStepper();
+</script>
+</body>
+</html>

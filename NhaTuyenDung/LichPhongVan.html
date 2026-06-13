@@ -1,429 +1,927 @@
 <!DOCTYPE html>
 <html class="light" lang="vi">
+
 <head>
-<meta charset="utf-8">
-<meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>JobConnect - Lịch phỏng vấn</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@900&display=swap" rel="stylesheet">
-<script id="tailwind-config">
-  tailwind.config = {
-    darkMode: "class",
-    theme: {
-      extend: {
-        colors: {
-          "on-primary-container": "#d7a8ff","error": "#ba1a1a","primary": "#500088","on-surface": "#1e1a22",
-          "surface-bright": "#fff7fe","primary-fixed-dim": "#dfb7ff","tertiary": "#4e2d00",
-          "on-tertiary-fixed": "#2b1700","on-error-container": "#93000a","surface-container": "#f5ebf6",
-          "surface": "#fff7fe","surface-container-lowest": "#ffffff","primary-fixed": "#f1dbff",
-          "on-background": "#1e1a22","on-surface-variant": "#4c4452","secondary-fixed": "#e9def5",
-          "on-primary-fixed-variant": "#661aa3","surface-container-high": "#efe5f1",
-          "surface-variant": "#e9dfeb","on-tertiary-fixed-variant": "#673d00","surface-dim": "#e0d7e2",
-          "tertiary-fixed-dim": "#faba72","primary-container": "#6b21a8","on-primary-fixed": "#2d0050",
-          "on-secondary-container": "#696174","outline": "#7e7383","secondary": "#635b6e",
-          "outline-variant": "#cfc2d4","secondary-container": "#e9def5","surface-tint": "#803abd",
-          "secondary-fixed-dim": "#cdc2d9","on-secondary-fixed": "#1e1929","on-error": "#ffffff",
-          "background": "#fff7fe","inverse-on-surface": "#f7eef9","error-container": "#ffdad6",
-          "on-tertiary-container": "#eeaf68","on-secondary": "#ffffff","inverse-surface": "#342f37",
-          "inverse-primary": "#dfb7ff","surface-container-highest": "#e9dfeb","on-tertiary": "#ffffff",
-          "on-secondary-fixed-variant": "#4a4456","on-primary": "#ffffff","tertiary-container": "#6d4100",
-          "surface-container-low": "#faf0fc","tertiary-fixed": "#ffddbb"
-        },
-        borderRadius: { "DEFAULT": "0.25rem","lg": "0.5rem","xl": "0.75rem","2xl": "1rem","full": "9999px" },
-        spacing: { "header_height": "64px","margin_mobile": "16px","margin_desktop": "32px","sidebar_width": "240px","container_max": "1440px","base_unit": "8px","gutter": "24px" },
-        fontFamily: { "label-md": ["Manrope"],"label-lg": ["Manrope"],"body-md": ["Manrope"],"headline-lg-mobile": ["Manrope"],"headline-md": ["Manrope"],"headline-lg": ["Manrope"],"body-sm": ["Manrope"],"display-lg": ["Manrope"],"label-sm": ["Manrope"],"body-lg": ["Manrope"],"headline-sm": ["Manrope"] },
-        fontSize: {
-          "label-md": ["14px", { lineHeight: "18px", fontWeight: "500" }],
-          "label-lg": ["16px", { lineHeight: "20px", fontWeight: "500" }],
-          "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
-          "headline-lg-mobile": ["28px", { lineHeight: "36px", fontWeight: "700" }],
-          "headline-md": ["24px", { lineHeight: "32px", fontWeight: "700" }],
-          "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "700" }],
-          "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
-          "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "800" }],
-          "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }],
-          "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
-          "headline-sm": ["20px", { lineHeight: "28px", fontWeight: "700" }]
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Lịch phỏng vấn</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-primary-container": "#d7a8ff", "error": "#ba1a1a", "primary": "#500088", "on-surface": "#1e1a22",
+            "surface-bright": "#fff7fe", "primary-fixed-dim": "#dfb7ff", "tertiary": "#4e2d00",
+            "on-tertiary-fixed": "#2b1700", "on-error-container": "#93000a", "surface-container": "#f5ebf6",
+            "surface": "#fff7fe", "surface-container-lowest": "#ffffff", "primary-fixed": "#f1dbff",
+            "on-background": "#1e1a22", "on-surface-variant": "#4c4452", "secondary-fixed": "#e9def5",
+            "on-primary-fixed-variant": "#661aa3", "surface-container-high": "#efe5f1",
+            "surface-variant": "#e9dfeb", "on-tertiary-fixed-variant": "#673d00", "surface-dim": "#e0d7e2",
+            "tertiary-fixed-dim": "#faba72", "primary-container": "#6b21a8", "on-primary-fixed": "#2d0050",
+            "on-secondary-container": "#696174", "outline": "#7e7383", "secondary": "#635b6e",
+            "outline-variant": "#cfc2d4", "secondary-container": "#e9def5", "surface-tint": "#803abd",
+            "secondary-fixed-dim": "#cdc2d9", "on-secondary-fixed": "#1e1929", "on-error": "#ffffff",
+            "background": "#fff7fe", "inverse-on-surface": "#f7eef9", "error-container": "#ffdad6",
+            "on-tertiary-container": "#eeaf68", "on-secondary": "#ffffff", "inverse-surface": "#342f37",
+            "inverse-primary": "#dfb7ff", "surface-container-highest": "#e9dfeb", "on-tertiary": "#ffffff",
+            "on-secondary-fixed-variant": "#4a4456", "on-primary": "#ffffff", "tertiary-container": "#6d4100",
+            "surface-container-low": "#faf0fc", "tertiary-fixed": "#ffddbb"
+          },
+          borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px" },
+          fontFamily: { "label-md": ["Manrope"], "label-lg": ["Manrope"], "body-md": ["Manrope"], "headline-lg": ["Manrope"], "headline-md": ["Manrope"], "headline-sm": ["Manrope"], "body-sm": ["Manrope"], "label-sm": ["Manrope"], "body-lg": ["Manrope"] },
+          fontSize: {
+            "label-md": ["14px", { lineHeight: "18px", fontWeight: "500" }],
+            "label-lg": ["16px", { lineHeight: "20px", fontWeight: "500" }],
+            "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+            "headline-md": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+            "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "700" }],
+            "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }],
+            "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
+            "headline-sm": ["20px", { lineHeight: "28px", fontWeight: "700" }]
+          }
         }
       }
     }
-  }
-</script>
-<style>
-  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-  .material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-  .elevation-1 { box-shadow: 0 4px 24px -8px rgba(30, 26, 34, 0.08); }
-  .nav-active { background: rgba(107, 33, 168, 0.1); color: #500088; font-weight: 700; position: relative; }
-  .nav-active::after { content: ''; position: absolute; right: 0; top: 20%; height: 60%; width: 3px; background: #500088; border-radius: 2px 0 0 2px; }
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #cfc2d4; border-radius: 10px; }
-  ::-webkit-scrollbar-thumb:hover { background: #7e7383; }
-</style>
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: #fff7fe;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .material-symbols-outlined.fill {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .elevation-1 {
+      box-shadow: 0 4px 24px -8px rgba(30, 26, 34, 0.08);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cfc2d4;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7e7383;
+    }
+
+    /* Calendar day states */
+    .cal-day {
+      position: relative;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    /* Trắng – không có lịch */
+    .cal-day.state-none {
+      background: transparent;
+    }
+
+    .cal-day.state-none:hover {
+      background: #e9dfeb;
+    }
+
+    /* Tím nhạt – có lịch chưa diễn ra */
+    .cal-day.state-upcoming {
+      background: #f1dbff;
+    }
+
+    .cal-day.state-upcoming:hover {
+      background: #dfb7ff;
+    }
+
+    /* Xám – đã qua */
+    .cal-day.state-past {
+      background: #e9e9e9;
+      opacity: 0.7;
+    }
+
+    /* Tím đậm – hôm nay có lịch */
+    .cal-day.state-today {
+      background: #500088;
+      box-shadow: 0 2px 8px rgba(80, 0, 136, 0.25);
+    }
+
+    .cal-day.state-today .day-num {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* Ngày đang chọn (không phải hôm nay) */
+    .cal-day.state-selected {
+      outline: 2px solid #500088;
+      outline-offset: 1px;
+    }
+
+    /* Expandable interview list */
+    .day-interview-list {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.3s ease, opacity 0.3s ease;
+      opacity: 0;
+    }
+
+    .day-interview-list.open {
+      max-height: 500px;
+      opacity: 1;
+    }
+
+    /* Modal animation helpers */
+    .mpv-scale-in {
+      animation: mpvIn .25s cubic-bezier(.34, 1.56, .64, 1) forwards;
+    }
+
+    .mpv-scale-out {
+      animation: mpvOut .2s ease-in forwards;
+    }
+
+    @keyframes mpvIn {
+      from {
+        transform: scale(.92);
+        opacity: 0
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    @keyframes mpvOut {
+      from {
+        transform: scale(1);
+        opacity: 1
+      }
+
+      to {
+        transform: scale(.92);
+        opacity: 0
+      }
+    }
+  </style>
 </head>
-<body class="bg-surface text-on-surface font-body-md antialiased overflow-x-hidden min-h-screen">
 
-<!-- SIDEBAR - GIỐNG HỆT TRANG TỔNG QUAN -->
-<nav class="fixed left-0 top-0 h-screen w-[240px] bg-surface border-r border-surface-container flex flex-col py-6 px-4 z-50">
+<body class="bg-surface text-on-surface font-body-md antialiased">
 
-  <!-- Logo -->
-  <div class="flex items-center gap-2 px-3 mb-8">
-    <svg width="44" height="44" viewBox="0 0 100 160" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
-      <ellipse cx="52" cy="80" rx="38" ry="50" fill="#7C3AED" transform="rotate(-10, 52, 80)"/>
-      <path d="M 20 110 Q 5 130 0 145 Q 18 128 35 120 Z" fill="#7C3AED"/>
-      <path d="M 52 70 Q 85 55 95 65 Q 78 72 60 80 Z" fill="#7C3AED"/>
-      <path d="M 55 72 Q 82 60 90 67 Q 74 72 60 78 Z" fill="#5B21B6"/>
-      <circle cx="60" cy="42" r="22" fill="#7C3AED"/>
-      <path d="M 78 40 L 94 36 L 80 46 Z" fill="#7C3AED"/>
-      <path d="M 79 39 L 91 36 L 80 43 Z" fill="#5B21B6"/>
-      <circle cx="66" cy="38" r="8" fill="white"/>
-      <circle cx="68" cy="38" r="5" fill="#7C3AED"/>
-      <circle cx="70" cy="36" r="1.5" fill="white"/>
-      <ellipse cx="44" cy="88" rx="18" ry="26" fill="white" opacity="0.92"/>
-      <path d="M 32 105 Q 44 118 58 108 Q 50 125 35 120 Z" fill="white" opacity="0.7"/>
-    </svg>
-    <div>
-      <h1 style="font-family:'Be Vietnam Pro',sans-serif; font-size:17px; font-weight:900; color:#7C3AED; letter-spacing:2.5px; line-height:1.1;">VIECJOB</h1>
-      <p class="font-label-sm text-label-sm text-on-surface-variant" style="font-size:11px;">Hệ thống tuyển dụng</p>
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- TRANG: Lịch phỏng vấn                              -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <main class="p-6 md:p-8 flex flex-col gap-8 pb-10">
+
+    <!-- Page Header -->
+    <div class="flex items-start justify-between flex-wrap gap-4">
+      <div>
+        <h2 class="font-headline-lg text-headline-lg text-on-surface">Lịch phỏng vấn</h2>
+        <p class="font-body-lg text-body-lg text-on-surface-variant mt-1">Quản lý và sắp xếp các cuộc phỏng vấn với ứng
+          viên.</p>
+      </div>
+      <!-- Nút thêm lịch phỏng vấn -->
+      <button id="btn-them-lich" onclick="handleThemLich()" class="flex items-center gap-2 bg-primary text-on-primary px-5 py-2.5 rounded-full
+                   font-label-md text-label-md hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98]
+                   disabled:opacity-50 disabled:cursor-not-allowed" disabled title="Chọn ngày trong lịch trước">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        Thêm lịch phỏng vấn
+      </button>
     </div>
-  </div>
 
-  <!-- Navigation -->
-  <ul class="flex-1 flex flex-col gap-0.5 overflow-y-auto">
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TongQuan.html">
-      <span class="material-symbols-outlined">dashboard</span>
-      <span class="font-body-md text-body-md">Tổng quan</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="HoSoCT.html">
-      <span class="material-symbols-outlined">business</span>
-      <span class="font-body-md text-body-md">Hồ sơ công ty</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="DangTin.html">
-      <span class="material-symbols-outlined">add_box</span>
-      <span class="font-body-md text-body-md">Đăng tin tuyển dụng</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="QLTinDang.html">
-      <span class="material-symbols-outlined">list_alt</span>
-      <span class="font-body-md text-body-md">Quản lý tin đăng</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="DSUV.html">
-      <span class="material-symbols-outlined">groups</span>
-      <span class="font-body-md text-body-md">Danh sách ứng viên</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TinNhan.html">
-      <span class="material-symbols-outlined">chat</span>
-      <span class="font-body-md text-body-md">Tin nhắn</span>
-    </a></li>
-    <li><a class="nav-active flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors" href="LichPhongVan.html">
-      <span class="material-symbols-outlined fill" style="color:#500088">calendar_month</span>
-      <span class="font-body-md text-body-md">Lịch phỏng vấn</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TK_BC.html">
-      <span class="material-symbols-outlined">bar_chart</span>
-      <span class="font-body-md text-body-md">Thống kê &amp; Báo cáo</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="CaiDat.html">
-      <span class="material-symbols-outlined">settings</span>
-      <span class="font-body-md text-body-md">Cài đặt &amp; Phân quyền</span>
-    </a></li>
-  </ul>
+    <!-- 2-Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-  <!-- Footer Profile -->
-  <div class="mt-auto pt-4 border-t border-surface-container">
-    <a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="#">
-      <img src="https://i.pravatar.cc/40?img=12" alt="Alex" class="w-8 h-8 rounded-full object-cover border border-outline-variant" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-      <span class="w-8 h-8 rounded-full bg-secondary-container items-center justify-center text-secondary font-bold text-sm hidden">A</span>
-      <span class="font-body-md text-body-md">Alex</span>
-    </a>
-  </div>
-</nav>
+      <!-- Left: Calendar (7/12) -->
+      <div class="lg:col-span-7 bg-surface-container-lowest rounded-2xl elevation-1 p-6">
 
-<!-- TOPBAR - GIỐNG HỆT TRANG TỔNG QUAN -->
-<header class="fixed top-0 right-0 h-[64px] left-[240px] bg-surface/80 backdrop-blur-md flex items-center justify-end px-8 w-[calc(100%-240px)] z-40 border-b border-surface-container">
-  <div class="flex items-center gap-3">
-    <button class="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant transition-colors relative">
-      <span class="material-symbols-outlined">notifications</span>
-      <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
-    </button>
-    <img src="https://i.pravatar.cc/40?img=12" alt="Alex Profile" class="w-9 h-9 rounded-full object-cover border-2 border-outline-variant" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-    <span class="w-9 h-9 rounded-full bg-secondary-container items-center justify-center text-secondary font-bold hidden">A</span>
-  </div>
-</header>
+        <!-- Calendar Header -->
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-4">
+            <h3 id="cal-month-label" class="font-headline-sm text-headline-sm text-on-surface font-bold">Tháng 10, 2023
+            </h3>
+            <div class="flex items-center bg-surface-container-low rounded-lg p-1">
+              <button onclick="prevMonth()"
+                class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-surface-variant text-on-surface-variant transition-colors">
+                <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+              </button>
+              <button onclick="goToday()" class="px-3 font-label-sm text-label-sm text-on-surface">Hôm nay</button>
+              <button onclick="nextMonth()"
+                class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-surface-variant text-on-surface-variant transition-colors">
+                <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+              </button>
+            </div>
+          </div>
+          <button
+            class="h-9 px-4 rounded-lg border border-outline-variant text-on-surface font-label-sm text-label-sm hover:bg-surface-variant flex items-center gap-2 transition-colors">
+            <span class="material-symbols-outlined text-[18px]">filter_list</span> Bộ lọc
+          </button>
+        </div>
 
-<!-- MAIN CONTENT - LỊCH PHỎNG VẤN -->
-<main class="ml-[240px] mt-[64px] p-8 min-h-[calc(100vh-64px)] flex flex-col gap-8">
-
-  <!-- Page Header -->
-  <div>
-    <h2 class="font-headline-lg text-headline-lg text-on-surface">Lịch phỏng vấn</h2>
-    <p class="font-body-lg text-body-lg text-on-surface-variant mt-1">Quản lý và sắp xếp các cuộc phỏng vấn với ứng viên.</p>
-  </div>
-
-  <!-- 2-Column Layout -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-    
-    <!-- Left Column: Calendar (7/12) -->
-    <div class="lg:col-span-7 bg-surface-container-lowest rounded-2xl elevation-1 p-6">
-      
-      <!-- Calendar Header -->
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-4">
-          <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Tháng 10, 2023</h3>
-          <div class="flex items-center bg-surface-container-low rounded-lg p-1">
-            <button class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-surface-variant text-on-surface-variant transition-colors">
-              <span class="material-symbols-outlined text-[20px]">chevron_left</span>
-            </button>
-            <button class="px-3 font-label-sm text-label-sm text-on-surface">Hôm nay</button>
-            <button class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-surface-variant text-on-surface-variant transition-colors">
-              <span class="material-symbols-outlined text-[20px]">chevron_right</span>
-            </button>
+        <!-- Legend -->
+        <div class="flex items-center gap-4 mb-4 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <div class="w-3 h-3 rounded-sm" style="background:#500088"></div>
+            <span class="font-label-sm text-label-sm text-on-surface-variant">Hôm nay</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="w-3 h-3 rounded-sm" style="background:#f1dbff"></div>
+            <span class="font-label-sm text-label-sm text-on-surface-variant">Sắp diễn ra</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="w-3 h-3 rounded-sm" style="background:#e9e9e9"></div>
+            <span class="font-label-sm text-label-sm text-on-surface-variant">Đã qua</span>
           </div>
         </div>
-        <button class="h-9 px-4 rounded-lg border border-outline-variant text-on-surface font-label-sm text-label-sm hover:bg-surface-variant flex items-center gap-2 transition-colors">
-          <span class="material-symbols-outlined text-[18px]">filter_list</span> Bộ lọc
+
+        <!-- Calendar Grid -->
+        <div class="w-full">
+          <div class="grid grid-cols-7 gap-1 mb-2 text-center">
+            <div class="font-label-sm text-label-sm text-on-surface-variant uppercase py-1">T2</div>
+            <div class="font-label-sm text-label-sm text-on-surface-variant uppercase py-1">T3</div>
+            <div class="font-label-sm text-label-sm text-on-surface-variant uppercase py-1">T4</div>
+            <div class="font-label-sm text-label-sm text-on-surface-variant uppercase py-1">T5</div>
+            <div class="font-label-sm text-label-sm text-on-surface-variant uppercase py-1">T6</div>
+            <div class="font-label-sm text-label-sm text-on-surface-variant uppercase py-1 text-error">T7</div>
+            <div class="font-label-sm text-label-sm text-on-surface-variant uppercase py-1 text-error">CN</div>
+          </div>
+          <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
+        </div>
+
+        <!-- Selected day interview list (inline, below calendar) -->
+        <div id="selected-day-panel" class="mt-5 hidden">
+          <div class="border-t border-surface-variant pt-4">
+            <div class="flex items-center justify-between mb-3">
+              <h4 id="selected-day-title" class="font-label-lg text-label-lg text-on-surface font-bold"></h4>
+              <span id="selected-day-count"
+                class="bg-primary-container/20 text-primary px-2 py-0.5 rounded-md font-label-sm text-label-sm"></span>
+            </div>
+            <div id="selected-day-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Lịch hẹn hôm nay (5/12) -->
+      <div class="lg:col-span-5 flex flex-col gap-6">
+        <div class="bg-surface-container-lowest rounded-2xl elevation-1 p-6">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Lịch hẹn hôm nay</h3>
+            <span id="today-count-badge"
+              class="bg-primary-container/20 text-primary px-2 py-0.5 rounded-md font-label-sm text-label-sm">0
+              lịch</span>
+          </div>
+          <div id="today-list" class="space-y-4"></div>
+          <div id="today-empty" class="text-center py-8 text-on-surface-variant font-body-sm text-body-sm hidden">
+            <span class="material-symbols-outlined text-[40px] block mb-2 text-outline">event_busy</span>
+            Không có lịch phỏng vấn hôm nay
+          </div>
+        </div>
+
+        <!-- Upcoming -->
+        <div class="bg-surface-container-lowest rounded-2xl elevation-1 p-6">
+          <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-4">Sắp tới</h3>
+          <div id="upcoming-list" class="space-y-3"></div>
+          <div id="upcoming-empty" class="text-center py-6 text-on-surface-variant font-body-sm text-body-sm hidden">
+            <span class="material-symbols-outlined text-[36px] block mb-2 text-outline">calendar_month</span>
+            Chưa có lịch sắp tới
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- MODAL PHỎNG VẤN (inline – copy từ ModalPhongVan)  -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div id="modal-phong-van" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden" role="dialog"
+    aria-modal="true">
+
+    <div id="mpv-backdrop"
+      class="absolute inset-0 bg-on-surface/30 backdrop-blur-sm transition-opacity duration-300 opacity-0"
+      onclick="closeModalPhongVan()"></div>
+
+    <div id="mpv-card" class="relative w-full max-w-lg bg-surface-container-lowest rounded-2xl elevation-1 p-6 flex flex-col gap-4
+              transition-all duration-300 scale-95 opacity-0 max-h-[90vh] overflow-y-auto">
+
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">event_available</span>
+          Thêm lịch phỏng vấn
+        </h3>
+        <button onclick="closeModalPhongVan()" class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center
+                     text-on-surface-variant hover:bg-surface-variant transition-colors">
+          <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
       </div>
-      
-      <!-- Calendar Grid -->
-      <div class="w-full">
-        <!-- Days of week -->
-        <div class="grid grid-cols-7 gap-2 mb-2 text-center">
-          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase">T2</div>
-          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase">T3</div>
-          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase">T4</div>
-          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase">T5</div>
-          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase">T6</div>
-          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase text-error">T7</div>
-          <div class="font-label-sm text-label-sm text-on-surface-variant uppercase text-error">CN</div>
-        </div>
-        
-        <!-- Dates -->
-        <div class="grid grid-cols-7 gap-2">
-          <!-- Empty days -->
-          <div class="aspect-square p-1"></div><div class="aspect-square p-1"></div>
-          <!-- Day 1 -->
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">1</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">2</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group bg-surface-container-low">
-            <span class="font-body-md text-body-md text-on-surface">3</span>
-            <div class="flex gap-1 mt-auto pb-2"><div class="w-1.5 h-1.5 rounded-full bg-primary-container"></div></div>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">4</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface text-error">5</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface text-error">6</span>
-          </div>
-          <!-- Row 2 -->
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group bg-surface-container-low">
-            <span class="font-body-md text-body-md text-on-surface">7</span>
-            <div class="flex gap-1 mt-auto pb-2">
-              <div class="w-1.5 h-1.5 rounded-full bg-tertiary"></div>
-              <div class="w-1.5 h-1.5 rounded-full bg-primary-container"></div>
-            </div>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">8</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">9</span>
-          </div>
-          <!-- Selected day -->
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 cursor-pointer transition-colors relative group bg-primary shadow-md shadow-primary/20">
-            <span class="font-body-md text-body-md text-on-primary font-bold">10</span>
-            <div class="flex gap-1 mt-auto pb-2">
-              <div class="w-1.5 h-1.5 rounded-full bg-surface-bright"></div>
-              <div class="w-1.5 h-1.5 rounded-full bg-surface-bright"></div>
-              <div class="w-1.5 h-1.5 rounded-full bg-surface-bright"></div>
-            </div>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">11</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface text-error">12</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface text-error">13</span>
-          </div>
-          <!-- Row 3 -->
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">14</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">15</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group bg-surface-container-low">
-            <span class="font-body-md text-body-md text-on-surface">16</span>
-            <div class="flex gap-1 mt-auto pb-2"><div class="w-1.5 h-1.5 rounded-full bg-primary-container"></div></div>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">17</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">18</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface text-error">19</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface text-error">20</span>
-          </div>
-          <!-- Row 4 -->
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">21</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">22</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">23</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">24</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface">25</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface text-error">26</span>
-          </div>
-          <div class="aspect-square rounded-lg flex flex-col items-center justify-start pt-2 hover:bg-surface-variant cursor-pointer transition-colors relative group">
-            <span class="font-body-md text-body-md text-on-surface text-error">27</span>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Right Column: Form + List (5/12) -->
-    <div class="lg:col-span-5 flex flex-col gap-6">
-      
-      <!-- Form: Thêm lịch phỏng vấn -->
-      <div class="bg-surface-container-lowest rounded-2xl elevation-1 p-6">
-        <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-5 flex items-center gap-2">
-          <span class="material-symbols-outlined text-primary">event_available</span> Thêm lịch phỏng vấn
-        </h3>
-        <form class="space-y-4">
-          <div>
-            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ứng viên</label>
-            <div class="relative">
-              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
-              <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" placeholder="Tìm tên hoặc email ứng viên" type="text">
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ngày</label>
-              <div class="relative">
-                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none">calendar_today</span>
-                <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors cursor-pointer" type="text" value="10/10/2023">
-              </div>
-            </div>
-            <div>
-              <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Giờ</label>
-              <div class="relative">
-                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none">schedule</span>
-                <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors cursor-pointer" type="text" value="09:00">
-              </div>
-            </div>
-          </div>
-          <div>
-            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Hình thức</label>
-            <div class="flex bg-surface-variant rounded-lg p-1">
-              <button class="flex-1 py-1.5 rounded-md font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" type="button">Trực tiếp</button>
-              <button class="flex-1 py-1.5 rounded-md bg-surface-container-lowest shadow-sm font-label-sm text-label-sm text-primary font-bold transition-colors" type="button">Video call</button>
-            </div>
-          </div>
-          <div>
-            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Link phòng họp (Google Meet, Zoom...)</label>
-            <div class="relative">
-              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">link</span>
-              <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" placeholder="https://meet.google.com/..." type="url">
-            </div>
-          </div>
-          <div>
-            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ghi chú cho ứng viên</label>
-            <textarea class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none" placeholder="Nội dung cần chuẩn bị..." rows="2"></textarea>
-          </div>
-          <div class="pt-2">
-            <button class="w-full bg-primary text-on-primary font-label-md text-label-md py-3 rounded-full hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98]" type="button">
-              Xác nhận lịch hẹn
-            </button>
-          </div>
-        </form>
+      <div id="mpv-date-badge"
+        class="flex items-center gap-2 bg-primary-container/20 text-primary px-3 py-2 rounded-lg w-fit">
+        <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+        <span id="mpv-date-label" class="font-label-sm text-label-sm font-bold"></span>
       </div>
 
-      <!-- List: Lịch hẹn hôm nay -->
-      <div class="bg-surface-container-lowest rounded-2xl elevation-1 p-6">
-        <div class="flex items-center justify-between mb-5">
-          <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Lịch hẹn hôm nay</h3>
-          <span class="bg-primary-container/20 text-primary px-2 py-0.5 rounded-md font-label-sm text-label-sm">3 lịch</span>
+      <div class="space-y-4">
+        <!-- Ứng viên -->
+        <div>
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ứng viên <span
+              class="text-error">*</span></label>
+          <div class="relative">
+            <span
+              class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+            <input id="mpv-ungvien" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4
+                        font-body-sm text-body-sm text-on-surface placeholder:text-outline
+                        focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+              placeholder="Tìm tên hoặc email ứng viên" type="text">
+          </div>
         </div>
-        <div class="space-y-4">
-          <!-- Item 1 -->
-          <div class="flex items-start gap-4 pb-4 border-b border-surface-variant last:border-0 last:pb-0">
-            <div class="w-14 text-center mt-1">
-              <div class="font-label-lg text-label-lg text-on-surface font-bold">09:00</div>
-              <div class="font-label-sm text-label-sm text-on-surface-variant">45 ph</div>
-            </div>
-            <div class="flex-1">
-              <h4 class="font-label-md text-label-md text-on-surface font-bold">Nguyễn Văn A</h4>
-              <p class="font-body-sm text-body-sm text-on-surface-variant mb-2 flex items-center gap-1">
-                <span class="material-symbols-outlined text-[14px]">videocam</span> Video call (Vòng 1)
-              </p>
-              <button class="px-4 py-1.5 rounded-full border border-primary text-primary font-label-sm text-label-sm hover:bg-primary/5 transition-colors">
-                Gửi kết quả
-              </button>
-            </div>
-            <div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-primary-container">
-              <span class="material-symbols-outlined text-[18px]">more_vert</span>
+
+        <!-- Ngày + Giờ -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ngày <span
+                class="text-error">*</span></label>
+            <div class="relative">
+              <span
+                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">calendar_today</span>
+              <input id="mpv-ngay" readonly class="w-full bg-surface-container rounded-lg py-2.5 px-3
+                          font-body-sm text-body-sm text-on-surface
+                          focus:outline-none border border-outline-variant cursor-default" type="text"
+                placeholder="DD/MM/YYYY">
             </div>
           </div>
-          <!-- Item 2 -->
-          <div class="flex items-start gap-4 pb-4 border-b border-surface-variant last:border-0 last:pb-0">
-            <div class="w-14 text-center mt-1">
-              <div class="font-label-lg text-label-lg text-on-surface font-bold">14:30</div>
-              <div class="font-label-sm text-label-sm text-on-surface-variant">60 ph</div>
-            </div>
-            <div class="flex-1">
-              <h4 class="font-label-md text-label-md text-on-surface font-bold">Trần Thị B</h4>
-              <p class="font-body-sm text-body-sm text-on-surface-variant mb-2 flex items-center gap-1">
-                <span class="material-symbols-outlined text-[14px]">apartment</span> Trực tiếp (Phòng họp 2)
-              </p>
-              <button class="px-4 py-1.5 rounded-full border border-primary text-primary font-label-sm text-label-sm hover:bg-primary/5 transition-colors">
-                Gửi kết quả
-              </button>
-            </div>
-            <div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-primary-container">
-              <span class="material-symbols-outlined text-[18px]">more_vert</span>
-            </div>
-          </div>
-          <!-- Item 3 (Cancelled) -->
-          <div class="flex items-start gap-4 pb-4 border-b border-surface-variant last:border-0 last:pb-0 opacity-60">
-            <div class="w-14 text-center mt-1">
-              <div class="font-label-lg text-label-lg text-on-surface font-bold line-through">16:00</div>
-            </div>
-            <div class="flex-1">
-              <h4 class="font-label-md text-label-md text-on-surface font-bold">Lê Văn C</h4>
-              <p class="font-body-sm text-body-sm text-error mb-2 flex items-center gap-1">
-                <span class="material-symbols-outlined text-[14px]">cancel</span> Đã hủy bởi ứng viên
-              </p>
+          <div>
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Giờ <span
+                class="text-error">*</span></label>
+            <div class="relative">
+              <span
+                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">schedule</span>
+              <input id="mpv-gio" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3
+                          font-body-sm text-body-sm text-on-surface placeholder:text-outline
+                          focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+                type="text" placeholder="09:00">
             </div>
           </div>
         </div>
+
+        <!-- Hình thức -->
+        <div>
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Hình thức</label>
+          <div class="flex bg-surface-variant rounded-lg p-1">
+            <button type="button" data-val="tructep"
+              class="mpv-tab flex-1 py-1.5 rounded-md font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors"
+              onclick="selectTab(this)">Trực tiếp</button>
+            <button type="button" data-val="videocall"
+              class="mpv-tab flex-1 py-1.5 rounded-md font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors"
+              onclick="selectTab(this)">Video call</button>
+          </div>
+        </div>
+
+        <div id="mpv-link-wrap">
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Link phòng họp</label>
+          <div class="relative">
+            <span
+              class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">link</span>
+            <input id="mpv-link" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4
+                        font-body-sm text-body-sm text-on-surface placeholder:text-outline
+                        focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+              placeholder="https://meet.google.com/..." type="url">
+          </div>
+        </div>
+
+        <div id="mpv-phong-wrap" class="hidden">
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Phòng họp</label>
+          <div class="relative">
+            <span
+              class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">apartment</span>
+            <input id="mpv-phong" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4
+                        font-body-sm text-body-sm text-on-surface placeholder:text-outline
+                        focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+              placeholder="Phòng họp 1..." type="text">
+          </div>
+        </div>
+
+        <!-- Vòng -->
+        <div>
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Vòng phỏng vấn</label>
+          <div class="relative">
+            <span
+              class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">filter_list</span>
+            <select id="mpv-vong" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-8
+                         font-body-sm text-body-sm text-on-surface appearance-none
+                         focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+              <option value="1">Vòng 1 – Sơ loại</option>
+              <option value="2">Vòng 2 – Kỹ thuật</option>
+              <option value="3">Vòng 3 – Giám đốc</option>
+            </select>
+            <span
+              class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
+          </div>
+        </div>
+
+        <!-- Thời lượng -->
+        <div>
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Thời lượng</label>
+          <div class="flex gap-2">
+            <button type="button" onclick="setDuration(30)"
+              class="mpv-dur flex-1 py-1.5 rounded-lg border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">30
+              ph</button>
+            <button type="button" onclick="setDuration(45)"
+              class="mpv-dur flex-1 py-1.5 rounded-lg border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">45
+              ph</button>
+            <button type="button" onclick="setDuration(60)"
+              class="mpv-dur flex-1 py-1.5 rounded-lg border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">60
+              ph</button>
+            <button type="button" onclick="setDuration(90)"
+              class="mpv-dur flex-1 py-1.5 rounded-lg border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">90
+              ph</button>
+          </div>
+          <input type="hidden" id="mpv-duration" value="45">
+        </div>
+
+        <!-- Ghi chú -->
+        <div>
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ghi chú cho ứng viên</label>
+          <textarea id="mpv-ghichu"
+            class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3
+                         font-body-sm text-body-sm text-on-surface placeholder:text-outline
+                         focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none"
+            placeholder="Nội dung cần chuẩn bị..." rows="2"></textarea>
+        </div>
+      </div>
+
+      <p id="mpv-error" class="text-error font-label-sm text-label-sm hidden">Vui lòng điền đầy đủ thông tin bắt buộc.
+      </p>
+
+      <div class="flex gap-3 pt-1">
+        <button type="button" onclick="closeModalPhongVan()" class="flex-1 py-3 rounded-full border border-outline-variant text-on-surface-variant
+                     font-label-md text-label-md hover:bg-surface-variant transition-all">Hủy</button>
+        <button type="button" onclick="submitModalPhongVan()" class="flex-1 py-3 rounded-full bg-primary text-on-primary
+                     font-label-md text-label-md hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98]">
+          Xác nhận lịch hẹn
+        </button>
       </div>
     </div>
   </div>
-</main>
 
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- SCRIPT                                             -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <script>
+    /* ════════════════════════════════════════
+       DATA – lịch phỏng vấn mẫu
+       format key: "YYYY-MM-DD"
+       ════════════════════════════════════════ */
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    function toKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function toDisplayDate(d) {
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+    function keyToDate(k) {
+      const [y, m, d] = k.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function displayToKey(s) { // "DD/MM/YYYY" → "YYYY-MM-DD"
+      const [d, m, y] = s.split('/');
+      return `${y}-${m}-${d}`;
+    }
+
+    // Ngày hôm qua và 3 ngày tới mẫu
+    const dayMinus2 = new Date(today); dayMinus2.setDate(today.getDate() - 2);
+    const dayMinus5 = new Date(today); dayMinus5.setDate(today.getDate() - 5);
+    const dayPlus3 = new Date(today); dayPlus3.setDate(today.getDate() + 3);
+    const dayPlus7 = new Date(today); dayPlus7.setDate(today.getDate() + 7);
+
+    let lichData = {
+      [toKey(dayMinus5)]: [
+        { ungvien: 'Nguyễn Văn A', gio: '09:00', duration: 45, hinhthuc: 'videocall', link: 'https://meet.google.com/abc', vong: '1', ghichu: '', status: 'done' },
+      ],
+      [toKey(dayMinus2)]: [
+        { ungvien: 'Trần Thị B', gio: '14:30', duration: 60, hinhthuc: 'tructep', phong: 'Phòng họp 2', vong: '2', ghichu: '', status: 'done' },
+        { ungvien: 'Lê Văn C', gio: '16:00', duration: 45, hinhthuc: 'videocall', link: '', vong: '1', ghichu: '', status: 'cancelled' },
+      ],
+      [toKey(today)]: [
+        { ungvien: 'Phạm Hương D', gio: '09:30', duration: 45, hinhthuc: 'videocall', link: 'https://meet.google.com/xyz', vong: '1', ghichu: 'Chuẩn bị portfolio', status: 'upcoming' },
+        { ungvien: 'Hoàng Minh E', gio: '14:00', duration: 60, hinhthuc: 'tructep', phong: 'Phòng họp 1', vong: '2', ghichu: '', status: 'upcoming' },
+        { ungvien: 'Đỗ Lan F', gio: '16:30', duration: 30, hinhthuc: 'videocall', link: '', vong: '3', ghichu: '', status: 'cancelled' },
+      ],
+      [toKey(dayPlus3)]: [
+        { ungvien: 'Vũ Thành G', gio: '10:00', duration: 45, hinhthuc: 'videocall', link: 'https://meet.google.com/zzz', vong: '1', ghichu: '', status: 'upcoming' },
+      ],
+      [toKey(dayPlus7)]: [
+        { ungvien: 'Bùi Thu H', gio: '09:00', duration: 60, hinhthuc: 'tructep', phong: 'Phòng họp 3', vong: '2', ghichu: '', status: 'upcoming' },
+        { ungvien: 'Ngô Quang I', gio: '15:00', duration: 45, hinhthuc: 'videocall', link: '', vong: '1', ghichu: '', status: 'upcoming' },
+      ],
+    };
+
+    /* ════════════════════════════════════════
+       CALENDAR STATE
+       ════════════════════════════════════════ */
+    let calYear = today.getFullYear();
+    let calMonth = today.getMonth(); // 0-based
+    let selectedKey = null; // "YYYY-MM-DD" của ngày đang chọn
+
+    const monthNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
+      'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+
+    function renderCalendar() {
+      document.getElementById('cal-month-label').textContent = `${monthNames[calMonth]}, ${calYear}`;
+
+      const firstDay = new Date(calYear, calMonth, 1);
+      const lastDay = new Date(calYear, calMonth + 1, 0);
+
+      // Mon=0 … Sun=6
+      let startDow = firstDay.getDay(); // 0=Sun
+      startDow = startDow === 0 ? 6 : startDow - 1; // convert to Mon-based
+
+      const grid = document.getElementById('cal-grid');
+      grid.innerHTML = '';
+
+      // Empty cells
+      for (let i = 0; i < startDow; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'aspect-square';
+        grid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= lastDay.getDate(); day++) {
+        const date = new Date(calYear, calMonth, day);
+        const key = toKey(date);
+        const isSun = date.getDay() === 0;
+        const isSat = date.getDay() === 6;
+
+        const interviews = lichData[key] || [];
+        const hasLich = interviews.length > 0;
+        const isToday = key === toKey(today);
+        const isPast = date < today && !isToday;
+        const isSelected = key === selectedKey;
+
+        let stateClass = 'state-none';
+        if (hasLich) {
+          if (isToday) stateClass = 'state-today';
+          else if (isPast) stateClass = 'state-past';
+          else stateClass = 'state-upcoming';
+        }
+        if (isSelected && !isToday) stateClass += ' state-selected';
+
+        const cell = document.createElement('div');
+        cell.className = `cal-day ${stateClass} aspect-square flex flex-col items-center justify-start pt-2 px-1`;
+        cell.dataset.key = key;
+        cell.onclick = () => onDayClick(key);
+
+        const numColor = isSun || isSat
+          ? (isToday ? 'color:rgba(255,255,255,0.85)' : 'color:#ba1a1a')
+          : (isToday ? 'color:#fff' : 'color:#1e1a22');
+
+        cell.innerHTML = `
+      <span class="day-num font-body-md text-body-md" style="${numColor}">${day}</span>
+      ${hasLich ? `<div class="flex gap-0.5 mt-auto pb-1.5 flex-wrap justify-center">
+        ${interviews.slice(0, 3).map(() =>
+          `<div class="w-1.5 h-1.5 rounded-full ${isToday ? 'bg-white/70' : isPast ? 'bg-gray-400' : 'bg-primary-container'}"></div>`
+        ).join('')}
+      </div>` : ''}
+    `;
+        grid.appendChild(cell);
+      }
+    }
+
+    function onDayClick(key) {
+      const was = selectedKey === key;
+      selectedKey = was ? null : key;
+      renderCalendar();
+      renderSelectedDayPanel();
+
+      // Cập nhật nút thêm lịch
+      const btn = document.getElementById('btn-them-lich');
+      if (selectedKey) {
+        btn.disabled = false;
+        btn.title = `Thêm lịch phỏng vấn ngày ${toDisplayDate(keyToDate(selectedKey))}`;
+      } else {
+        btn.disabled = true;
+        btn.title = 'Chọn ngày trong lịch trước';
+      }
+    }
+
+    function renderSelectedDayPanel() {
+      const panel = document.getElementById('selected-day-panel');
+      if (!selectedKey) { panel.classList.add('hidden'); return; }
+
+      const interviews = lichData[selectedKey] || [];
+      const date = keyToDate(selectedKey);
+      panel.classList.remove('hidden');
+
+      document.getElementById('selected-day-title').textContent =
+        `Lịch ngày ${toDisplayDate(date)}`;
+      document.getElementById('selected-day-count').textContent =
+        `${interviews.length} lịch`;
+
+      const list = document.getElementById('selected-day-list');
+      if (interviews.length === 0) {
+        list.innerHTML = `<p class="text-on-surface-variant font-body-sm text-body-sm py-3 text-center">Chưa có lịch phỏng vấn ngày này.</p>`;
+        return;
+      }
+      list.innerHTML = interviews.map((iv, i) => buildInterviewCard(iv, i, selectedKey, 'small')).join('');
+    }
+
+    /* ════════════════════════════════════════
+       RIGHT PANEL: Today + Upcoming
+       ════════════════════════════════════════ */
+    function renderTodayList() {
+      const todayKey = toKey(today);
+      const interviews = lichData[todayKey] || [];
+
+      document.getElementById('today-count-badge').textContent = `${interviews.length} lịch`;
+
+      const list = document.getElementById('today-list');
+      const empty = document.getElementById('today-empty');
+
+      if (interviews.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        list.innerHTML = interviews.map((iv, i) => buildInterviewCard(iv, i, todayKey, 'full')).join('');
+      }
+    }
+
+    function renderUpcomingList() {
+      const list = document.getElementById('upcoming-list');
+      const empty = document.getElementById('upcoming-empty');
+      const todayKey = toKey(today);
+
+      const upcoming = Object.entries(lichData)
+        .filter(([k]) => k > todayKey)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .slice(0, 5);
+
+      if (upcoming.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        list.innerHTML = upcoming.map(([key, ivs]) => {
+          const d = keyToDate(key);
+          return `
+        <div class="flex items-start gap-3 pb-3 border-b border-surface-variant last:border-0 last:pb-0">
+          <div class="w-10 h-10 rounded-xl bg-primary-container/20 flex flex-col items-center justify-center flex-shrink-0">
+            <span class="font-label-lg text-label-lg text-primary font-bold leading-none">${d.getDate()}</span>
+            <span class="font-label-sm text-label-sm text-primary/70" style="font-size:10px">${monthNames[d.getMonth()].replace('Tháng ', 'T')}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            ${ivs.map(iv => `
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="font-label-sm text-label-sm text-on-surface font-bold">${iv.gio}</span>
+                <span class="text-outline">·</span>
+                <span class="font-body-sm text-body-sm text-on-surface truncate">${iv.ungvien}</span>
+              </div>
+            `).join('')}
+          </div>
+          <span class="font-label-sm text-label-sm text-on-surface-variant flex-shrink-0">${ivs.length} lịch</span>
+        </div>
+      `;
+        }).join('');
+      }
+    }
+
+    /* ════════════════════════════════════════
+       BUILD CARD
+       ════════════════════════════════════════ */
+    function buildInterviewCard(iv, idx, key, size) {
+      const isCancelled = iv.status === 'cancelled';
+      const isDone = iv.status === 'done';
+
+      const hinhIcon = iv.hinhthuc === 'videocall'
+        ? `<span class="material-symbols-outlined text-[14px]">videocam</span> Video call`
+        : `<span class="material-symbols-outlined text-[14px]">apartment</span> ${iv.phong || 'Trực tiếp'}`;
+
+      const vongLabel = ['', 'Vòng 1', 'Vòng 2', 'Vòng 3'][parseInt(iv.vong)] || '';
+
+      if (size === 'small') {
+        return `
+      <div class="flex items-start gap-3 ${isCancelled ? 'opacity-50' : ''}">
+        <div class="w-12 text-center mt-0.5 flex-shrink-0">
+          <div class="font-label-md text-label-md text-on-surface font-bold ${isCancelled ? 'line-through' : ''}">${iv.gio}</div>
+          <div class="font-label-sm text-label-sm text-on-surface-variant">${iv.duration} ph</div>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="font-label-md text-label-md text-on-surface font-bold">${iv.ungvien}</div>
+          <div class="font-body-sm text-body-sm ${isCancelled ? 'text-error' : 'text-on-surface-variant'} flex items-center gap-1">
+            ${isCancelled
+            ? `<span class="material-symbols-outlined text-[14px]">cancel</span> Đã hủy`
+            : `${hinhIcon} · ${vongLabel}`}
+          </div>
+        </div>
+        ${!isCancelled && !isDone ? `
+          <button class="px-3 py-1 rounded-full border border-primary text-primary font-label-sm text-label-sm hover:bg-primary/5 transition-colors flex-shrink-0">
+            Gửi kết quả
+          </button>` : ''}
+      </div>
+    `;
+      }
+
+      // full
+      return `
+    <div class="flex items-start gap-4 pb-4 border-b border-surface-variant last:border-0 last:pb-0 ${isCancelled ? 'opacity-60' : ''}">
+      <div class="w-14 text-center mt-1 flex-shrink-0">
+        <div class="font-label-lg text-label-lg text-on-surface font-bold ${isCancelled ? 'line-through' : ''}">${iv.gio}</div>
+        <div class="font-label-sm text-label-sm text-on-surface-variant">${iv.duration} ph</div>
+      </div>
+      <div class="flex-1">
+        <h4 class="font-label-md text-label-md text-on-surface font-bold">${iv.ungvien}</h4>
+        <p class="font-body-sm text-body-sm ${isCancelled ? 'text-error' : 'text-on-surface-variant'} mb-2 flex items-center gap-1">
+          ${isCancelled
+          ? `<span class="material-symbols-outlined text-[14px]">cancel</span> Đã hủy bởi ứng viên`
+          : `${hinhIcon} · ${vongLabel}`}
+        </p>
+        ${!isCancelled && !isDone ? `
+          <button class="px-4 py-1.5 rounded-full border border-primary text-primary font-label-sm text-label-sm hover:bg-primary/5 transition-colors">
+            Gửi kết quả
+          </button>` : ''}
+        ${isDone ? `<span class="inline-flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm"><span class="material-symbols-outlined text-[14px] text-tertiary">check_circle</span> Đã hoàn thành</span>` : ''}
+      </div>
+      <button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-surface-variant transition-colors flex-shrink-0">
+        <span class="material-symbols-outlined text-[18px]">more_vert</span>
+      </button>
+    </div>
+  `;
+    }
+
+    /* ════════════════════════════════════════
+       NAVIGATION
+       ════════════════════════════════════════ */
+    function prevMonth() { if (calMonth === 0) { calMonth = 11; calYear--; } else calMonth--; renderCalendar(); }
+    function nextMonth() { if (calMonth === 11) { calMonth = 0; calYear++; } else calMonth++; renderCalendar(); }
+    function goToday() { calYear = today.getFullYear(); calMonth = today.getMonth(); renderCalendar(); }
+
+    /* ════════════════════════════════════════
+       BUTTON: Thêm lịch (page header)
+       ════════════════════════════════════════ */
+    function handleThemLich() {
+      if (!selectedKey) return;
+      openModalPhongVan(toDisplayDate(keyToDate(selectedKey)));
+    }
+
+    /* ════════════════════════════════════════
+       MODAL
+       ════════════════════════════════════════ */
+    let _mpvDuration = 45;
+    let _mpvHinhThuc = 'videocall';
+
+    function openModalPhongVan(ngay) {
+      const modal = document.getElementById('modal-phong-van');
+      const backdrop = document.getElementById('mpv-backdrop');
+      const card = document.getElementById('mpv-card');
+
+      document.getElementById('mpv-ngay').value = ngay || '';
+      document.getElementById('mpv-date-label').textContent = ngay ? `Phỏng vấn ngày ${ngay}` : '';
+      _mpvReset();
+
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        backdrop.style.opacity = '1';
+        card.style.transform = 'scale(1)';
+        card.style.opacity = '1';
+      });
+    }
+
+    function closeModalPhongVan() {
+      const modal = document.getElementById('modal-phong-van');
+      const backdrop = document.getElementById('mpv-backdrop');
+      const card = document.getElementById('mpv-card');
+      backdrop.style.opacity = '0';
+      card.style.transform = 'scale(0.95)';
+      card.style.opacity = '0';
+      setTimeout(() => { modal.classList.add('hidden'); document.body.style.overflow = ''; }, 300);
+    }
+
+    function selectTab(btn) {
+      document.querySelectorAll('.mpv-tab').forEach(b => {
+        b.classList.remove('bg-surface-container-lowest', 'shadow-sm', 'text-primary', 'font-bold');
+        b.classList.add('text-on-surface-variant');
+      });
+      btn.classList.add('bg-surface-container-lowest', 'shadow-sm', 'text-primary', 'font-bold');
+      btn.classList.remove('text-on-surface-variant');
+      _mpvHinhThuc = btn.dataset.val;
+
+      document.getElementById('mpv-link-wrap').classList.toggle('hidden', _mpvHinhThuc !== 'videocall');
+      document.getElementById('mpv-phong-wrap').classList.toggle('hidden', _mpvHinhThuc !== 'tructep');
+    }
+
+    function setDuration(val) {
+      _mpvDuration = val;
+      document.getElementById('mpv-duration').value = val;
+      document.querySelectorAll('.mpv-dur').forEach(b => {
+        const active = parseInt(b.textContent) === val;
+        b.classList.toggle('border-primary', active);
+        b.classList.toggle('text-primary', active);
+        b.classList.toggle('bg-primary/5', active);
+        b.classList.toggle('border-outline-variant', !active);
+        b.classList.toggle('text-on-surface-variant', !active);
+      });
+    }
+
+    function submitModalPhongVan() {
+      const ungvien = document.getElementById('mpv-ungvien').value.trim();
+      const ngay = document.getElementById('mpv-ngay').value.trim();
+      const gio = document.getElementById('mpv-gio').value.trim();
+      const errEl = document.getElementById('mpv-error');
+
+      if (!ungvien || !ngay || !gio) { errEl.classList.remove('hidden'); return; }
+      errEl.classList.add('hidden');
+
+      const key = displayToKey(ngay);
+      const newIv = {
+        ungvien,
+        gio,
+        duration: _mpvDuration,
+        hinhthuc: _mpvHinhThuc,
+        link: document.getElementById('mpv-link').value.trim(),
+        phong: document.getElementById('mpv-phong').value.trim(),
+        vong: document.getElementById('mpv-vong').value,
+        ghichu: document.getElementById('mpv-ghichu').value.trim(),
+        status: 'upcoming',
+      };
+
+      if (!lichData[key]) lichData[key] = [];
+      lichData[key].push(newIv);
+      // Sort by time
+      lichData[key].sort((a, b) => a.gio.localeCompare(b.gio));
+
+      closeModalPhongVan();
+
+      // Re-render everything
+      renderCalendar();
+      renderTodayList();
+      renderUpcomingList();
+      if (selectedKey === key) renderSelectedDayPanel();
+      // Auto-select the newly added day
+      if (selectedKey !== key) {
+        onDayClick(key);
+        // scroll calendar into view
+        document.getElementById('cal-grid').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function _mpvReset() {
+      ['mpv-ungvien', 'mpv-gio', 'mpv-link', 'mpv-phong', 'mpv-ghichu'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('mpv-vong').value = '1';
+      document.getElementById('mpv-error').classList.add('hidden');
+
+      // Default videocall tab
+      document.querySelectorAll('.mpv-tab').forEach(b => {
+        b.classList.remove('bg-surface-container-lowest', 'shadow-sm', 'text-primary', 'font-bold');
+        b.classList.add('text-on-surface-variant');
+      });
+      const vcTab = document.querySelector('.mpv-tab[data-val="videocall"]');
+      if (vcTab) {
+        vcTab.classList.add('bg-surface-container-lowest', 'shadow-sm', 'text-primary', 'font-bold');
+        vcTab.classList.remove('text-on-surface-variant');
+      }
+      _mpvHinhThuc = 'videocall';
+      document.getElementById('mpv-link-wrap').classList.remove('hidden');
+      document.getElementById('mpv-phong-wrap').classList.add('hidden');
+      setDuration(45);
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalPhongVan(); });
+
+    /* ════════════════════════════════════════
+       INIT
+       ════════════════════════════════════════ */
+    renderCalendar();
+    renderTodayList();
+    renderUpcomingList();
+  </script>
 </body>
+
 </html>

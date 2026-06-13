@@ -1,281 +1,716 @@
-<!DOCTYPE html><html lang="vi"><head>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>VIECJOB - Tin nhắn</title>
+<title>Tin nhắn — ViecJob</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@900&display=swap" rel="stylesheet">
-<script id="tailwind-config">
+<script>
   tailwind.config = {
     darkMode: "class",
     theme: {
       extend: {
         colors: {
-          "on-primary-container": "#d7a8ff","error": "#ba1a1a","primary": "#500088","on-surface": "#1e1a22",
-          "surface-bright": "#fff7fe","primary-fixed-dim": "#dfb7ff","tertiary": "#4e2d00",
-          "on-tertiary-fixed": "#2b1700","on-error-container": "#93000a","surface-container": "#f5ebf6",
-          "surface": "#fff7fe","surface-container-lowest": "#ffffff","primary-fixed": "#f1dbff",
-          "on-background": "#1e1a22","on-surface-variant": "#4c4452","secondary-fixed": "#e9def5",
-          "on-primary-fixed-variant": "#661aa3","surface-container-high": "#efe5f1",
-          "surface-variant": "#e9dfeb","on-tertiary-fixed-variant": "#673d00","surface-dim": "#e0d7e2",
-          "tertiary-fixed-dim": "#faba72","primary-container": "#6b21a8","on-primary-fixed": "#2d0050",
-          "on-secondary-container": "#696174","outline": "#7e7383","secondary": "#635b6e",
-          "outline-variant": "#cfc2d4","secondary-container": "#e9def5","surface-tint": "#803abd",
-          "secondary-fixed-dim": "#cdc2d9","on-secondary-fixed": "#1e1929","on-error": "#ffffff",
-          "background": "#fff7fe","inverse-on-surface": "#f7eef9","error-container": "#ffdad6",
-          "on-tertiary-container": "#eeaf68","on-secondary": "#ffffff","inverse-surface": "#342f37",
-          "inverse-primary": "#dfb7ff","surface-container-highest": "#e9dfeb","on-tertiary": "#ffffff",
-          "on-secondary-fixed-variant": "#4a4456","on-primary": "#ffffff","tertiary-container": "#6d4100",
-          "surface-container-low": "#faf0fc","tertiary-fixed": "#ffddbb"
+          "primary": "#500088","on-surface": "#1e1a22","surface": "#fff7fe",
+          "surface-container": "#f5ebf6","surface-container-low": "#faf0fc",
+          "surface-container-lowest": "#ffffff","surface-variant": "#e9dfeb",
+          "on-surface-variant": "#4c4452","outline": "#7e7383","outline-variant": "#cfc2d4",
+          "secondary-container": "#e9def5","on-secondary-container": "#696174",
+          "primary-container": "#6b21a8","error": "#ba1a1a","on-error": "#ffffff",
         },
-        borderRadius: { "DEFAULT": "0.25rem","lg": "0.5rem","xl": "0.75rem","2xl": "1rem","full": "9999px" },
-        spacing: { "header_height": "64px","margin_mobile": "16px","margin_desktop": "32px","sidebar_width": "240px","container_max": "1440px","base_unit": "8px","gutter": "24px" },
-        fontFamily: { "label-md": ["Manrope"],"label-lg": ["Manrope"],"body-md": ["Manrope"],"headline-lg-mobile": ["Manrope"],"headline-md": ["Manrope"],"headline-lg": ["Manrope"],"body-sm": ["Manrope"],"display-lg": ["Manrope"],"label-sm": ["Manrope"],"body-lg": ["Manrope"],"headline-sm": ["Manrope"] },
-        fontSize: {
-          "label-md": ["14px", { lineHeight: "18px", fontWeight: "500" }],
-          "label-lg": ["16px", { lineHeight: "20px", fontWeight: "500" }],
-          "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
-          "headline-lg-mobile": ["28px", { lineHeight: "36px", fontWeight: "700" }],
-          "headline-md": ["24px", { lineHeight: "32px", fontWeight: "700" }],
-          "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "700" }],
-          "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
-          "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "800" }],
-          "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }],
-          "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
-          "headline-sm": ["20px", { lineHeight: "28px", fontWeight: "700" }]
-        }
+        fontFamily: { sans: ["Manrope"] },
       }
     }
   }
 </script>
 <style>
-  body { font-family: 'Manrope', sans-serif; }
-  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #fff7fe; font-family: 'Manrope', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; user-select: none; }
   .material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-  .nav-active { background: rgba(107, 33, 168, 0.1); color: #500088; font-weight: 700; position: relative; }
-  .nav-active::after { content: ''; position: absolute; right: 0; top: 20%; height: 60%; width: 3px; background: #500088; border-radius: 2px 0 0 2px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cfc2d4; border-radius: 4px; }
+
+  /* Conversation item */
+  .conv-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; transition: background 0.12s; border-bottom: 1px solid #f5ebf6; position: relative; }
+  .conv-item:hover { background: #faf0fc; }
+  .conv-item.active { background: #f1dbff; }
+  .conv-item .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: #500088; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); }
+
+  /* Avatar */
+  .avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+  .avatar-letter { width: 44px; height: 44px; border-radius: 50%; background: #e9def5; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #500088; flex-shrink: 0; }
+  .online-dot { width: 11px; height: 11px; border-radius: 50%; background: #16a34a; border: 2px solid white; position: absolute; bottom: 0; right: 0; }
+
+  /* Message bubbles */
+  .bubble-sent {
+    background: #500088; color: white; border-radius: 18px 18px 4px 18px;
+    padding: 10px 14px; max-width: 70%; font-size: 14px; line-height: 1.5;
+    word-break: break-word; position: relative;
+  }
+  .bubble-recv {
+    background: #f0e8fa; color: #1e1a22; border-radius: 18px 18px 18px 4px;
+    padding: 10px 14px; max-width: 70%; font-size: 14px; line-height: 1.5;
+    word-break: break-word; position: relative;
+  }
+
+  /* Message row hover actions */
+  .msg-row { display: flex; gap: 8px; align-items: flex-end; position: relative; }
+  .msg-row .msg-actions { opacity: 0; transition: opacity 0.15s; display: flex; gap: 4px; align-items: center; }
+  .msg-row:hover .msg-actions { opacity: 1; }
+  .msg-action-btn {
+    width: 28px; height: 28px; border-radius: 50%; background: white; border: 1px solid #e9dfeb;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    color: #7e7383; transition: all 0.12s; flex-shrink: 0;
+  }
+  .msg-action-btn:hover { background: #ffdad6; color: #ba1a1a; border-color: #ffb4ab; }
+
+  /* Input */
+  .chat-input {
+    flex: 1; background: transparent; border: none; outline: none;
+    font-family: 'Manrope', sans-serif; font-size: 14px; color: #1e1a22;
+    resize: none; max-height: 120px; line-height: 1.5;
+  }
+  .chat-input::placeholder { color: #7e7383; }
+
+  /* Date separator */
+  .date-sep { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
+  .date-sep::before, .date-sep::after { content: ''; flex: 1; height: 1px; background: #e9dfeb; }
+  .date-sep span { font-size: 11px; color: #7e7383; font-weight: 600; white-space: nowrap; }
+
+  /* Context menu */
+  .ctx-menu {
+    position: fixed; background: white; border: 1px solid #e9dfeb; border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12); z-index: 999; min-width: 160px; overflow: hidden;
+    animation: fadeIn 0.1s ease;
+  }
+  .ctx-item { display: flex; align-items: center; gap: 8px; padding: 9px 14px; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.1s; color: #1e1a22; }
+  .ctx-item:hover { background: #f5ebf6; }
+  .ctx-item.danger { color: #ba1a1a; }
+  .ctx-item.danger:hover { background: #ffdad6; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(12px);
+    background: #1e1a22; color: white; padding: 9px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 500; opacity: 0; transition: all 0.22s; z-index: 1000;
+    white-space: nowrap; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Empty chat state */
+  .empty-chat { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #7e7383; gap: 12px; }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes msgIn  { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .msg-anim { animation: msgIn 0.2s ease; }
+
+  /* Typing indicator */
+  .typing-dots span {
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: #7e7383; margin: 0 2px;
+    animation: typingBounce 1.2s infinite ease-in-out;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce { 0%,60%,100% { transform:translateY(0); } 30% { transform:translateY(-5px); } }
 </style>
 </head>
-<body class="bg-surface text-on-surface h-screen overflow-hidden flex">
+<body class="h-full flex overflow-hidden">
 
-<!-- SIDEBAR -->
-<nav class="fixed left-0 top-0 h-screen w-[240px] bg-surface border-r border-surface-container flex flex-col py-6 px-4 z-50">
-  <!-- Logo -->
-  <div class="flex items-center gap-2 px-3 mb-8">
-    <svg width="44" height="44" viewBox="0 0 100 160" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
-      <ellipse cx="52" cy="80" rx="38" ry="50" fill="#7C3AED" transform="rotate(-10, 52, 80)"/>
-      <path d="M 20 110 Q 5 130 0 145 Q 18 128 35 120 Z" fill="#7C3AED"/>
-      <path d="M 52 70 Q 85 55 95 65 Q 78 72 60 80 Z" fill="#7C3AED"/>
-      <path d="M 55 72 Q 82 60 90 67 Q 74 72 60 78 Z" fill="#5B21B6"/>
-      <circle cx="60" cy="42" r="22" fill="#7C3AED"/>
-      <path d="M 78 40 L 94 36 L 80 46 Z" fill="#7C3AED"/>
-      <path d="M 79 39 L 91 36 L 80 43 Z" fill="#5B21B6"/>
-      <circle cx="66" cy="38" r="8" fill="white"/>
-      <circle cx="68" cy="38" r="5" fill="#7C3AED"/>
-      <circle cx="70" cy="36" r="1.5" fill="white"/>
-      <ellipse cx="44" cy="88" rx="18" ry="26" fill="white" opacity="0.92"/>
-      <path d="M 32 105 Q 44 118 58 108 Q 50 125 35 120 Z" fill="white" opacity="0.7"/>
-    </svg>
-    <div>
-      <h1 style="font-family:'Be Vietnam Pro',sans-serif; font-size:17px; font-weight:900; color:#7C3AED; letter-spacing:2.5px; line-height:1.1;">VIECJOB</h1>
-      <p class="font-label-sm text-label-sm text-on-surface-variant" style="font-size:11px;">Hệ thống tuyển dụng</p>
+<!-- ══════════════ LAYOUT: sidebar trái + chat phải ══════════════ -->
+<div class="flex w-full h-full overflow-hidden">
+
+  <!-- ═══ SIDEBAR: Danh sách hội thoại ═══ -->
+  <div class="w-[300px] bg-white border-r border-outline-variant/30 flex flex-col shrink-0 h-full">
+
+    <!-- Header sidebar -->
+    <div class="px-4 pt-5 pb-3">
+      <h2 class="text-[18px] font-extrabold text-on-surface mb-3">Tin nhắn</h2>
+      <div class="relative">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline">search</span>
+        <input id="convSearch" type="text" placeholder="Tìm kiếm..."
+               class="w-full pl-9 pr-3 py-2 bg-surface-container rounded-xl border-none outline-none text-[13px] font-medium text-on-surface placeholder:text-outline"
+               oninput="filterConvs(this.value)">
+      </div>
     </div>
-  </div>
-  <!-- Navigation -->
-  <ul class="flex-1 flex flex-col gap-0.5 overflow-y-auto">
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TongQuan.html">
-      <span class="material-symbols-outlined">dashboard</span>
-      <span class="font-body-md text-body-md">Tổng quan</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="HoSoCT.html">
-      <span class="material-symbols-outlined">business</span>
-      <span class="font-body-md text-body-md">Hồ sơ công ty</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="DangTin.html">
-      <span class="material-symbols-outlined">add_box</span>
-      <span class="font-body-md text-body-md">Đăng tin tuyển dụng</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="QLTinDang.html">
-      <span class="material-symbols-outlined">list_alt</span>
-      <span class="font-body-md text-body-md">Quản lý tin đăng</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="DSUV.html">
-      <span class="material-symbols-outlined">groups</span>
-      <span class="font-body-md text-body-md">Danh sách ứng viên</span>
-    </a></li>
-    <li><a class="nav-active flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors" href="TinNhan.html">
-      <span class="material-symbols-outlined fill" style="color:#500088">chat</span>
-      <span class="font-body-md text-body-md">Tin nhắn</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="LichPhongVan.html">
-      <span class="material-symbols-outlined">calendar_month</span>
-      <span class="font-body-md text-body-md">Lịch phỏng vấn</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="TK_BC.html">
-      <span class="material-symbols-outlined">bar_chart</span>
-      <span class="font-body-md text-body-md">Thống kê &amp; Báo cáo</span>
-    </a></li>
-    <li><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="CaiDat.html">
-      <span class="material-symbols-outlined">settings</span>
-      <span class="font-body-md text-body-md">Cài đặt &amp; Phân quyền</span>
-    </a></li>
-  </ul>
-  <!-- Footer Profile -->
-  <div class="mt-auto pt-4 border-t border-surface-container">
-    <a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-primary-container/10 transition-colors" href="#">
-      <img src="https://i.pravatar.cc/40?img=12" alt="Alex" class="w-8 h-8 rounded-full object-cover border border-outline-variant" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-      <span class="w-8 h-8 rounded-full bg-secondary-container items-center justify-center text-secondary font-bold text-sm hidden">A</span>
-      <span class="font-body-md text-body-md">Alex</span>
-    </a>
-  </div>
-</nav>
 
-<!-- Main Content Area -->
-<div class="ml-[240px] flex-1 flex flex-col h-screen">
-<!-- TopNavBar -->
-<header class="h-[64px] bg-surface/80 backdrop-blur-md flex items-center justify-end px-8 border-b border-surface-container z-10 shrink-0">
-  <div class="flex items-center gap-3">
-    <button class="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant transition-colors relative">
-      <span class="material-symbols-outlined">notifications</span>
-      <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
-    </button>
-    <img src="https://i.pravatar.cc/40?img=12" alt="Alex Profile" class="w-9 h-9 rounded-full object-cover border-2 border-outline-variant" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-    <span class="w-9 h-9 rounded-full bg-secondary-container items-center justify-center text-secondary font-bold hidden">A</span>
+    <!-- Conversation list -->
+    <div class="flex-1 overflow-y-auto" id="convList"></div>
   </div>
-</header>
 
-<!-- Chat Interface -->
-<main class="flex-1 flex overflow-hidden bg-surface-container-low">
-<!-- Left Column: Conversation List -->
-<div class="w-[360px] bg-surface border-r border-surface-container flex flex-col shrink-0">
-<div class="p-4 border-b border-surface-container">
-<div class="relative">
-<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
-<input class="w-full pl-10 pr-4 py-2.5 bg-surface-container rounded-lg border-none focus:ring-1 focus:ring-primary font-body-sm text-body-sm text-on-surface placeholder-on-surface-variant" placeholder="Tìm kiếm tin nhắn..." type="text">
-</div>
-</div>
-<div class="flex-1 overflow-y-auto">
-<!-- Active Conversation -->
-<div class="p-4 border-b border-surface-container bg-primary-container/5 cursor-pointer hover:bg-primary-container/10 transition-colors">
-<div class="flex gap-3">
-<div class="relative">
-<img alt="Applicant" class="w-12 h-12 rounded-full object-cover" src="https://i.pravatar.cc/48?img=3">
-<div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-surface rounded-full"></div>
-</div>
-<div class="flex-1 min-w-0">
-<div class="flex justify-between items-start mb-1">
-<h3 class="font-label-md text-label-md text-on-surface truncate pr-2">Nguyễn Văn A</h3>
-<span class="font-label-sm text-label-sm text-primary shrink-0">10:42 AM</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Dạ vâng, em cảm ơn anh/chị ạ. Em sẽ...</p>
-</div>
-</div>
-</div>
-<!-- Read Conversation -->
-<div class="p-4 border-b border-surface-container cursor-pointer hover:bg-surface-variant/50 transition-colors">
-<div class="flex gap-3">
-<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-headline-sm">T</div>
-<div class="flex-1 min-w-0">
-<div class="flex justify-between items-start mb-1">
-<h3 class="font-label-md text-label-md text-on-surface truncate pr-2">Trần Thị B</h3>
-<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">Hôm qua</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Cảm ơn công ty đã phản hồi.</p>
-</div>
-</div>
-</div>
-<!-- Unread Conversation -->
-<div class="p-4 border-b border-surface-container cursor-pointer hover:bg-surface-variant/50 transition-colors">
-<div class="flex gap-3">
-<img alt="Applicant" class="w-12 h-12 rounded-full object-cover" src="https://i.pravatar.cc/48?img=7">
-<div class="flex-1 min-w-0">
-<div class="flex justify-between items-start mb-1">
-<h3 class="font-label-md text-label-md text-on-surface font-bold truncate pr-2">Lê Văn C</h3>
-<span class="font-label-sm text-label-sm text-primary shrink-0">T2</span>
-</div>
-<div class="flex justify-between items-center">
-<p class="font-body-sm text-body-sm text-on-surface font-medium truncate pr-2">Cho em hỏi về quy trình phỏng vấn...</p>
-<span class="w-5 h-5 rounded-full bg-error text-on-error flex items-center justify-center font-label-sm text-[10px] shrink-0">1</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- Right Column: Chat Window -->
-<div class="flex-1 flex flex-col bg-surface">
-<!-- Chat Header -->
-<div class="h-[72px] px-6 border-b border-surface-container flex items-center justify-between shrink-0">
-<div class="flex items-center gap-4">
-<img alt="Applicant" class="w-10 h-10 rounded-full object-cover" src="https://i.pravatar.cc/40?img=3">
-<div>
-<h2 class="font-label-lg text-label-lg text-on-surface">Nguyễn Văn A</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Ứng viên: Frontend Developer</p>
-</div>
-</div>
-<div class="flex items-center gap-2">
-<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant transition-colors" title="Khóa cuộc trò chuyện">
-<span class="material-symbols-outlined">lock</span>
-</button>
-<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant transition-colors" title="Thông tin ứng viên">
-<span class="material-symbols-outlined">info</span>
-</button>
-</div>
-</div>
-<!-- Chat Messages Area -->
-<div class="flex-1 overflow-y-auto p-6 flex flex-col gap-6 bg-[#FAFAFA]">
-<div class="flex justify-center">
-<span class="px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Hôm nay</span>
-</div>
-<div class="flex flex-col items-end gap-1">
-<div class="max-w-[70%] bg-primary text-on-primary rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm">
-<p class="font-body-md text-body-md">Chào bạn, mình là HR bên VIECJOB. Bạn có thể sắp xếp phỏng vấn online vào 10h sáng mai không?</p>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant mr-1">10:30 AM</span>
-</div>
-<div class="flex items-end gap-2">
-<img alt="Applicant" class="w-8 h-8 rounded-full object-cover mb-5" src="https://i.pravatar.cc/32?img=3">
-<div class="flex flex-col items-start gap-1">
-<div class="max-w-[70%] bg-surface-variant text-on-surface rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
-<p class="font-body-md text-body-md">Chào anh/chị, em có thể tham gia ạ. Mình dùng nền tảng nào để phỏng vấn vậy ạ?</p>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant ml-1">10:35 AM</span>
-</div>
-</div>
-<div class="flex flex-col items-end gap-1">
-<div class="max-w-[70%] bg-primary text-on-primary rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm">
-<p class="font-body-md text-body-md">Mình sẽ gửi link Google Meet cho bạn qua email nhé.</p>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant mr-1">10:40 AM</span>
-</div>
-<div class="flex items-end gap-2">
-<img alt="Applicant" class="w-8 h-8 rounded-full object-cover mb-5" src="https://i.pravatar.cc/32?img=3">
-<div class="flex flex-col items-start gap-1">
-<div class="max-w-[70%] bg-surface-variant text-on-surface rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
-<p class="font-body-md text-body-md">Dạ vâng, em cảm ơn anh/chị ạ. Em sẽ check email.</p>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant ml-1">10:42 AM</span>
-</div>
-</div>
-</div>
-<!-- Chat Input Area -->
-<div class="p-4 bg-surface border-t border-surface-container shrink-0">
-<div class="flex items-center gap-3 bg-surface-container-low border border-outline-variant rounded-full px-4 py-2 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all">
-<button class="text-on-surface-variant hover:text-primary transition-colors">
-<span class="material-symbols-outlined">attach_file</span>
-</button>
-<input class="flex-1 bg-transparent border-none focus:ring-0 font-body-md text-body-md text-on-surface placeholder-on-surface-variant py-2" placeholder="Nhập tin nhắn..." type="text">
-<button class="text-on-surface-variant hover:text-primary transition-colors">
-<span class="material-symbols-outlined">sentiment_satisfied</span>
-</button>
-<button class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-on-primary hover:opacity-90 transition-opacity ml-1">
-<span class="material-symbols-outlined text-[20px]">send</span>
-</button>
-</div>
-</div>
-</div>
-</main>
+  <!-- ═══ MAIN: Cửa sổ chat ═══ -->
+  <div class="flex-1 flex flex-col overflow-hidden bg-[#fafafa]">
+
+    <!-- Trạng thái chưa chọn ai -->
+    <div id="noChat" class="empty-chat flex-1">
+      <span class="material-symbols-outlined text-[56px] opacity-30">chat_bubble</span>
+      <p class="font-bold text-[15px] text-on-surface opacity-50">Chọn một hội thoại để bắt đầu</p>
+    </div>
+
+    <!-- Khu vực chat (ẩn khi chưa chọn) -->
+    <div id="chatArea" class="hidden flex-col h-full overflow-hidden">
+
+      <!-- Chat header -->
+      <div class="bg-white border-b border-outline-variant/20 px-5 py-3 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3" id="chatHeader"></div>
+        <div class="flex items-center gap-1">
+          <button onclick="deleteConversation()" title="Xóa hội thoại này"
+                  class="w-9 h-9 rounded-full flex items-center justify-center text-outline hover:bg-red-50 hover:text-error transition-colors">
+            <span class="material-symbols-outlined text-[20px]">delete</span>
+          </button>
+          <button title="Thông tin ứng viên"
+                  class="w-9 h-9 rounded-full flex items-center justify-center text-outline hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-[20px]">info</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages area -->
+      <div class="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-1" id="messagesArea"></div>
+
+      <!-- Typing indicator -->
+      <div id="typingIndicator" class="hidden px-6 pb-1">
+        <div class="flex items-center gap-2">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+          <span class="text-[12px] text-outline" id="typingName"></span>
+        </div>
+      </div>
+
+      <!-- Input area -->
+      <div class="bg-white border-t border-outline-variant/20 px-4 py-3 shrink-0">
+        <div class="flex items-end gap-3 bg-surface-container rounded-2xl px-4 py-2 border border-outline-variant/30 focus-within:border-primary/50 transition-colors">
+          <textarea id="msgInput" class="chat-input" rows="1"
+                    placeholder="Nhập tin nhắn..."
+                    oninput="autoResize(this); handleTyping()"
+                    onkeydown="handleKeydown(event)"></textarea>
+          <div class="flex items-center gap-1 pb-1 shrink-0">
+            <button class="w-8 h-8 flex items-center justify-center text-outline hover:text-primary transition-colors rounded-full hover:bg-surface-container">
+              <span class="material-symbols-outlined text-[20px]">attach_file</span>
+            </button>
+            <button onclick="sendMessage()"
+                    class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white hover:opacity-90 transition-opacity active:scale-95">
+              <span class="material-symbols-outlined text-[18px]">send</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </div>
 
-</body></html>
+<!-- Context menu — tin nhắn (right-click bubble) -->
+<div id="ctxMenu" class="ctx-menu hidden">
+  <div class="ctx-item" onclick="ctxCopy()"><span class="material-symbols-outlined text-[16px] text-outline">content_copy</span>Sao chép</div>
+  <div class="ctx-item danger" onclick="ctxDelete()"><span class="material-symbols-outlined text-[16px]">delete</span>Xóa tin nhắn này</div>
+</div>
+
+<!-- Context menu — hội thoại (right-click sidebar item) -->
+<div id="convCtxMenu" class="ctx-menu hidden">
+  <div class="ctx-item danger" id="convCtxDeleteBtn"><span class="material-symbols-outlined text-[16px]">delete</span>Xóa hội thoại</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   DATA: Danh sách hội thoại
+   id khớp với id ứng viên ở TongQuan (101-105)
+   + thêm một số ứng viên cũ (1-5) từ allCandidates
+══════════════════════════════════════════════════════ */
+const CONTACTS = [
+  { id: 101, name: 'Nguyễn Thị Mai',  role: 'Senior UX Designer',   avatar: 'https://i.pravatar.cc/44?img=5',  online: true  },
+  { id: 102, name: 'Trần Văn Hùng',   role: 'Frontend Developer',    avatar: 'https://i.pravatar.cc/44?img=11', online: false },
+  { id: 103, name: 'Lê Minh Đức',     role: 'Product Manager',       avatar: '',                                online: false },
+  { id: 104, name: 'Phạm Trang',      role: 'Data Analyst',          avatar: 'https://i.pravatar.cc/44?img=9',  online: true  },
+  { id: 105, name: 'Hoàng Văn Nam',   role: 'Backend Developer',     avatar: '',                                online: false },
+  { id: 106, name: 'Nguyễn Văn A',    role: 'Ứng viên',              avatar: 'https://i.pravatar.cc/44?img=3',  online: true  },
+  { id: 107, name: 'Trần Thị B',      role: 'Ứng viên',              avatar: '',                                online: false },
+  { id: 108, name: 'Lê Văn C',        role: 'Ứng viên',              avatar: 'https://i.pravatar.cc/44?img=7',  online: false },
+];
+
+// Seed tin nhắn mẫu cho 106 (Nguyễn Văn A)
+const SEED_MSGS = {
+  106: [
+    { id: 's1', from: 'hr', text: 'Chào bạn, mình là HR bên ViecJob. Bạn có thể sắp xếp phỏng vấn online vào 10h sáng mai không?', ts: Date.now() - 720000 },
+    { id: 's2', from: 'them', text: 'Chào anh/chị, em có thể tham gia ạ. Mình dùng nền tảng nào để phỏng vấn vậy ạ?', ts: Date.now() - 660000 },
+    { id: 's3', from: 'hr', text: 'Mình sẽ gửi link Google Meet cho bạn qua email nhé.', ts: Date.now() - 600000 },
+    { id: 's4', from: 'them', text: 'Dạ vâng, em cảm ơn anh/chị ạ. Em sẽ check email.', ts: Date.now() - 540000 },
+  ],
+  108: [
+    { id: 's5', from: 'them', text: 'Cho em hỏi về quy trình phỏng vấn được không ạ?', ts: Date.now() - 86400000 },
+  ]
+};
+
+/* ══════════════════════════════════════════════════════
+   localStorage HELPERS
+══════════════════════════════════════════════════════ */
+const LS_MSGS  = 'chat_messages';   // { [contactId]: [...messages] }
+const LS_UNREAD = 'chat_unread';    // { [contactId]: count }
+
+function getAllMessages() {
+  try { return JSON.parse(localStorage.getItem(LS_MSGS)) || {}; } catch { return {}; }
+}
+function saveAllMessages(all) {
+  localStorage.setItem(LS_MSGS, JSON.stringify(all));
+}
+function getMessages(contactId) {
+  const all = getAllMessages();
+  return all[contactId] || [];
+}
+function saveMessages(contactId, msgs) {
+  const all = getAllMessages();
+  all[contactId] = msgs;
+  saveAllMessages(all);
+}
+function getUnread() {
+  try { return JSON.parse(localStorage.getItem(LS_UNREAD)) || {}; } catch { return {}; }
+}
+function setUnread(contactId, count) {
+  const u = getUnread();
+  u[contactId] = count;
+  localStorage.setItem(LS_UNREAD, JSON.stringify(u));
+}
+function clearUnread(contactId) { setUnread(contactId, 0); }
+
+/* Seed tin nhắn mẫu nếu chưa có */
+(function seedIfEmpty() {
+  const all = getAllMessages();
+  Object.entries(SEED_MSGS).forEach(([id, msgs]) => {
+    if (!all[id]) all[id] = msgs;
+  });
+  // Seed unread cho 108
+  const u = getUnread();
+  if (u[108] === undefined) setUnread(108, 1);
+  saveAllMessages(all);
+})();
+
+/* ══════════════════════════════════════════════════════
+   BroadcastChannel — đồng bộ giữa các tab cùng origin
+══════════════════════════════════════════════════════ */
+const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('viecjob_chat') : null;
+if (bc) {
+  bc.onmessage = (e) => {
+    const { type, contactId, msg } = e.data;
+    if (type === 'new_message' && contactId === activeContactId) {
+      appendMessage(msg, false);
+    }
+    renderConvList();
+  };
+}
+
+/* ══════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════ */
+let activeContactId = null;
+let ctxTargetMsgId  = null;
+let typingTimer     = null;
+let allContacts     = [...CONTACTS];
+
+/* ══════════════════════════════════════════════════════
+   RENDER CONVERSATION LIST
+══════════════════════════════════════════════════════ */
+function renderConvList(filter = '') {
+  const list   = document.getElementById('convList');
+  const unread = getUnread();
+  const all    = getAllMessages();
+
+  // Chỉ hiện contact có ít nhất 1 tin nhắn
+  const filtered = allContacts.filter(c => {
+    const msgs = all[c.id] || [];
+    if (msgs.length === 0) return false;
+    return (
+      c.name.toLowerCase().includes(filter.toLowerCase()) ||
+      c.role.toLowerCase().includes(filter.toLowerCase())
+    );
+  });
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="flex flex-col items-center justify-center gap-2 py-16 text-outline px-4 text-center">
+      <span class="material-symbols-outlined text-[36px] opacity-30">chat_bubble_outline</span>
+      <p class="text-[12px]">Chưa có tin nhắn nào</p>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(c => {
+    const msgs     = all[c.id] || [];
+    const lastMsg  = msgs[msgs.length - 1];
+    const unreadCnt = unread[c.id] || 0;
+    const isActive  = c.id === activeContactId;
+
+    const avatarHtml = c.avatar
+      ? `<div class="relative shrink-0"><img src="${c.avatar}" class="avatar">${c.online ? '<div class="online-dot"></div>' : ''}</div>`
+      : `<div class="relative shrink-0"><div class="avatar-letter">${c.name.charAt(0)}</div>${c.online ? '<div class="online-dot"></div>' : ''}</div>`;
+
+    const lastText = lastMsg
+      ? `<span class="${unreadCnt > 0 ? 'font-bold text-on-surface' : 'text-on-surface-variant'} text-[12px] truncate">${lastMsg.from === 'hr' ? 'Bạn: ' : ''}${lastMsg.text}</span>`
+      : `<span class="text-on-surface-variant text-[12px] italic">Chưa có tin nhắn</span>`;
+
+    const timeStr = lastMsg ? formatTime(lastMsg.ts) : '';
+
+    return `
+      <div class="conv-item ${isActive ? 'active' : ''}"
+           onclick="openConversation(${c.id})"
+           oncontextmenu="showConvCtxMenu(event,${c.id})">
+        ${avatarHtml}
+        <div class="flex-1 min-w-0">
+          <div class="flex justify-between items-center mb-0.5">
+            <span class="font-bold text-[13px] text-on-surface truncate">${c.name}</span>
+            <span class="text-[11px] text-outline shrink-0 ml-2">${timeStr}</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="truncate pr-2">${lastText}</span>
+            ${unreadCnt > 0 ? `<span class="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0">${unreadCnt}</span>` : ''}
+          </div>
+          <span class="text-[11px] text-outline">${c.role}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function filterConvs(val) { renderConvList(val); }
+
+/* ══════════════════════════════════════════════════════
+   OPEN CONVERSATION
+══════════════════════════════════════════════════════ */
+function openConversation(contactId) {
+  activeContactId = contactId;
+  clearUnread(contactId);
+  renderConvList(document.getElementById('convSearch').value);
+
+  const contact = allContacts.find(c => c.id === contactId);
+  if (!contact) return;
+
+  // Show chat area
+  document.getElementById('noChat').classList.add('hidden');
+  const chatArea = document.getElementById('chatArea');
+  chatArea.classList.remove('hidden');
+  chatArea.classList.add('flex');
+
+  // Header
+  const avatarHtml = contact.avatar
+    ? `<div class="relative"><img src="${contact.avatar}" class="w-10 h-10 rounded-full object-cover border border-outline-variant">${contact.online ? '<div class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-green-500 border-2 border-white"></div>' : ''}</div>`
+    : `<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center font-bold text-[16px] text-primary">${contact.name.charAt(0)}</div>`;
+
+  document.getElementById('chatHeader').innerHTML = `
+    ${avatarHtml}
+    <div>
+      <p class="font-bold text-[14px] text-on-surface">${contact.name}</p>
+      <p class="text-[12px] text-outline">${contact.online ? '<span class="text-green-600 font-semibold">● Đang online</span>' : contact.role}</p>
+    </div>
+  `;
+
+  renderMessages(contactId);
+  document.getElementById('msgInput').focus();
+}
+
+/* ══════════════════════════════════════════════════════
+   RENDER MESSAGES
+══════════════════════════════════════════════════════ */
+function renderMessages(contactId) {
+  const area = document.getElementById('messagesArea');
+  const msgs = getMessages(contactId);
+  area.innerHTML = '';
+
+  if (msgs.length === 0) {
+    area.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center gap-2 py-16 text-outline">
+      <span class="material-symbols-outlined text-[40px] opacity-40">chat</span>
+      <p class="text-[13px]">Bắt đầu cuộc trò chuyện</p>
+    </div>`;
+    return;
+  }
+
+  let lastDate = null;
+  msgs.forEach(msg => {
+    const msgDate = new Date(msg.ts).toDateString();
+    if (msgDate !== lastDate) {
+      area.innerHTML += `<div class="date-sep"><span>${formatDate(msg.ts)}</span></div>`;
+      lastDate = msgDate;
+    }
+    area.innerHTML += buildMsgHTML(msg);
+  });
+
+  scrollToBottom();
+}
+
+function buildMsgHTML(msg) {
+  const isSent = msg.from === 'hr';
+  const timeStr = formatTimeFull(msg.ts);
+
+  if (isSent) {
+    return `
+      <div class="msg-row justify-end mb-1 group" id="msg-${msg.id}">
+        <div class="msg-actions">
+          <button class="msg-action-btn" onclick="deleteMessage('${msg.id}')" title="Xóa">
+            <span class="material-symbols-outlined text-[14px]">delete</span>
+          </button>
+        </div>
+        <div class="flex flex-col items-end gap-0.5">
+          <div class="bubble-sent" oncontextmenu="showCtxMenu(event,'${msg.id}','${escJs(msg.text)}')">${escHtml(msg.text)}</div>
+          <span class="text-[11px] text-outline mr-1">${timeStr}</span>
+        </div>
+      </div>`;
+  } else {
+    const contact = allContacts.find(c => c.id === activeContactId);
+    const av = contact?.avatar
+      ? `<img src="${contact.avatar}" class="w-7 h-7 rounded-full object-cover shrink-0 mb-5">`
+      : `<div class="w-7 h-7 rounded-full bg-secondary-container flex items-center justify-center text-[11px] font-bold text-primary shrink-0 mb-5">${contact?.name?.charAt(0)||'?'}</div>`;
+
+    return `
+      <div class="msg-row justify-start mb-1" id="msg-${msg.id}">
+        ${av}
+        <div class="flex flex-col items-start gap-0.5">
+          <div class="bubble-recv" oncontextmenu="showCtxMenu(event,'${msg.id}','${escJs(msg.text)}')">${escHtml(msg.text)}</div>
+          <span class="text-[11px] text-outline ml-1">${timeStr}</span>
+        </div>
+        <div class="msg-actions">
+          <button class="msg-action-btn" onclick="deleteMessage('${msg.id}')" title="Xóa">
+            <span class="material-symbols-outlined text-[14px]">delete</span>
+          </button>
+        </div>
+      </div>`;
+  }
+}
+
+function appendMessage(msg, animate = true) {
+  const area    = document.getElementById('messagesArea');
+  const isEmpty = area.querySelector('.flex-1.flex-col.items-center');
+  if (isEmpty) area.innerHTML = '';
+
+  const div = document.createElement('div');
+  div.innerHTML = buildMsgHTML(msg);
+  const el = div.firstElementChild;
+  if (animate) el.classList.add('msg-anim');
+  area.appendChild(el);
+  scrollToBottom();
+}
+
+function scrollToBottom() {
+  const area = document.getElementById('messagesArea');
+  area.scrollTop = area.scrollHeight;
+}
+
+/* ══════════════════════════════════════════════════════
+   SEND MESSAGE
+══════════════════════════════════════════════════════ */
+function sendMessage() {
+  if (!activeContactId) return;
+  const input = document.getElementById('msgInput');
+  const text  = input.value.trim();
+  if (!text) return;
+
+  const msg = {
+    id:   'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+    from: 'hr',
+    text: text,
+    ts:   Date.now()
+  };
+
+  const msgs = getMessages(activeContactId);
+  msgs.push(msg);
+  saveMessages(activeContactId, msgs);
+
+  // BroadcastChannel → các tab khác
+  bc?.postMessage({ type: 'new_message', contactId: activeContactId, msg });
+
+  appendMessage(msg);
+  input.value = '';
+  input.style.height = 'auto';
+  renderConvList(document.getElementById('convSearch').value);
+}
+
+function handleKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+/* ══════════════════════════════════════════════════════
+   TYPING INDICATOR (giả lập, dùng BroadcastChannel)
+══════════════════════════════════════════════════════ */
+function handleTyping() {
+  // Trong thực tế: bc.postMessage({ type: 'typing', ... })
+  // Ở đây chỉ demo local
+}
+
+/* ══════════════════════════════════════════════════════
+   DELETE MESSAGES
+══════════════════════════════════════════════════════ */
+function deleteMessage(msgId) {
+  if (!activeContactId) return;
+  const msgs = getMessages(activeContactId).filter(m => m.id !== msgId);
+  saveMessages(activeContactId, msgs);
+
+  const el = document.getElementById('msg-' + msgId);
+  if (el) {
+    el.style.transition = 'all 0.18s ease';
+    el.style.opacity = '0';
+    el.style.transform = 'scale(0.9)';
+    setTimeout(() => {
+      el.remove();
+
+      // Nếu không còn tin nhắn nào → xóa luôn khỏi sidebar + đóng chat
+      if (msgs.length === 0) {
+        activeContactId = null;
+        document.getElementById('chatArea').classList.add('hidden');
+        document.getElementById('chatArea').classList.remove('flex');
+        document.getElementById('noChat').classList.remove('hidden');
+      }
+
+      renderConvList(document.getElementById('convSearch').value);
+    }, 180);
+  }
+  hideCtxMenu();
+  showToast('Đã xóa tin nhắn');
+}
+
+/* ══════════════════════════════════════════════════════
+   DELETE CONVERSATION — xóa khung + toàn bộ tin nhắn
+══════════════════════════════════════════════════════ */
+function deleteConversation(contactId) {
+  const id = contactId || activeContactId;
+  if (!id) return;
+
+  const contact = allContacts.find(c => c.id === id);
+  const name    = contact?.name || 'người này';
+
+  // Confirm bằng custom confirm nhỏ hơn
+  if (!confirm(`Xóa toàn bộ hội thoại với ${name}?\nTin nhắn sẽ bị xóa vĩnh viễn.`)) return;
+
+  // Xóa tin nhắn khỏi localStorage
+  const all = getAllMessages();
+  delete all[id];
+  saveAllMessages(all);
+
+  // Xóa unread
+  const u = getUnread();
+  delete u[id];
+  localStorage.setItem(LS_UNREAD, JSON.stringify(u));
+
+  // Nếu đang mở hội thoại này → đóng lại
+  if (id === activeContactId) {
+    activeContactId = null;
+    document.getElementById('chatArea').classList.add('hidden');
+    document.getElementById('chatArea').classList.remove('flex');
+    document.getElementById('noChat').classList.remove('hidden');
+  }
+
+  hideConvCtxMenu();
+  renderConvList(document.getElementById('convSearch').value);
+  showToast(`Đã xóa hội thoại với ${name}`);
+}
+
+/* ══════════════════════════════════════════════════════
+   CONTEXT MENU — tin nhắn (right-click bubble)
+══════════════════════════════════════════════════════ */
+let ctxMsgText = '';
+function showCtxMenu(e, msgId, msgText) {
+  e.preventDefault();
+  ctxTargetMsgId = msgId;
+  ctxMsgText     = msgText;
+  hideConvCtxMenu();
+  const menu = document.getElementById('ctxMenu');
+  menu.style.left = e.clientX + 'px';
+  menu.style.top  = e.clientY + 'px';
+  menu.classList.remove('hidden');
+}
+function hideCtxMenu() { document.getElementById('ctxMenu').classList.add('hidden'); }
+function ctxCopy() { navigator.clipboard.writeText(ctxMsgText); hideCtxMenu(); showToast('Đã sao chép'); }
+function ctxDelete() { deleteMessage(ctxTargetMsgId); }
+
+/* ══════════════════════════════════════════════════════
+   CONTEXT MENU — hội thoại (right-click sidebar)
+══════════════════════════════════════════════════════ */
+let ctxConvId = null;
+function showConvCtxMenu(e, contactId) {
+  e.preventDefault();
+  e.stopPropagation();
+  ctxConvId = contactId;
+  hideCtxMenu();
+  const menu = document.getElementById('convCtxMenu');
+  document.getElementById('convCtxDeleteBtn').onclick = () => deleteConversation(ctxConvId);
+  menu.style.left = e.clientX + 'px';
+  menu.style.top  = e.clientY + 'px';
+  menu.classList.remove('hidden');
+}
+function hideConvCtxMenu() { document.getElementById('convCtxMenu').classList.add('hidden'); }
+
+document.addEventListener('click', () => { hideCtxMenu(); hideConvCtxMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideCtxMenu(); hideConvCtxMenu(); } });
+
+/* ══════════════════════════════════════════════════════
+   OPEN FROM URL PARAM ?contactId=101
+   (TongQuan gọi TinNhan.html?contactId=101)
+══════════════════════════════════════════════════════ */
+function checkURLParam() {
+  const params    = new URLSearchParams(window.location.search);
+  const contactId = parseInt(params.get('contactId'));
+  if (contactId && allContacts.find(c => c.id === contactId)) {
+    openConversation(contactId);
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   FORMAT HELPERS
+══════════════════════════════════════════════════════ */
+function formatTime(ts) {
+  const d   = new Date(ts);
+  const now = new Date();
+  const diffDays = Math.floor((now - d) / 86400000);
+  if (diffDays === 0) return d.toLocaleTimeString('vi', { hour:'2-digit', minute:'2-digit' });
+  if (diffDays === 1) return 'Hôm qua';
+  if (diffDays < 7)  return ['CN','T2','T3','T4','T5','T6','T7'][d.getDay()];
+  return d.toLocaleDateString('vi', { day:'2-digit', month:'2-digit' });
+}
+function formatTimeFull(ts) {
+  return new Date(ts).toLocaleTimeString('vi', { hour:'2-digit', minute:'2-digit' });
+}
+function formatDate(ts) {
+  const d   = new Date(ts);
+  const now = new Date();
+  const diffDays = Math.floor((now - d) / 86400000);
+  if (diffDays === 0) return 'Hôm nay';
+  if (diffDays === 1) return 'Hôm qua';
+  return d.toLocaleDateString('vi', { weekday:'long', day:'2-digit', month:'2-digit', year:'numeric' });
+}
+function escHtml(str) {
+  return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escJs(str) {
+  return (str||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n');
+}
+
+/* ══════════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ══════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════ */
+renderConvList();
+checkURLParam();
+</script>
+</body>
+</html>

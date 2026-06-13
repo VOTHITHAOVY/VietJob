@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Quản lý dịch vụ</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "on-primary-container": "#d7a8ff","error": "#ba1a1a","primary": "#500088","on-surface": "#1e1a22",
+          "surface-bright": "#fff7fe","primary-fixed-dim": "#dfb7ff","tertiary": "#4e2d00",
+          "on-tertiary-fixed": "#2b1700","on-error-container": "#93000a","surface-container": "#f5ebf6",
+          "surface": "#fff7fe","surface-container-lowest": "#ffffff","primary-fixed": "#f1dbff",
+          "on-background": "#1e1a22","on-surface-variant": "#4c4452","secondary-fixed": "#e9def5",
+          "on-primary-fixed-variant": "#661aa3","surface-container-high": "#efe5f1",
+          "surface-variant": "#e9dfeb","on-tertiary-fixed-variant": "#673d00","surface-dim": "#e0d7e2",
+          "tertiary-fixed-dim": "#faba72","primary-container": "#6b21a8","on-primary-fixed": "#2d0050",
+          "on-secondary-container": "#696174","outline": "#7e7383","secondary": "#635b6e",
+          "outline-variant": "#cfc2d4","secondary-container": "#e9def5","surface-tint": "#803abd",
+          "secondary-fixed-dim": "#cdc2d9","on-secondary-fixed": "#1e1929","on-error": "#ffffff",
+          "background": "#fff7fe","inverse-on-surface": "#f7eef9","error-container": "#ffdad6",
+          "on-tertiary-container": "#eeaf68","on-secondary": "#ffffff","inverse-surface": "#342f37",
+          "inverse-primary": "#dfb7ff","surface-container-highest": "#e9dfeb","on-tertiary": "#ffffff",
+          "on-secondary-fixed-variant": "#4a4456","on-primary": "#ffffff","tertiary-container": "#6d4100",
+          "surface-container-low": "#faf0fc","tertiary-fixed": "#ffddbb"
+        },
+        borderRadius: { "DEFAULT": "0.25rem","lg": "0.5rem","xl": "0.75rem","2xl": "1rem","full": "9999px" },
+        fontFamily: { "label-md": ["Manrope"],"label-lg": ["Manrope"],"body-md": ["Manrope"],"headline-lg": ["Manrope"],"headline-md": ["Manrope"],"headline-sm": ["Manrope"],"body-sm": ["Manrope"],"label-sm": ["Manrope"],"body-lg": ["Manrope"] },
+        fontSize: {
+          "label-md": ["14px", { lineHeight: "18px", fontWeight: "500" }],
+          "label-lg": ["16px", { lineHeight: "20px", fontWeight: "500" }],
+          "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+          "headline-md": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+          "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "700" }],
+          "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+          "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }],
+          "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
+          "headline-sm": ["20px", { lineHeight: "28px", fontWeight: "700" }]
+        }
+      }
+    }
+  }
+</script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #f5ebf6; font-family: 'Manrope', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+  /* Progress bar */
+  .progress-track { height: 5px; border-radius: 9999px; background: #e9dfeb; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 9999px; background: #500088; transition: width 0.5s ease; }
+  .progress-fill.warning { background: #f97316; }
+
+  /* Service card left border accent */
+  .service-card { border-left: 4px solid #500088; }
+  .service-card.warning { border-left-color: #f97316; }
+  .service-card.expired { border-left-color: #cfc2d4; }
+</style>
+</head>
+<body class="text-on-surface">
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- NỘI DUNG TRANG: Quản lý dịch vụ                   -->
+<!-- Không có sidebar, không có topbar                  -->
+<!-- ═══════════════════════════════════════════════════ -->
+
+<main class="p-6 md:p-8 pb-12 max-w-[1100px] mx-auto space-y-6">
+
+  <!-- Page Header -->
+  <div>
+    <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">Quản lý dịch vụ</h2>
+    <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Theo dõi và quản lý các gói dịch vụ đang sử dụng.</p>
+  </div>
+
+  <!-- ─── Stat Cards ─── -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+    <!-- Đang hoạt động -->
+    <div class="bg-surface rounded-2xl p-5 flex items-center gap-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-outline-variant/20">
+      <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined fill text-[24px]" style="color:#16a34a">check_circle</span>
+      </div>
+      <div>
+        <p class="font-label-sm text-label-sm text-on-surface-variant">Đang hoạt động</p>
+        <p class="text-[36px] font-extrabold text-on-surface leading-none mt-0.5">04</p>
+      </div>
+    </div>
+
+    <!-- Sắp hết hạn -->
+    <div class="bg-surface rounded-2xl p-5 flex items-center gap-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-outline-variant/20">
+      <div class="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined fill text-[24px]" style="color:#f97316">warning</span>
+      </div>
+      <div>
+        <p class="font-label-sm text-label-sm text-on-surface-variant">Sắp hết hạn</p>
+        <p class="text-[36px] font-extrabold text-on-surface leading-none mt-0.5">02</p>
+      </div>
+    </div>
+
+    <!-- Đã hết hạn -->
+    <div class="bg-surface rounded-2xl p-5 flex items-center gap-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-outline-variant/20">
+      <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined fill text-[24px]" style="color:#ba1a1a">error</span>
+      </div>
+      <div>
+        <p class="font-label-sm text-label-sm text-on-surface-variant">Đã hết hạn</p>
+        <p class="text-[36px] font-extrabold text-on-surface leading-none mt-0.5">01</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── Warning Banner ─── -->
+  <div class="rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
+    <div class="flex items-start gap-4">
+      <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center shrink-0 mt-0.5">
+        <span class="material-symbols-outlined fill text-white text-[20px]">warning</span>
+      </div>
+      <div>
+        <p class="font-label-lg text-label-lg font-bold text-white">Bạn có 2 dịch vụ sắp hết hạn trong 7 ngày tới</p>
+        <p class="font-body-sm text-body-sm text-white/80 mt-0.5">Gia hạn ngay để không làm gián đoạn quy trình tuyển dụng và giữ các ưu đãi hiện tại.</p>
+      </div>
+    </div>
+    <button class="shrink-0 px-6 py-2.5 rounded-full bg-white text-orange-600 font-label-md text-label-md hover:bg-orange-50 transition-colors shadow-sm whitespace-nowrap">
+      Gia hạn ngay
+    </button>
+  </div>
+
+  <!-- ─── Dịch vụ đang sử dụng ─── -->
+  <div>
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Dịch vụ đang sử dụng</h3>
+      <button class="font-label-md text-label-md text-primary hover:underline flex items-center gap-1">
+        Xem tất cả <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+      </button>
+    </div>
+
+    <div class="flex flex-col gap-4">
+
+      <!-- Service 1: Sắp hết hạn -->
+      <div class="service-card warning bg-surface rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <!-- Icon -->
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style="background:#fff3e8;">
+            <span class="material-symbols-outlined fill text-[24px]" style="color:#f97316">rocket_launch</span>
+          </div>
+          <!-- Info -->
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <h4 class="font-label-lg text-label-lg font-bold text-on-surface">Tin tuyển dụng Premium (Vùng nội thành)</h4>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background:#fff3e8; color:#f97316;">
+                <span class="w-1.5 h-1.5 rounded-full bg-orange-400 inline-block"></span> Sắp hết hạn
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-body-sm text-body-sm text-on-surface-variant mb-3">
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">calendar_today</span> Kích hoạt: 12/05/2024
+              </span>
+              <span class="flex items-center gap-1 font-bold" style="color:#f97316;">
+                <span class="material-symbols-outlined text-[14px]">timer</span> Hết hạn: 12/06/2024 (Còn 4 ngày)
+              </span>
+            </div>
+            <!-- Progress bar -->
+            <div class="progress-track">
+              <div class="progress-fill warning" style="width: 87%"></div>
+            </div>
+          </div>
+          <!-- Actions -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button class="px-5 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary/90 transition-colors shadow-sm">
+              Gia hạn
+            </button>
+            <button class="px-5 py-2 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors">
+              Nâng cấp
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service 2: Đang hoạt động -->
+      <div class="service-card bg-surface rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <!-- Icon -->
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style="background:#f0fdf4;">
+            <span class="material-symbols-outlined fill text-[24px]" style="color:#16a34a">psychology</span>
+          </div>
+          <!-- Info -->
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <h4 class="font-label-lg text-label-lg font-bold text-on-surface">Gói AI Filter &amp; Matching Plus</h4>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background:#f0fdf4; color:#16a34a;">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span> Đang hoạt động
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-body-sm text-body-sm text-on-surface-variant mb-3">
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">calendar_today</span> Kích hoạt: 01/06/2024
+              </span>
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">event</span> Hết hạn: 30/08/2024
+              </span>
+            </div>
+            <!-- Progress bar -->
+            <div class="progress-track">
+              <div class="progress-fill" style="width: 28%"></div>
+            </div>
+          </div>
+          <!-- Actions -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button class="px-5 py-2 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors">
+              Quản lý
+            </button>
+            <button class="px-5 py-2 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors shadow-sm" style="background: linear-gradient(135deg,#500088,#7c3aed);">
+              Nâng cấp
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service 3: Đang hoạt động -->
+      <div class="service-card bg-surface rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style="background:#f5f3ff;">
+            <span class="material-symbols-outlined fill text-[24px]" style="color:#500088">campaign</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <h4 class="font-label-lg text-label-lg font-bold text-on-surface">Gói Quảng bá Thương hiệu</h4>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background:#f0fdf4; color:#16a34a;">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span> Đang hoạt động
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-body-sm text-body-sm text-on-surface-variant mb-3">
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">calendar_today</span> Kích hoạt: 01/05/2024
+              </span>
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">event</span> Hết hạn: 01/07/2024
+              </span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: 55%"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button class="px-5 py-2 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors">
+              Quản lý
+            </button>
+            <button class="px-5 py-2 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors shadow-sm" style="background: linear-gradient(135deg,#500088,#7c3aed);">
+              Nâng cấp
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── Dịch vụ đã hết hạn ─── -->
+  <div>
+    <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface mb-4">Dịch vụ đã hết hạn</h3>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+      <!-- Expired Card 1 -->
+      <div class="service-card expired bg-surface rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex flex-col gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-surface-variant flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-outline text-[20px]">manage_search</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-0.5">
+              <h4 class="font-label-md text-label-md font-bold text-on-surface">Tìm hồ sơ ứng viên (Tháng)</h4>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-surface-variant text-on-surface-variant">
+                <span class="material-symbols-outlined text-[12px]">timer_off</span> Đã hết hạn
+              </span>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Hết hạn vào 25/05/2024</p>
+          </div>
+        </div>
+
+        <!-- Warning notice -->
+        <div class="rounded-lg p-3 flex items-start gap-2" style="background:#fff3e8;">
+          <span class="material-symbols-outlined fill text-[16px] shrink-0 mt-0.5" style="color:#f97316;">lock</span>
+          <p class="font-body-sm text-body-sm" style="color:#9a3412;">
+            Tính năng <strong>AI Matching</strong> và <strong>Lọc CV nâng cao</strong> hiện đã bị khóa.
+          </p>
+        </div>
+
+        <button class="w-full py-2.5 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors flex items-center justify-center gap-2 shadow-sm" style="background:#1e1a22;">
+          <span class="material-symbols-outlined text-[18px]">shopping_cart</span> Mua lại ngay
+        </button>
+      </div>
+
+      <!-- Expired Card 2 -->
+      <div class="service-card expired bg-surface rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex flex-col gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-surface-variant flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-outline text-[20px]">confirmation_number</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-0.5">
+              <h4 class="font-label-md text-label-md font-bold text-on-surface">Gói đăng tin Cơ Bản (3 tháng)</h4>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-surface-variant text-on-surface-variant">
+                <span class="material-symbols-outlined text-[12px]">timer_off</span> Đã hết hạn
+              </span>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Hết hạn vào 01/03/2024</p>
+          </div>
+        </div>
+
+        <div class="rounded-lg p-3 flex items-start gap-2" style="background:#fff3e8;">
+          <span class="material-symbols-outlined fill text-[16px] shrink-0 mt-0.5" style="color:#f97316;">lock</span>
+          <p class="font-body-sm text-body-sm" style="color:#9a3412;">
+            Tính năng <strong>đăng tin</strong> đã bị tạm dừng. Nâng cấp để tiếp tục.
+          </p>
+        </div>
+
+        <button class="w-full py-2.5 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors flex items-center justify-center gap-2 shadow-sm" style="background:#1e1a22;">
+          <span class="material-symbols-outlined text-[18px]">shopping_cart</span> Mua lại ngay
+        </button>
+      </div>
+
+      <!-- Add service CTA -->
+      <div class="rounded-2xl p-5 flex flex-col items-center justify-center gap-3 border-2 border-dashed border-outline-variant cursor-pointer hover:border-primary hover:bg-primary-container/5 transition-all group min-h-[180px]">
+        <div class="w-12 h-12 rounded-full bg-primary-container/10 flex items-center justify-center group-hover:bg-primary-container/20 transition-colors">
+          <span class="material-symbols-outlined text-primary text-[24px]">add_circle</span>
+        </div>
+        <p class="font-label-md text-label-md text-on-surface-variant group-hover:text-primary transition-colors text-center">Thêm dịch vụ mới</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── Lịch sử giao dịch ─── -->
+  <div>
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Lịch sử giao dịch</h3>
+      <button class="font-label-md text-label-md text-primary hover:underline flex items-center gap-1">
+        Tất cả <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+      </button>
+    </div>
+
+    <div class="bg-surface rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden border border-outline-variant/20">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-surface-container/50 border-b border-outline-variant/30">
+          <tr>
+            <th class="py-3 px-5 font-label-sm text-label-sm text-on-surface-variant">Dịch vụ</th>
+            <th class="py-3 px-5 font-label-sm text-label-sm text-on-surface-variant">Ngày</th>
+            <th class="py-3 px-5 font-label-sm text-label-sm text-on-surface-variant">Số tiền</th>
+            <th class="py-3 px-5 font-label-sm text-label-sm text-on-surface-variant">Trạng thái</th>
+            <th class="py-3 px-5 font-label-sm text-label-sm text-on-surface-variant"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline-variant/20">
+          <tr class="hover:bg-surface-container-low transition-colors">
+            <td class="py-3 px-5">
+              <div class="font-label-md text-label-md text-on-surface">Gói AI Filter & Matching Plus</div>
+              <div class="font-label-sm text-label-sm text-on-surface-variant">3 tháng</div>
+            </td>
+            <td class="py-3 px-5 font-body-sm text-body-sm text-on-surface-variant">01/06/2024</td>
+            <td class="py-3 px-5 font-label-md text-label-md font-bold text-on-surface">3.600.000đ</td>
+            <td class="py-3 px-5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold" style="background:#f0fdf4; color:#16a34a;">
+                <span class="material-symbols-outlined fill text-[12px]">check_circle</span> Thành công
+              </span>
+            </td>
+            <td class="py-3 px-5 text-right">
+              <button class="text-primary hover:underline font-label-sm text-label-sm flex items-center gap-1 ml-auto">
+                <span class="material-symbols-outlined text-[16px]">receipt_long</span> Hóa đơn
+              </button>
+            </td>
+          </tr>
+          <tr class="hover:bg-surface-container-low transition-colors">
+            <td class="py-3 px-5">
+              <div class="font-label-md text-label-md text-on-surface">Tin tuyển dụng Premium</div>
+              <div class="font-label-sm text-label-sm text-on-surface-variant">1 tháng</div>
+            </td>
+            <td class="py-3 px-5 font-body-sm text-body-sm text-on-surface-variant">12/05/2024</td>
+            <td class="py-3 px-5 font-label-md text-label-md font-bold text-on-surface">1.500.000đ</td>
+            <td class="py-3 px-5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold" style="background:#f0fdf4; color:#16a34a;">
+                <span class="material-symbols-outlined fill text-[12px]">check_circle</span> Thành công
+              </span>
+            </td>
+            <td class="py-3 px-5 text-right">
+              <button class="text-primary hover:underline font-label-sm text-label-sm flex items-center gap-1 ml-auto">
+                <span class="material-symbols-outlined text-[16px]">receipt_long</span> Hóa đơn
+              </button>
+            </td>
+          </tr>
+          <tr class="hover:bg-surface-container-low transition-colors">
+            <td class="py-3 px-5">
+              <div class="font-label-md text-label-md text-on-surface">Tìm hồ sơ ứng viên</div>
+              <div class="font-label-sm text-label-sm text-on-surface-variant">1 tháng</div>
+            </td>
+            <td class="py-3 px-5 font-body-sm text-body-sm text-on-surface-variant">25/04/2024</td>
+            <td class="py-3 px-5 font-label-md text-label-md font-bold text-on-surface">800.000đ</td>
+            <td class="py-3 px-5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface-variant text-on-surface-variant">
+                <span class="material-symbols-outlined text-[12px]">timer_off</span> Đã hết hạn
+              </span>
+            </td>
+            <td class="py-3 px-5 text-right">
+              <button class="text-primary hover:underline font-label-sm text-label-sm flex items-center gap-1 ml-auto">
+                <span class="material-symbols-outlined text-[16px]">receipt_long</span> Hóa đơn
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+</body>
+</html>
