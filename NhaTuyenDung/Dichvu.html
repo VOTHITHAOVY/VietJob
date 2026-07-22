@@ -74,6 +74,15 @@
   .feature-item.disabled { color: #7e7383; }
   .feature-item .check { color: #500088; font-size: 18px; }
   .feature-item .cross { color: #cfc2d4; font-size: 18px; }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: #1e1a22; color: white; padding: 11px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px;
+    z-index: 9999; opacity: 0; transition: all .3s; pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2); white-space: nowrap; font-family: 'Manrope', sans-serif;
+  }
 </style>
 </head>
 <body class="bg-surface-container-low text-on-surface">
@@ -146,7 +155,8 @@
           <div class="feature-item"><span class="material-symbols-outlined check fill" style="color:#500088">check_circle</span> Bộ lọc AI thông minh (Level 1)</div>
           <div class="feature-item"><span class="material-symbols-outlined check fill" style="color:#500088">check_circle</span> Ưu tiên hiển thị trang chủ</div>
         </div>
-        <button class="mt-auto w-full py-2.5 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary/90 transition-colors shadow-md">
+        <button class="mt-auto w-full py-2.5 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary/90 transition-colors shadow-md"
+                onclick="muaGoi('noibat')">
           Mua ngay
         </button>
       </div>
@@ -172,7 +182,8 @@
           <div class="feature-item"><span class="material-symbols-outlined check fill">check_circle</span> AI Matching toàn diện</div>
           <div class="feature-item"><span class="material-symbols-outlined check fill">check_circle</span> Quảng bá Banner thương hiệu</div>
         </div>
-        <button class="mt-auto w-full py-2.5 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors">
+        <button class="mt-auto w-full py-2.5 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors"
+                onclick="muaGoi('premium')">
           Mua ngay
         </button>
       </div>
@@ -196,7 +207,8 @@
           <div class="feature-item disabled"><span class="material-symbols-outlined cross">cancel</span> AI phân tích tính cách</div>
           <div class="feature-item disabled"><span class="material-symbols-outlined cross">cancel</span> AI Matching nâng cao</div>
         </div>
-        <button class="mt-auto w-full py-2.5 rounded-full border-2 border-primary text-primary font-label-md hover:bg-primary/5 transition-colors">Mua ngay</button>
+        <button class="mt-auto w-full py-2.5 rounded-full border-2 border-primary text-primary font-label-md hover:bg-primary/5 transition-colors"
+                onclick="muaGoi('ai_coban')">Mua ngay</button>
       </div>
       <div class="plan-card featured" style="margin-top:-8px; padding-top:16px;">
         <div class="absolute -top-4 left-1/2 -translate-x-1/2">
@@ -214,7 +226,8 @@
           <div class="feature-item"><span class="material-symbols-outlined check fill" style="color:#500088">check_circle</span> AI Matching theo văn hóa công ty</div>
           <div class="feature-item"><span class="material-symbols-outlined check fill" style="color:#500088">check_circle</span> Báo cáo phân tích chi tiết</div>
         </div>
-        <button class="mt-auto w-full py-2.5 rounded-full bg-primary text-on-primary font-label-md hover:bg-primary/90 transition-colors shadow-md">Mua ngay</button>
+        <button class="mt-auto w-full py-2.5 rounded-full bg-primary text-on-primary font-label-md hover:bg-primary/90 transition-colors shadow-md"
+                onclick="muaGoi('ai_nangcao')">Mua ngay</button>
       </div>
       <div class="plan-card">
         <div class="w-10 h-10 rounded-xl bg-tertiary-fixed flex items-center justify-center mb-2">
@@ -250,7 +263,8 @@
           <div class="feature-item"><span class="material-symbols-outlined check fill">check_circle</span> Thống kê lượt xem chi tiết</div>
           <div class="feature-item disabled"><span class="material-symbols-outlined cross">cancel</span> Banner trang chủ</div>
         </div>
-        <button class="mt-auto w-full py-2.5 rounded-full border-2 border-primary text-primary font-label-md hover:bg-primary/5 transition-colors">Mua ngay</button>
+        <button class="mt-auto w-full py-2.5 rounded-full border-2 border-primary text-primary font-label-md hover:bg-primary/5 transition-colors"
+                onclick="muaGoi('quangba_tin')">Mua ngay</button>
       </div>
       <div class="plan-card featured">
         <div class="absolute -top-4 left-1/2 -translate-x-1/2">
@@ -268,7 +282,8 @@
           <div class="feature-item"><span class="material-symbols-outlined check fill" style="color:#500088">check_circle</span> Email marketing đến ứng viên</div>
           <div class="feature-item"><span class="material-symbols-outlined check fill" style="color:#500088">check_circle</span> Báo cáo hiệu quả hàng tuần</div>
         </div>
-        <button class="mt-auto w-full py-2.5 rounded-full bg-primary text-on-primary font-label-md hover:bg-primary/90 transition-colors shadow-md">Mua ngay</button>
+        <button class="mt-auto w-full py-2.5 rounded-full bg-primary text-on-primary font-label-md hover:bg-primary/90 transition-colors shadow-md"
+                onclick="muaGoi('quangba_thuonghieu')">Mua ngay</button>
       </div>
     </div>
   </div>
@@ -291,7 +306,8 @@
               <span class="font-body-sm text-body-sm text-on-surface-variant pb-1">/ tháng</span>
             </div>
           </div>
-          <button class="shrink-0 px-8 py-3 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary/90 transition-colors shadow-md">
+          <button class="shrink-0 px-8 py-3 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary/90 transition-colors shadow-md"
+                  onclick="muaGoi('combo')">
             Mua combo ngay
           </button>
         </div>
@@ -340,28 +356,16 @@
     </div>
   </div>
 
-  <!-- ─── Hỗ trợ tư vấn Banner ─── -->
-  <div class="mt-10 bg-surface rounded-2xl border border-outline-variant/30 p-6 flex flex-col md:flex-row items-center justify-between gap-6">
-    <div class="flex items-center gap-4">
-      <div class="w-12 h-12 rounded-full bg-primary-container/20 flex items-center justify-center shrink-0">
-        <span class="material-symbols-outlined text-primary fill">support_agent</span>
-      </div>
-      <div>
-        <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Cần hỗ trợ tư vấn?</h3>
-        <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Đội ngũ chuyên gia của chúng tôi luôn sẵn sàng 24/7 để giúp bạn tìm ra giải pháp tốt nhất.</p>
-      </div>
-    </div>
-    <div class="flex gap-3 shrink-0">
-      <button class="px-5 py-2.5 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors flex items-center gap-2">
-        <span class="material-symbols-outlined text-[18px]">chat</span> Chat trực tuyến
-      </button>
-      <button class="px-5 py-2.5 rounded-full bg-surface-variant text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors flex items-center gap-2">
-        <span class="material-symbols-outlined text-[18px]">call</span> Liên hệ Hotline
-      </button>
-    </div>
-  </div>
-
 </main>
+
+<!-- Container cho Modal Mua Gói (load động từ Component) -->
+<div id="modalMuaGoiContainer"></div>
+
+<!-- Toast -->
+<div id="toast">
+  <span class="material-symbols-outlined" style="font-size:16px;" id="toast-icon">check_circle</span>
+  <span id="toast-msg"></span>
+</div>
 
 <script>
   function switchTab(tabId, btn) {
@@ -372,6 +376,162 @@
     btn.classList.add('active');
     document.getElementById('tab-' + tabId).classList.add('active');
   }
+
+  /* ═══════════════════════════════════════════════
+     DỮ LIỆU CÁC GÓI — dùng để đổ vào ModalMuaGoi
+  ═══════════════════════════════════════════════ */
+  var GOI_DATA = {
+    noibat: {
+      id: 'noibat', badge: 'Phổ biến nhất', name: 'Gói Nổi Bật', price: 1500000,
+      features: ['15 tin đăng/tháng', 'Quản lý ứng viên nâng cao', 'Bộ lọc AI thông minh (Level 1)', 'Ưu tiên hiển thị trang chủ'],
+      durations: [
+        { months: 1,  label: '1 tháng',  price: 1500000,  originalPrice: 1500000 },
+        { months: 3,  label: '3 tháng',  price: 4050000,  originalPrice: 4500000, discountLabel: '-10%' },
+        { months: 6,  label: '6 tháng',  price: 7650000,  originalPrice: 9000000, discountLabel: '-15%' },
+        { months: 12, label: '12 tháng', price: 14400000, originalPrice: 18000000, discountLabel: '-20%' }
+      ]
+    },
+    premium: {
+      id: 'premium', badge: 'Chuyên sâu', name: 'Gói Premium', price: 5000000,
+      features: ['Không giới hạn tin đăng', 'Hỗ trợ riêng từ chuyên viên', 'AI Matching toàn diện', 'Quảng bá Banner thương hiệu'],
+      durations: [
+        { months: 1,  label: '1 tháng',  price: 5000000,  originalPrice: 5000000 },
+        { months: 3,  label: '3 tháng',  price: 13500000, originalPrice: 15000000, discountLabel: '-10%' },
+        { months: 6,  label: '6 tháng',  price: 25500000, originalPrice: 30000000, discountLabel: '-15%' },
+        { months: 12, label: '12 tháng', price: 48000000, originalPrice: 60000000, discountLabel: '-20%' }
+      ]
+    },
+    ai_coban: {
+      id: 'ai_coban', badge: 'AI Cơ Bản', name: 'Gói AI Cơ Bản', price: 500000,
+      features: ['Lọc theo từ khóa & kỹ năng', 'Xếp hạng ứng viên tự động'],
+      durations: [
+        { months: 1,  label: '1 tháng',  price: 500000,  originalPrice: 500000 },
+        { months: 3,  label: '3 tháng',  price: 1350000, originalPrice: 1500000, discountLabel: '-10%' },
+        { months: 6,  label: '6 tháng',  price: 2550000, originalPrice: 3000000, discountLabel: '-15%' },
+        { months: 12, label: '12 tháng', price: 4800000, originalPrice: 6000000, discountLabel: '-20%' }
+      ]
+    },
+    ai_nangcao: {
+      id: 'ai_nangcao', badge: 'Phổ biến nhất', name: 'Gói AI Nâng Cao', price: 1200000,
+      features: ['Tất cả tính năng AI Cơ Bản', 'AI phân tích tính cách ứng viên', 'AI Matching theo văn hóa công ty', 'Báo cáo phân tích chi tiết'],
+      durations: [
+        { months: 1,  label: '1 tháng',  price: 1200000,  originalPrice: 1200000 },
+        { months: 3,  label: '3 tháng',  price: 3240000,  originalPrice: 3600000, discountLabel: '-10%' },
+        { months: 6,  label: '6 tháng',  price: 6120000,  originalPrice: 7200000, discountLabel: '-15%' },
+        { months: 12, label: '12 tháng', price: 11520000, originalPrice: 14400000, discountLabel: '-20%' }
+      ]
+    },
+    quangba_tin: {
+      id: 'quangba_tin', badge: 'Quảng bá', name: 'Quảng bá Tin đăng', price: 300000,
+      features: ['Hiển thị ưu tiên trong tìm kiếm', 'Badge "Nổi bật" trên tin đăng', 'Thống kê lượt xem chi tiết'],
+      durations: [
+        { months: 1, label: '7 ngày',  price: 300000,  originalPrice: 300000 },
+        { months: 1, label: '30 ngày', price: 1080000, originalPrice: 1200000, discountLabel: '-10%' }
+      ]
+    },
+    quangba_thuonghieu: {
+      id: 'quangba_thuonghieu', badge: 'Hiệu quả cao nhất', name: 'Quảng bá Thương hiệu', price: 2000000,
+      features: ['Banner trang chủ vị trí vàng', 'Logo công ty nổi bật', 'Email marketing đến ứng viên', 'Báo cáo hiệu quả hàng tuần'],
+      durations: [
+        { months: 1,  label: '1 tháng',  price: 2000000,  originalPrice: 2000000 },
+        { months: 3,  label: '3 tháng',  price: 5400000,  originalPrice: 6000000, discountLabel: '-10%' },
+        { months: 6,  label: '6 tháng',  price: 10200000, originalPrice: 12000000, discountLabel: '-15%' },
+        { months: 12, label: '12 tháng', price: 19200000, originalPrice: 24000000, discountLabel: '-20%' }
+      ]
+    },
+    combo: {
+      id: 'combo', badge: 'Tiết kiệm 30%', name: 'Combo Tất Cả Trong Một', price: 2800000,
+      features: ['15 tin đăng/tháng', 'AI Nâng Cao đầy đủ', 'Quảng bá 3 tin', 'Hỗ trợ ưu tiên 24/7'],
+      durations: [
+        { months: 1,  label: '1 tháng',  price: 2800000,  originalPrice: 4000000, discountLabel: '-30%' },
+        { months: 3,  label: '3 tháng',  price: 7560000,  originalPrice: 12000000, discountLabel: '-37%' },
+        { months: 6,  label: '6 tháng',  price: 14280000, originalPrice: 24000000, discountLabel: '-40%' },
+        { months: 12, label: '12 tháng', price: 26880000, originalPrice: 48000000, discountLabel: '-44%' }
+      ]
+    }
+  };
+
+  function muaGoi(goiId) {
+    if (typeof window.openModalMuaGoi !== 'function') {
+      showToast('Form mua gói đang tải, thử lại...', 'hourglass_top', '#7e7383');
+      return;
+    }
+    var data = GOI_DATA[goiId];
+    if (!data) return;
+    window.openModalMuaGoi(data);
+  }
+
+  window.addEventListener('muaGoiThanhCong', function (e) {
+    var d = e.detail;
+    showToast('Đã mua "' + d.planName + '" (' + d.durationLabel + ') — ' + d.total.toLocaleString('vi-VN') + 'đ', 'check_circle', '#16a34a');
+  });
+
+  function showToast(msg, icon, color) {
+    icon = icon || 'check_circle';
+    color = color || '#4ade80';
+    var t = document.getElementById('toast');
+    document.getElementById('toast-icon').textContent = icon;
+    document.getElementById('toast-icon').style.color = color;
+    document.getElementById('toast-msg').textContent = msg;
+    t.style.opacity = '1';
+    t.style.transform = 'translateX(-50%) translateY(0)';
+    clearTimeout(t._t);
+    t._t = setTimeout(function () {
+      t.style.opacity = '0';
+      t.style.transform = 'translateX(-50%) translateY(16px)';
+    }, 3000);
+  }
+  window.showToast = showToast;
+
+  /* ═══════════════════════════════════════════════
+     LOAD COMPONENT ModalMuaGoi (load động qua fetch)
+  ═══════════════════════════════════════════════ */
+  function loadComponent(containerId, filePath, onReady) {
+    fetch(filePath)
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (html) {
+        var container = document.getElementById(containerId);
+        if (!container) return;
+        var tpl = document.createElement('template');
+        tpl.innerHTML = html;
+        var scriptNodes = Array.prototype.slice.call(tpl.content.querySelectorAll('script'));
+        scriptNodes.forEach(function (s) { s.parentNode.removeChild(s); });
+        container.innerHTML = '';
+        container.appendChild(tpl.content);
+        scriptNodes.forEach(function (oldScript) {
+          var newScript = document.createElement('script');
+          for (var i = 0; i < oldScript.attributes.length; i++) {
+            var attr = oldScript.attributes[i];
+            newScript.setAttribute(attr.name, attr.value);
+          }
+          newScript.text = oldScript.textContent + '\n//# sourceURL=' + filePath;
+          document.body.appendChild(newScript);
+        });
+        if (typeof onReady === 'function') setTimeout(onReady, 100);
+        console.log('✅ Đã load: ' + filePath);
+      })
+      .catch(function (err) {
+        console.error('❌ Không load được ' + filePath + ':', err);
+        var container = document.getElementById(containerId);
+        if (container) {
+          container.innerHTML = '<div style="padding:20px;background:#fee2e2;border-radius:10px;color:#991b1b;font-size:13px;">❌ Không load được: ' + filePath + '<br>' + err.message + '</div>';
+        }
+      });
+  }
+
+  function loadModalMuaGoi() {
+    if (window.__dvMuaGoiLoaded || window.__dvMuaGoiLoading) return;
+    window.__dvMuaGoiLoading = true;
+    loadComponent('modalMuaGoiContainer', '../Component/ModalMuaGoi.html', function () {
+      window.__dvMuaGoiLoading = false;
+      if (typeof window.openModalMuaGoi === 'function') {
+        window.__dvMuaGoiLoaded = true;
+        console.log('✅ ModalMuaGoi sẵn sàng');
+      }
+    });
+  }
+
+  loadModalMuaGoi();
 </script>
 
 </body>

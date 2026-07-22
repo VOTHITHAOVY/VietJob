@@ -7,6 +7,8 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script id="tailwind-config">
   tailwind.config = {
     darkMode: "class",
@@ -62,6 +64,37 @@
   .service-card { border-left: 4px solid #500088; }
   .service-card.warning { border-left-color: #f97316; }
   .service-card.expired { border-left-color: #cfc2d4; }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: #1e1a22; color: white; padding: 11px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px;
+    z-index: 9999; opacity: 0; transition: all .3s; pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2); white-space: nowrap; font-family: 'Manrope', sans-serif;
+  }
+
+  /* Expand/collapse rows & cards */
+  .hidden-row { display: none !important; }
+  @keyframes rowFadeIn { from { opacity:0; transform: translateY(-6px); } to { opacity:1; transform: translateY(0); } }
+  .row-fade-in { animation: rowFadeIn 0.25s ease; }
+
+  /* Invoice modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(30,26,34,0.5); backdrop-filter: blur(3px);
+    z-index: 500; display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; transition: all 0.2s ease; padding: 16px;
+  }
+  .modal-overlay.active { opacity: 1; visibility: visible; }
+  .invoice-container {
+    background: #fff; border-radius: 20px; width: 620px; max-width: 100%;
+    max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 60px -10px rgba(0,0,0,0.3);
+    transform: scale(0.96); transition: transform 0.2s ease;
+  }
+  .modal-overlay.active .invoice-container { transform: scale(1); }
+  .inv-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 13.5px; }
+  .inv-label { color: #7e7383; }
+  .inv-value { color: #1e1a22; font-weight: 600; text-align: right; }
 </style>
 </head>
 <body class="text-on-surface">
@@ -128,7 +161,8 @@
         <p class="font-body-sm text-body-sm text-white/80 mt-0.5">Gia hạn ngay để không làm gián đoạn quy trình tuyển dụng và giữ các ưu đãi hiện tại.</p>
       </div>
     </div>
-    <button class="shrink-0 px-6 py-2.5 rounded-full bg-white text-orange-600 font-label-md text-label-md hover:bg-orange-50 transition-colors shadow-sm whitespace-nowrap">
+    <button class="shrink-0 px-6 py-2.5 rounded-full bg-white text-orange-600 font-label-md text-label-md hover:bg-orange-50 transition-colors shadow-sm whitespace-nowrap"
+            onclick="openGiaHan('premium_noithanh')">
       Gia hạn ngay
     </button>
   </div>
@@ -137,8 +171,8 @@
   <div>
     <div class="flex items-center justify-between mb-4">
       <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Dịch vụ đang sử dụng</h3>
-      <button class="font-label-md text-label-md text-primary hover:underline flex items-center gap-1">
-        Xem tất cả <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+      <button id="btn-toggle-services" class="font-label-md text-label-md text-primary hover:underline flex items-center gap-1" onclick="toggleServices(this)">
+        <span class="toggle-label">Xem tất cả</span> <span class="material-symbols-outlined text-[16px] toggle-icon">chevron_right</span>
       </button>
     </div>
 
@@ -174,10 +208,12 @@
           </div>
           <!-- Actions -->
           <div class="flex items-center gap-2 shrink-0">
-            <button class="px-5 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary/90 transition-colors shadow-sm">
+            <button class="px-5 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary/90 transition-colors shadow-sm"
+                    onclick="openGiaHan('premium_noithanh')">
               Gia hạn
             </button>
-            <button class="px-5 py-2 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors">
+            <button class="px-5 py-2 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors"
+                    onclick="openNangCap('premium_noithanh')">
               Nâng cấp
             </button>
           </div>
@@ -214,10 +250,12 @@
           </div>
           <!-- Actions -->
           <div class="flex items-center gap-2 shrink-0">
-            <button class="px-5 py-2 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors">
+            <button class="px-5 py-2 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors"
+                    onclick="openGiaHan('ai_filter_plus')">
               Quản lý
             </button>
-            <button class="px-5 py-2 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors shadow-sm" style="background: linear-gradient(135deg,#500088,#7c3aed);">
+            <button class="px-5 py-2 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors shadow-sm" style="background: linear-gradient(135deg,#500088,#7c3aed);"
+                    onclick="openNangCap('ai_filter_plus')">
               Nâng cấp
             </button>
           </div>
@@ -250,10 +288,88 @@
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button class="px-5 py-2 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors">
+            <button class="px-5 py-2 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors"
+                    onclick="openGiaHan('quangba_thuonghieu')">
               Quản lý
             </button>
-            <button class="px-5 py-2 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors shadow-sm" style="background: linear-gradient(135deg,#500088,#7c3aed);">
+            <button class="px-5 py-2 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors shadow-sm" style="background: linear-gradient(135deg,#500088,#7c3aed);"
+                    onclick="openNangCap('quangba_thuonghieu')">
+              Nâng cấp
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service 4 (ẩn mặc định — "Xem tất cả" sẽ hiện) -->
+      <div class="service-card bg-surface rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] extra-service hidden-row">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style="background:#eef2ff;">
+            <span class="material-symbols-outlined fill text-[24px]" style="color:#4f46e5">sms</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <h4 class="font-label-lg text-label-lg font-bold text-on-surface">Gói SMS Thông báo ứng viên</h4>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background:#f0fdf4; color:#16a34a;">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span> Đang hoạt động
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-body-sm text-body-sm text-on-surface-variant mb-3">
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">calendar_today</span> Kích hoạt: 15/02/2024
+              </span>
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">event</span> Hết hạn: 15/08/2024
+              </span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: 65%"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button class="px-5 py-2 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors"
+                    onclick="openGiaHan('sms_thongbao')">
+              Quản lý
+            </button>
+            <button class="px-5 py-2 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors shadow-sm" style="background: linear-gradient(135deg,#500088,#7c3aed);"
+                    onclick="openNangCap('sms_thongbao')">
+              Nâng cấp
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service 5 (ẩn mặc định) -->
+      <div class="service-card bg-surface rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] extra-service hidden-row">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style="background:#f0fdf4;">
+            <span class="material-symbols-outlined fill text-[24px]" style="color:#16a34a">verified</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <h4 class="font-label-lg text-label-lg font-bold text-on-surface">Gói Xác thực Doanh nghiệp Premium</h4>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background:#f0fdf4; color:#16a34a;">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span> Đang hoạt động
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-body-sm text-body-sm text-on-surface-variant mb-3">
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">calendar_today</span> Kích hoạt: 01/01/2024
+              </span>
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">event</span> Hết hạn: 01/01/2025
+              </span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: 42%"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button class="px-5 py-2 rounded-full border-2 border-primary text-primary font-label-md text-label-md hover:bg-primary/5 transition-colors"
+                    onclick="openGiaHan('xacthuc_premium')">
+              Quản lý
+            </button>
+            <button class="px-5 py-2 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors shadow-sm" style="background: linear-gradient(135deg,#500088,#7c3aed);"
+                    onclick="openNangCap('xacthuc_premium')">
               Nâng cấp
             </button>
           </div>
@@ -294,7 +410,8 @@
           </p>
         </div>
 
-        <button class="w-full py-2.5 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors flex items-center justify-center gap-2 shadow-sm" style="background:#1e1a22;">
+        <button class="w-full py-2.5 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors flex items-center justify-center gap-2 shadow-sm" style="background:#1e1a22;"
+                onclick="openMuaGoi('timhoso')">
           <span class="material-symbols-outlined text-[18px]">shopping_cart</span> Mua lại ngay
         </button>
       </div>
@@ -323,13 +440,15 @@
           </p>
         </div>
 
-        <button class="w-full py-2.5 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors flex items-center justify-center gap-2 shadow-sm" style="background:#1e1a22;">
+        <button class="w-full py-2.5 rounded-full font-label-md text-label-md text-white hover:opacity-90 transition-colors flex items-center justify-center gap-2 shadow-sm" style="background:#1e1a22;"
+                onclick="openMuaGoi('cobangoi')">
           <span class="material-symbols-outlined text-[18px]">shopping_cart</span> Mua lại ngay
         </button>
       </div>
 
       <!-- Add service CTA -->
-      <div class="rounded-2xl p-5 flex flex-col items-center justify-center gap-3 border-2 border-dashed border-outline-variant cursor-pointer hover:border-primary hover:bg-primary-container/5 transition-all group min-h-[180px]">
+      <div class="rounded-2xl p-5 flex flex-col items-center justify-center gap-3 border-2 border-dashed border-outline-variant cursor-pointer hover:border-primary hover:bg-primary-container/5 transition-all group min-h-[180px]"
+           onclick="openMuaGoi('timhoso')">
         <div class="w-12 h-12 rounded-full bg-primary-container/10 flex items-center justify-center group-hover:bg-primary-container/20 transition-colors">
           <span class="material-symbols-outlined text-primary text-[24px]">add_circle</span>
         </div>
@@ -343,8 +462,8 @@
   <div>
     <div class="flex items-center justify-between mb-4">
       <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Lịch sử giao dịch</h3>
-      <button class="font-label-md text-label-md text-primary hover:underline flex items-center gap-1">
-        Tất cả <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+      <button id="btn-toggle-transactions" class="font-label-md text-label-md text-primary hover:underline flex items-center gap-1" onclick="toggleTransactions(this)">
+        <span class="toggle-label">Tất cả</span> <span class="material-symbols-outlined text-[16px] toggle-icon">chevron_right</span>
       </button>
     </div>
 
@@ -359,7 +478,7 @@
             <th class="py-3 px-5 font-label-sm text-label-sm text-on-surface-variant"></th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-outline-variant/20">
+        <tbody class="divide-y divide-outline-variant/20" id="transaction-body">
           <tr class="hover:bg-surface-container-low transition-colors">
             <td class="py-3 px-5">
               <div class="font-label-md text-label-md text-on-surface">Gói AI Filter & Matching Plus</div>
@@ -373,7 +492,7 @@
               </span>
             </td>
             <td class="py-3 px-5 text-right">
-              <button class="text-primary hover:underline font-label-sm text-label-sm flex items-center gap-1 ml-auto">
+              <button class="text-primary hover:underline font-label-sm text-label-sm flex items-center gap-1 ml-auto" onclick="openInvoice('inv_ai_filter')">
                 <span class="material-symbols-outlined text-[16px]">receipt_long</span> Hóa đơn
               </button>
             </td>
@@ -391,7 +510,7 @@
               </span>
             </td>
             <td class="py-3 px-5 text-right">
-              <button class="text-primary hover:underline font-label-sm text-label-sm flex items-center gap-1 ml-auto">
+              <button class="text-primary hover:underline font-label-sm text-label-sm flex items-center gap-1 ml-auto" onclick="openInvoice('inv_premium')">
                 <span class="material-symbols-outlined text-[16px]">receipt_long</span> Hóa đơn
               </button>
             </td>
@@ -409,7 +528,63 @@
               </span>
             </td>
             <td class="py-3 px-5 text-right">
-              <button class="text-primary hover:underline font-label-sm text-label-sm flex items-center gap-1 ml-auto">
+              <button class="text-primary hover:underline font-label-sm text-label-sm flex items-center gap-1 ml-auto" onclick="openInvoice('inv_timhoso')">
+                <span class="material-symbols-outlined text-[16px]">receipt_long</span> Hóa đơn
+              </button>
+            </td>
+          </tr>
+
+          <!-- Các giao dịch cũ hơn — ẩn mặc định, bấm "Tất cả" để xem -->
+          <tr class="hover:bg-surface-container-low transition-colors extra-txn hidden-row">
+            <td class="py-3 px-5">
+              <div class="font-label-md text-label-md text-on-surface">Gói Quảng bá Thương hiệu</div>
+              <div class="font-label-sm text-label-sm text-on-surface-variant">2 tháng</div>
+            </td>
+            <td class="py-3 px-5 font-body-sm text-body-sm text-on-surface-variant">01/05/2024</td>
+            <td class="py-3 px-5 font-label-md text-label-md font-bold text-on-surface">4.000.000đ</td>
+            <td class="py-3 px-5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold" style="background:#f0fdf4; color:#16a34a;">
+                <span class="material-symbols-outlined fill text-[12px]">check_circle</span> Thành công
+              </span>
+            </td>
+            <td class="py-3 px-5 text-right">
+              <button class="text-primary hover:underline font-label-sm text-label-sm flex items-center gap-1 ml-auto" onclick="openInvoice('inv_quangba')">
+                <span class="material-symbols-outlined text-[16px]">receipt_long</span> Hóa đơn
+              </button>
+            </td>
+          </tr>
+          <tr class="hover:bg-surface-container-low transition-colors extra-txn hidden-row">
+            <td class="py-3 px-5">
+              <div class="font-label-md text-label-md text-on-surface">Gói đăng tin Cơ Bản</div>
+              <div class="font-label-sm text-label-sm text-on-surface-variant">3 tháng</div>
+            </td>
+            <td class="py-3 px-5 font-body-sm text-body-sm text-on-surface-variant">01/03/2024</td>
+            <td class="py-3 px-5 font-label-md text-label-md font-bold text-on-surface">1.350.000đ</td>
+            <td class="py-3 px-5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface-variant text-on-surface-variant">
+                <span class="material-symbols-outlined text-[12px]">timer_off</span> Đã hết hạn
+              </span>
+            </td>
+            <td class="py-3 px-5 text-right">
+              <button class="text-primary hover:underline font-label-sm text-label-sm flex items-center gap-1 ml-auto" onclick="openInvoice('inv_cobangoi')">
+                <span class="material-symbols-outlined text-[16px]">receipt_long</span> Hóa đơn
+              </button>
+            </td>
+          </tr>
+          <tr class="hover:bg-surface-container-low transition-colors extra-txn hidden-row">
+            <td class="py-3 px-5">
+              <div class="font-label-md text-label-md text-on-surface">Gói SMS Thông báo ứng viên</div>
+              <div class="font-label-sm text-label-sm text-on-surface-variant">1 tháng</div>
+            </td>
+            <td class="py-3 px-5 font-body-sm text-body-sm text-on-surface-variant">15/02/2024</td>
+            <td class="py-3 px-5 font-label-md text-label-md font-bold text-on-surface">300.000đ</td>
+            <td class="py-3 px-5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold" style="background:#f0fdf4; color:#16a34a;">
+                <span class="material-symbols-outlined fill text-[12px]">check_circle</span> Thành công
+              </span>
+            </td>
+            <td class="py-3 px-5 text-right">
+              <button class="text-primary hover:underline font-label-sm text-label-sm flex items-center gap-1 ml-auto" onclick="openInvoice('inv_sms')">
                 <span class="material-symbols-outlined text-[16px]">receipt_long</span> Hóa đơn
               </button>
             </td>
@@ -420,6 +595,486 @@
   </div>
 
 </main>
+
+<!-- Container cho 3 Modal (load động từ Component) -->
+<div id="modalGiaHanContainer"></div>
+<div id="modalNangCapGoiContainer"></div>
+<div id="modalMuaGoiContainer"></div>
+
+<!-- ══ MODAL: HÓA ĐƠN THANH TOÁN ══ -->
+<div id="invoiceModal" class="modal-overlay">
+  <div class="invoice-container">
+    <div class="p-6 pb-4 flex items-start justify-between border-b border-outline-variant/20">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-primary-container/15 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-primary text-[22px]">receipt_long</span>
+        </div>
+        <div>
+          <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Hóa đơn thanh toán</h3>
+          <p class="font-label-sm text-label-sm text-on-surface-variant" id="inv-code">—</p>
+        </div>
+      </div>
+      <button class="w-9 h-9 rounded-full hover:bg-surface-variant flex items-center justify-center text-on-surface-variant transition-colors" onclick="closeInvoice()">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+
+    <div class="p-6" id="invoice-body">
+      <!-- rendered by JS -->
+    </div>
+
+    <div class="px-6 pb-6 flex gap-3">
+      <button class="flex-1 py-2.5 rounded-full border border-outline-variant text-on-surface-variant font-label-md text-label-md hover:bg-surface-variant transition-colors" onclick="closeInvoice()">Đóng</button>
+      <button class="flex-1 py-2.5 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary/90 transition-colors flex items-center justify-center gap-2" onclick="downloadInvoicePDF()">
+        <span class="material-symbols-outlined text-[18px]">download</span> Tải hóa đơn PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <span class="material-symbols-outlined" style="font-size:16px;" id="toast-icon">check_circle</span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+  /* ═══════════════════════════════════════════════
+     DỮ LIỆU DỊCH VỤ ĐANG DÙNG — dùng cho ModalGiaHan / ModalNangCapGoi
+  ═══════════════════════════════════════════════ */
+  var DICHVU_DATA = {
+    premium_noithanh: {
+      id: 'premium_noithanh', name: 'Tin tuyển dụng Premium (Vùng nội thành)',
+      remainingDays: 4, currentPrice: 1500000,
+      benefits: ['Hiển thị ưu tiên hàng đầu', 'AI Highlight từ khóa & Gợi ý', 'Lượt xem tăng gấp 3 lần', 'Không giới hạn lượt tìm hồ sơ'],
+      giaHanOptions: [
+        { months: 1,  label: 'Gia hạn 01 tháng', price: 1500000,  originalPrice: 1500000 },
+        { months: 6,  label: 'Gia hạn 06 tháng', price: 8100000,  originalPrice: 9000000, discountLabel: 'TIẾT KIỆM 10%' },
+        { months: 12, label: 'Gia hạn 12 tháng', price: 14400000, originalPrice: 18000000, discountLabel: 'TIẾT KIỆM 20%' }
+      ],
+      nangCapOptions: [
+        { name: 'Gói Pro', desc: 'Tăng tốc tuyển dụng với AI', extraPrice: 800000 },
+        { name: 'Gói Enterprise', desc: 'Giải pháp toàn diện cho doanh nghiệp', extraPrice: 2500000 }
+      ]
+    },
+    ai_filter_plus: {
+      id: 'ai_filter_plus', name: 'Gói AI Filter & Matching Plus',
+      remainingDays: 60, currentPrice: 1200000,
+      benefits: ['Lọc CV bằng AI đa tiêu chí', 'Xếp hạng ứng viên theo độ phù hợp', 'Báo cáo phân tích hàng tuần'],
+      giaHanOptions: [
+        { months: 1,  label: 'Gia hạn 01 tháng', price: 1200000,  originalPrice: 1200000 },
+        { months: 6,  label: 'Gia hạn 06 tháng', price: 6120000,  originalPrice: 7200000, discountLabel: 'TIẾT KIỆM 15%' },
+        { months: 12, label: 'Gia hạn 12 tháng', price: 11520000, originalPrice: 14400000, discountLabel: 'TIẾT KIỆM 20%' }
+      ],
+      nangCapOptions: [
+        { name: 'AI Enterprise', desc: 'Tùy chỉnh mô hình AI riêng cho doanh nghiệp', extraPrice: 3000000 }
+      ]
+    },
+    quangba_thuonghieu: {
+      id: 'quangba_thuonghieu', name: 'Gói Quảng bá Thương hiệu',
+      remainingDays: 20, currentPrice: 2000000,
+      benefits: ['Banner trang chủ vị trí vàng', 'Logo công ty nổi bật', 'Email marketing đến ứng viên'],
+      giaHanOptions: [
+        { months: 1,  label: 'Gia hạn 01 tháng', price: 2000000,  originalPrice: 2000000 },
+        { months: 6,  label: 'Gia hạn 06 tháng', price: 10200000, originalPrice: 12000000, discountLabel: 'TIẾT KIỆM 15%' },
+        { months: 12, label: 'Gia hạn 12 tháng', price: 19200000, originalPrice: 24000000, discountLabel: 'TIẾT KIỆM 20%' }
+      ],
+      nangCapOptions: [
+        { name: 'Combo Tất Cả Trong Một', desc: 'Gộp Quảng bá + AI Nâng Cao + Đăng tin', extraPrice: 1500000 }
+      ]
+    },
+    sms_thongbao: {
+      id: 'sms_thongbao', name: 'Gói SMS Thông báo ứng viên',
+      remainingDays: 90, currentPrice: 300000,
+      benefits: ['Gửi SMS tự động khi có ứng viên mới', 'Thông báo lịch phỏng vấn qua SMS', 'Báo cáo tỉ lệ đọc tin nhắn'],
+      giaHanOptions: [
+        { months: 1,  label: 'Gia hạn 01 tháng', price: 300000,  originalPrice: 300000 },
+        { months: 6,  label: 'Gia hạn 06 tháng', price: 1530000, originalPrice: 1800000, discountLabel: 'TIẾT KIỆM 15%' },
+        { months: 12, label: 'Gia hạn 12 tháng', price: 2880000, originalPrice: 3600000, discountLabel: 'TIẾT KIỆM 20%' }
+      ],
+      nangCapOptions: [
+        { name: 'SMS + Zalo ZNS', desc: 'Gộp thông báo qua cả SMS và Zalo', extraPrice: 400000 }
+      ]
+    },
+    xacthuc_premium: {
+      id: 'xacthuc_premium', name: 'Gói Xác thực Doanh nghiệp Premium',
+      remainingDays: 180, currentPrice: 5000000,
+      benefits: ['Huy hiệu doanh nghiệp đã xác thực', 'Ưu tiên hiển thị trong tìm kiếm', 'Hỗ trợ pháp lý đăng tin nhanh'],
+      giaHanOptions: [
+        { months: 1,  label: 'Gia hạn 01 tháng', price: 5000000,  originalPrice: 5000000 },
+        { months: 6,  label: 'Gia hạn 06 tháng', price: 25500000, originalPrice: 30000000, discountLabel: 'TIẾT KIỆM 15%' },
+        { months: 12, label: 'Gia hạn 12 tháng', price: 48000000, originalPrice: 60000000, discountLabel: 'TIẾT KIỆM 20%' }
+      ],
+      nangCapOptions: [
+        { name: 'Enterprise Verified+', desc: 'Xác thực nâng cao kèm hỗ trợ 24/7', extraPrice: 3500000 }
+      ]
+    }
+  };
+
+  var GOI_MUA_DATA = {
+    timhoso: {
+      id: 'timhoso', badge: 'Popular Choice', name: 'Tìm hồ sơ ứng viên (Tháng)', price: 2000000,
+      features: ['Unlimited candidate searches', 'AI-powered matching suggestions', 'Direct messaging', 'Detailed profile views'],
+      durations: [
+        { months: 1,  label: '1 tháng',  price: 2000000,  originalPrice: 2000000 },
+        { months: 3,  label: '3 tháng',  price: 5400000,  originalPrice: 6000000, discountLabel: '-10%' },
+        { months: 6,  label: '6 tháng',  price: 9600000,  originalPrice: 12000000, discountLabel: '-20%' },
+        { months: 12, label: '12 tháng', price: 16800000, originalPrice: 24000000, discountLabel: '-30%' }
+      ]
+    },
+    cobangoi: {
+      id: 'cobangoi', badge: 'Gói đăng tin', name: 'Gói đăng tin Cơ Bản', price: 500000,
+      features: ['3 tin đăng/tháng', 'Quản lý ứng viên cơ bản'],
+      durations: [
+        { months: 1, label: '1 tháng',  price: 500000,  originalPrice: 500000 },
+        { months: 3, label: '3 tháng',  price: 1350000, originalPrice: 1500000, discountLabel: '-10%' }
+      ]
+    }
+  };
+
+  /* ═══════════════════════════════════════════════
+     DỮ LIỆU HÓA ĐƠN — dùng cho Modal Hóa đơn
+  ═══════════════════════════════════════════════ */
+  var SELLER_INFO = {
+    name: 'CÔNG TY CỔ PHẦN VIECJOB',
+    taxCode: 'MST: 0109 876 543',
+    address: 'Tầng 12, Tòa nhà Innovation, 123 Nguyễn Huệ, Q.1, TP.HCM',
+    hotline: 'Hotline: 1900 6868 · support@viecjob.vn'
+  };
+  var BUYER_INFO = {
+    name: 'Công ty TNHH Công nghệ ABC',
+    taxCode: 'MST: 0312 345 678',
+    address: '45 Lê Lợi, Q.1, TP.HCM',
+    contact: 'Người đại diện: Nguyễn Văn A'
+  };
+
+  var INVOICE_DATA = {
+    inv_ai_filter: {
+      code: 'HD-2024060101', service: 'Gói AI Filter & Matching Plus', duration: '3 tháng',
+      date: '01/06/2024', amount: 3600000, status: 'success',
+      method: 'Chuyển khoản ngân hàng', txnCode: 'TX20240601AI3600'
+    },
+    inv_premium: {
+      code: 'HD-2024051201', service: 'Tin tuyển dụng Premium (Vùng nội thành)', duration: '1 tháng',
+      date: '12/05/2024', amount: 1500000, status: 'success',
+      method: 'Ví điện tử Momo', txnCode: 'TX20240512PM1500'
+    },
+    inv_timhoso: {
+      code: 'HD-2024042501', service: 'Tìm hồ sơ ứng viên (Tháng)', duration: '1 tháng',
+      date: '25/04/2024', amount: 800000, status: 'success',
+      method: 'Thẻ tín dụng Visa **** 4421', txnCode: 'TX20240425TH0800'
+    },
+    inv_quangba: {
+      code: 'HD-2024050101', service: 'Gói Quảng bá Thương hiệu', duration: '2 tháng',
+      date: '01/05/2024', amount: 4000000, status: 'success',
+      method: 'Chuyển khoản ngân hàng', txnCode: 'TX20240501QB4000'
+    },
+    inv_cobangoi: {
+      code: 'HD-2024030101', service: 'Gói đăng tin Cơ Bản', duration: '3 tháng',
+      date: '01/03/2024', amount: 1350000, status: 'success',
+      method: 'Ví điện tử ZaloPay', txnCode: 'TX20240301CB1350'
+    },
+    inv_sms: {
+      code: 'HD-2024021501', service: 'Gói SMS Thông báo ứng viên', duration: '1 tháng',
+      date: '15/02/2024', amount: 300000, status: 'success',
+      method: 'Thẻ tín dụng Visa **** 4421', txnCode: 'TX20240215SM0300'
+    }
+  };
+
+  var _currentInvoiceId = null;
+  var VAT_RATE = 0.08;
+
+  function formatVND(n) { return n.toLocaleString('vi-VN') + 'đ'; }
+
+  function openInvoice(invId) {
+    var inv = INVOICE_DATA[invId];
+    if (!inv) { showToast('Không tìm thấy hóa đơn', 'error', '#ba1a1a'); return; }
+    _currentInvoiceId = invId;
+
+    var pretax = Math.round(inv.amount / (1 + VAT_RATE));
+    var vat = inv.amount - pretax;
+
+    document.getElementById('inv-code').textContent = 'Mã hóa đơn: ' + inv.code;
+
+    document.getElementById('invoice-body').innerHTML = `
+      <div class="grid grid-cols-2 gap-4 mb-5">
+        <div class="bg-surface-container rounded-xl p-3.5">
+          <p class="font-label-sm text-label-sm text-on-surface-variant mb-1.5 font-bold">Bên bán</p>
+          <p class="font-label-md text-label-md font-bold text-on-surface leading-tight">${SELLER_INFO.name}</p>
+          <p class="text-[12px] text-on-surface-variant mt-1 leading-snug">${SELLER_INFO.taxCode}</p>
+          <p class="text-[12px] text-on-surface-variant leading-snug">${SELLER_INFO.address}</p>
+          <p class="text-[12px] text-on-surface-variant leading-snug">${SELLER_INFO.hotline}</p>
+        </div>
+        <div class="bg-surface-container rounded-xl p-3.5">
+          <p class="font-label-sm text-label-sm text-on-surface-variant mb-1.5 font-bold">Bên mua</p>
+          <p class="font-label-md text-label-md font-bold text-on-surface leading-tight">${BUYER_INFO.name}</p>
+          <p class="text-[12px] text-on-surface-variant mt-1 leading-snug">${BUYER_INFO.taxCode}</p>
+          <p class="text-[12px] text-on-surface-variant leading-snug">${BUYER_INFO.address}</p>
+          <p class="text-[12px] text-on-surface-variant leading-snug">${BUYER_INFO.contact}</p>
+        </div>
+      </div>
+
+      <div class="border border-outline-variant/30 rounded-xl overflow-hidden mb-5">
+        <table class="w-full text-left">
+          <thead class="bg-surface-container/60">
+            <tr>
+              <th class="py-2.5 px-3.5 text-[12px] font-bold text-on-surface-variant">Dịch vụ</th>
+              <th class="py-2.5 px-3.5 text-[12px] font-bold text-on-surface-variant">Thời hạn</th>
+              <th class="py-2.5 px-3.5 text-[12px] font-bold text-on-surface-variant text-right">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-outline-variant/20">
+              <td class="py-3 px-3.5 text-[13.5px] font-semibold text-on-surface">${inv.service}</td>
+              <td class="py-3 px-3.5 text-[13.5px] text-on-surface-variant">${inv.duration}</td>
+              <td class="py-3 px-3.5 text-[13.5px] font-semibold text-on-surface text-right">${formatVND(inv.amount)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bg-surface-container rounded-xl p-4 mb-5">
+        <div class="inv-row"><span class="inv-label">Tạm tính (trước thuế)</span><span class="inv-value">${formatVND(pretax)}</span></div>
+        <div class="inv-row"><span class="inv-label">Thuế GTGT (8%)</span><span class="inv-value">${formatVND(vat)}</span></div>
+        <div class="inv-row" style="border-top:1px solid #e9dfeb; margin-top:6px; padding-top:10px;">
+          <span class="font-label-md text-label-md font-bold text-on-surface">Tổng cộng</span>
+          <span class="text-[20px] font-extrabold text-primary">${formatVND(inv.amount)}</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <p class="font-label-sm text-label-sm text-on-surface-variant mb-0.5">Ngày thanh toán</p>
+          <p class="text-[13.5px] font-semibold text-on-surface">${inv.date}</p>
+        </div>
+        <div>
+          <p class="font-label-sm text-label-sm text-on-surface-variant mb-0.5">Trạng thái</p>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold" style="background:#f0fdf4; color:#16a34a;">
+            <span class="material-symbols-outlined fill text-[12px]">check_circle</span> Đã thanh toán
+          </span>
+        </div>
+        <div>
+          <p class="font-label-sm text-label-sm text-on-surface-variant mb-0.5">Phương thức thanh toán</p>
+          <p class="text-[13.5px] font-semibold text-on-surface">${inv.method}</p>
+        </div>
+        <div>
+          <p class="font-label-sm text-label-sm text-on-surface-variant mb-0.5">Mã giao dịch</p>
+          <p class="text-[13.5px] font-semibold text-on-surface">${inv.txnCode}</p>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('invoiceModal').classList.add('active');
+  }
+
+  function closeInvoice() {
+    document.getElementById('invoiceModal').classList.remove('active');
+    _currentInvoiceId = null;
+  }
+  document.getElementById('invoiceModal').addEventListener('click', function (e) {
+    if (e.target === document.getElementById('invoiceModal')) closeInvoice();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeInvoice();
+  });
+
+  function downloadInvoicePDF() {
+    var inv = INVOICE_DATA[_currentInvoiceId];
+    if (!inv) return;
+    try {
+      var pretax = Math.round(inv.amount / (1 + VAT_RATE));
+      var vat = inv.amount - pretax;
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ unit: 'pt' });
+
+      doc.setFontSize(16);
+      doc.text('HOA DON THANH TOAN', 40, 45);
+      doc.setFontSize(10);
+      doc.setTextColor(120, 120, 120);
+      doc.text('Ma hoa don: ' + inv.code, 40, 62);
+
+      doc.setFontSize(10);
+      doc.setTextColor(30, 26, 34);
+      doc.text('Ben ban: ' + SELLER_INFO.name, 40, 90);
+      doc.text(SELLER_INFO.taxCode, 40, 104);
+      doc.text(SELLER_INFO.address, 40, 118);
+
+      doc.text('Ben mua: ' + BUYER_INFO.name, 320, 90);
+      doc.text(BUYER_INFO.taxCode, 320, 104);
+      doc.text(BUYER_INFO.address, 320, 118);
+
+      doc.autoTable({
+        startY: 145,
+        head: [['Dich vu', 'Thoi han', 'Thanh tien']],
+        body: [[inv.service, inv.duration, inv.amount.toLocaleString('vi-VN') + ' d']],
+        styles: { font: 'helvetica', fontSize: 10, cellPadding: 8 },
+        headStyles: { fillColor: [80, 0, 136], textColor: 255, fontStyle: 'bold' },
+        columnStyles: { 2: { halign: 'right' } }
+      });
+
+      var y = doc.lastAutoTable.finalY + 20;
+      doc.setFontSize(10);
+      doc.text('Tam tinh (truoc thue): ' + pretax.toLocaleString('vi-VN') + ' d', 350, y);
+      doc.text('Thue GTGT (8%): ' + vat.toLocaleString('vi-VN') + ' d', 350, y + 16);
+      doc.setFontSize(13);
+      doc.setTextColor(80, 0, 136);
+      doc.text('Tong cong: ' + inv.amount.toLocaleString('vi-VN') + ' d', 350, y + 38);
+
+      doc.setFontSize(10);
+      doc.setTextColor(30, 26, 34);
+      doc.text('Ngay thanh toan: ' + inv.date, 40, y + 70);
+      doc.text('Phuong thuc: ' + inv.method, 40, y + 86);
+      doc.text('Ma giao dich: ' + inv.txnCode, 40, y + 102);
+      doc.text('Trang thai: Da thanh toan', 40, y + 118);
+
+      doc.save(inv.code + '.pdf');
+      showToast('Đã tải hóa đơn PDF thành công!', 'check_circle', '#16a34a');
+    } catch (err) {
+      console.error(err);
+      showToast('Có lỗi khi tạo PDF, vui lòng thử lại', 'error', '#ba1a1a');
+    }
+  }
+
+  /* ═══════════════════════════════════════════════
+     XEM TẤT CẢ — bung/thu gọn danh sách
+  ═══════════════════════════════════════════════ */
+  function toggleServices(btn) {
+    var extras = document.querySelectorAll('.extra-service');
+    var willShow = extras.length > 0 && extras[0].classList.contains('hidden-row');
+    extras.forEach(function (el) {
+      el.classList.toggle('hidden-row', !willShow);
+      if (willShow) el.classList.add('row-fade-in');
+    });
+    btn.querySelector('.toggle-label').textContent = willShow ? 'Thu gọn' : 'Xem tất cả';
+    btn.querySelector('.toggle-icon').textContent = willShow ? 'expand_less' : 'chevron_right';
+  }
+
+  function toggleTransactions(btn) {
+    var extras = document.querySelectorAll('.extra-txn');
+    var willShow = extras.length > 0 && extras[0].classList.contains('hidden-row');
+    extras.forEach(function (el) {
+      el.classList.toggle('hidden-row', !willShow);
+      if (willShow) el.classList.add('row-fade-in');
+    });
+    btn.querySelector('.toggle-label').textContent = willShow ? 'Thu gọn' : 'Tất cả';
+    btn.querySelector('.toggle-icon').textContent = willShow ? 'expand_less' : 'chevron_right';
+  }
+
+  function openGiaHan(svcId) {
+    if (typeof window.openModalGiaHan !== 'function') {
+      showToast('Form gia hạn đang tải, thử lại...', 'hourglass_top', '#7e7383');
+      return;
+    }
+    var svc = DICHVU_DATA[svcId];
+    if (!svc) return;
+    window.openModalGiaHan({ id: svc.id, name: svc.name, remainingDays: svc.remainingDays, options: svc.giaHanOptions });
+  }
+
+  function openNangCap(svcId) {
+    if (typeof window.openModalNangCapGoi !== 'function') {
+      showToast('Form nâng cấp đang tải, thử lại...', 'hourglass_top', '#7e7383');
+      return;
+    }
+    var svc = DICHVU_DATA[svcId];
+    if (!svc) return;
+    window.openModalNangCapGoi({
+      id: svc.id, currentName: svc.name, remainingDays: svc.remainingDays,
+      currentPrice: svc.currentPrice, benefits: svc.benefits, options: svc.nangCapOptions
+    });
+  }
+
+  function openMuaGoi(goiId) {
+    if (typeof window.openModalMuaGoi !== 'function') {
+      showToast('Form mua gói đang tải, thử lại...', 'hourglass_top', '#7e7383');
+      return;
+    }
+    var data = GOI_MUA_DATA[goiId];
+    if (!data) return;
+    window.openModalMuaGoi(data);
+  }
+
+  window.addEventListener('giaHanThanhCong', function (e) {
+    var d = e.detail;
+    showToast('Đã gia hạn "' + d.serviceName + '" (' + d.durationLabel + ') — ' + d.total.toLocaleString('vi-VN') + 'đ', 'check_circle', '#16a34a');
+  });
+  window.addEventListener('nangCapThanhCong', function (e) {
+    var d = e.detail;
+    showToast('Đã nâng cấp "' + d.fromPlan + '" lên "' + d.toPlan + '" — +' + d.total.toLocaleString('vi-VN') + 'đ', 'check_circle', '#16a34a');
+  });
+  window.addEventListener('muaGoiThanhCong', function (e) {
+    var d = e.detail;
+    showToast('Đã mua "' + d.planName + '" (' + d.durationLabel + ') — ' + d.total.toLocaleString('vi-VN') + 'đ', 'check_circle', '#16a34a');
+  });
+
+  function showToast(msg, icon, color) {
+    icon = icon || 'check_circle';
+    color = color || '#4ade80';
+    var t = document.getElementById('toast');
+    document.getElementById('toast-icon').textContent = icon;
+    document.getElementById('toast-icon').style.color = color;
+    document.getElementById('toast-msg').textContent = msg;
+    t.style.opacity = '1';
+    t.style.transform = 'translateX(-50%) translateY(0)';
+    clearTimeout(t._t);
+    t._t = setTimeout(function () {
+      t.style.opacity = '0';
+      t.style.transform = 'translateX(-50%) translateY(16px)';
+    }, 3000);
+  }
+  window.showToast = showToast;
+
+  /* ═══════════════════════════════════════════════
+     LOAD COMPONENT (load động qua fetch, giống DSUV.html)
+  ═══════════════════════════════════════════════ */
+  function loadComponent(containerId, filePath, onReady) {
+    fetch(filePath)
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (html) {
+        var container = document.getElementById(containerId);
+        if (!container) return;
+        var tpl = document.createElement('template');
+        tpl.innerHTML = html;
+        var scriptNodes = Array.prototype.slice.call(tpl.content.querySelectorAll('script'));
+        scriptNodes.forEach(function (s) { s.parentNode.removeChild(s); });
+        container.innerHTML = '';
+        container.appendChild(tpl.content);
+        scriptNodes.forEach(function (oldScript) {
+          var newScript = document.createElement('script');
+          for (var i = 0; i < oldScript.attributes.length; i++) {
+            var attr = oldScript.attributes[i];
+            newScript.setAttribute(attr.name, attr.value);
+          }
+          newScript.text = oldScript.textContent + '\n//# sourceURL=' + filePath;
+          document.body.appendChild(newScript);
+        });
+        if (typeof onReady === 'function') setTimeout(onReady, 100);
+        console.log('✅ Đã load: ' + filePath);
+      })
+      .catch(function (err) {
+        console.error('❌ Không load được ' + filePath + ':', err);
+        var container = document.getElementById(containerId);
+        if (container) {
+          container.innerHTML = '<div style="padding:20px;background:#fee2e2;border-radius:10px;color:#991b1b;font-size:13px;">❌ Không load được: ' + filePath + '<br>' + err.message + '</div>';
+        }
+      });
+  }
+
+  function loadOnce(flagLoaded, flagLoading, containerId, filePath, checkFn, label) {
+    if (window[flagLoaded] || window[flagLoading]) return;
+    window[flagLoading] = true;
+    loadComponent(containerId, filePath, function () {
+      window[flagLoading] = false;
+      if (typeof window[checkFn] === 'function') {
+        window[flagLoaded] = true;
+        console.log('✅ ' + label + ' sẵn sàng');
+      }
+    });
+  }
+
+  loadOnce('__qldvGiaHanLoaded', '__qldvGiaHanLoading', 'modalGiaHanContainer', '../Component/ModalGiaHan.html', 'openModalGiaHan', 'ModalGiaHan');
+  loadOnce('__qldvNangCapLoaded', '__qldvNangCapLoading', 'modalNangCapGoiContainer', '../Component/ModalNangCapGoi.html', 'openModalNangCapGoi', 'ModalNangCapGoi');
+  loadOnce('__qldvMuaGoiLoaded', '__qldvMuaGoiLoading', 'modalMuaGoiContainer', '../Component/ModalMuaGoi.html', 'openModalMuaGoi', 'ModalMuaGoi');
+</script>
 
 </body>
 </html>

@@ -1,0 +1,231 @@
+<!-- ModalNangCapGoi.html -->
+<!-- Cách dùng:
+     1. loadComponent('modalNangCapGoiContainer', '../Component/ModalNangCapGoi.html', onReady)
+     2. window.openModalNangCapGoi(serviceData) để mở modal
+     3. Lắng nghe event "nangCapThanhCong" trên window để nhận dữ liệu đơn hàng
+
+     serviceData = {
+       id, currentName, remainingDays, currentPrice, benefits: string[],
+       options: [{ name, desc, extraPrice }]
+     }
+-->
+
+<div id="modal-nang-cap-goi"
+     class="fixed inset-0 z-[300] flex items-center justify-center p-4 hidden"
+     role="dialog" aria-modal="true" aria-labelledby="mnc-title">
+
+  <div id="mnc-backdrop"
+       class="absolute inset-0 bg-on-surface/30 backdrop-blur-sm transition-opacity duration-300 opacity-0"
+       onclick="closeModalNangCapGoi()"></div>
+
+  <div id="mnc-card"
+       class="relative w-full max-w-2xl max-h-[90vh] bg-surface-container-lowest rounded-2xl elevation-1
+              flex flex-col transition-all duration-300 scale-95 opacity-0 overflow-hidden">
+
+    <div class="flex items-center justify-between px-6 pt-6 pb-4 shrink-0 border-b border-outline-variant/60">
+      <h3 id="mnc-title" class="font-headline-sm text-headline-sm text-on-surface font-bold flex items-center gap-2">
+        <span class="w-9 h-9 rounded-full bg-primary-container/20 flex items-center justify-center">
+          <span class="material-symbols-outlined text-primary text-[18px]">arrow_circle_up</span>
+        </span>
+        Nâng cấp dịch vụ
+      </h3>
+      <button onclick="closeModalNangCapGoi()"
+              class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center
+                     text-on-surface-variant hover:bg-surface-variant transition-colors">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+
+    <div class="flex-1 min-h-0 overflow-y-auto px-6 py-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <div>
+          <div class="flex items-center justify-between gap-3 bg-surface-container/50 border border-outline-variant/60 rounded-xl px-4 py-3 mb-4">
+            <div class="min-w-0">
+              <p class="font-label-sm text-label-sm text-on-surface-variant">Gói hiện tại</p>
+              <p id="mnc-current-name" class="font-label-md text-label-md text-primary font-bold truncate"></p>
+            </div>
+            <span id="mnc-remaining-badge" class="shrink-0 bg-tertiary-fixed text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-1" style="color:#4e2d00;">
+              <span class="material-symbols-outlined text-[13px]">timer</span><span id="mnc-remaining-text"></span>
+            </span>
+          </div>
+
+          <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wide mb-2">Chọn gói nâng cấp mới</p>
+          <div id="mnc-options" class="flex flex-col gap-2 mb-4"></div>
+
+          <div>
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Mã giảm giá (nếu có)</label>
+            <div class="flex gap-2">
+              <input id="mnc-voucher" type="text" placeholder="Nhập mã ưu đãi..."
+                     class="flex-1 bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3
+                            font-body-sm text-body-sm text-on-surface placeholder:text-outline
+                            focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+              <button onclick="applyVoucherNangCap()"
+                      class="px-4 rounded-lg bg-surface-variant text-on-surface-variant font-label-md text-label-md
+                             hover:bg-surface-container-high transition-colors shrink-0">Áp dụng</button>
+            </div>
+            <p id="mnc-voucher-msg" class="font-label-sm text-label-sm mt-1 hidden"></p>
+          </div>
+        </div>
+
+        <div>
+          <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wide mb-2">Chi tiết gói &amp; Thanh toán</p>
+          <div class="rounded-xl border border-outline-variant/60 p-4 bg-surface-container/40 mb-4">
+            <p class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wide mb-2">Quyền lợi nổi bật</p>
+            <div id="mnc-benefits" class="flex flex-col gap-1.5 mb-4"></div>
+
+            <div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant mb-1.5 pt-3 border-t border-outline-variant/50">
+              <span>Giá gốc</span><span id="mnc-sum-original" class="text-outline line-through"></span>
+            </div>
+            <div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant mb-1.5">
+              <span>Phí nâng cấp</span><span id="mnc-sum-extra" class="text-on-surface"></span>
+            </div>
+            <div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant mb-3">
+              <span>Giảm giá</span><span id="mnc-sum-discount" class="text-primary font-bold">- 0đ</span>
+            </div>
+            <div class="flex justify-between items-end pt-3 border-t border-outline-variant/60">
+              <span class="font-label-md text-label-md text-on-surface font-bold">Tổng cộng</span>
+              <div class="text-right">
+                <span id="mnc-sum-total" class="text-[22px] font-extrabold text-primary leading-none block"></span>
+                <span class="font-label-sm text-label-sm text-on-surface-variant">đã bao gồm VAT</span>
+              </div>
+            </div>
+          </div>
+          <p class="font-label-sm text-label-sm text-on-surface-variant flex items-start gap-1.5">
+            <span class="material-symbols-outlined text-[16px] shrink-0">verified_user</span>
+            Giao dịch được bảo mật và xử lý ngay lập tức.
+          </p>
+        </div>
+
+      </div>
+      <p id="mnc-error" class="text-error font-label-sm text-label-sm hidden mt-3">Vui lòng chọn gói nâng cấp.</p>
+    </div>
+
+    <div class="px-6 py-4 shrink-0 border-t border-outline-variant/60 flex justify-end gap-3">
+      <button type="button" onclick="closeModalNangCapGoi()"
+              class="px-5 py-2.5 rounded-full border border-outline-variant text-on-surface-variant
+                     font-label-md text-label-md hover:bg-surface-variant transition-all">Hủy</button>
+      <button type="button" onclick="submitModalNangCapGoi()"
+              class="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-md text-label-md
+                     hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98]">Xác nhận nâng cấp</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var _service = null;
+  var _selectedIdx = -1;
+  var _voucherPercent = 0;
+
+  function fmt(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
+  function currentOpt() { return (_service && _selectedIdx >= 0) ? _service.options[_selectedIdx] : null; }
+
+  function renderBenefits() {
+    var html = '';
+    (_service.benefits || []).forEach(function (b) {
+      html += '<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface">' +
+              '<span class="material-symbols-outlined text-primary text-[16px]">check_circle</span>' + b + '</div>';
+    });
+    document.getElementById('mnc-benefits').innerHTML = html;
+  }
+
+  function renderOptions() {
+    var html = '';
+    (_service.options || []).forEach(function (o, i) {
+      var active = i === _selectedIdx;
+      html += '<button type="button" onclick="selectNangCapOption(' + i + ')" ' +
+              'class="flex items-center justify-between text-left rounded-xl border-2 px-4 py-3 transition-colors ' +
+              (active ? 'border-primary bg-primary/5' : 'border-outline-variant hover:border-primary/50') + '">';
+      html += '<span><span class="block font-label-md text-label-md text-on-surface font-bold">' + o.name + '</span>';
+      html += '<span class="block font-label-sm text-label-sm text-on-surface-variant">' + (o.desc || '') + '</span></span>';
+      html += '<span class="font-label-md text-label-md text-primary font-bold shrink-0">+' + fmt(o.extraPrice) + '</span>';
+      html += '</button>';
+    });
+    document.getElementById('mnc-options').innerHTML = html;
+  }
+
+  function renderSummary() {
+    var o = currentOpt();
+    var original = _service.currentPrice || 0;
+    var extra = o ? o.extraPrice : 0;
+    var discount = Math.round(extra * _voucherPercent / 100);
+    document.getElementById('mnc-sum-original').textContent = fmt(original);
+    document.getElementById('mnc-sum-extra').textContent = fmt(extra);
+    document.getElementById('mnc-sum-discount').textContent = '- ' + fmt(discount);
+    document.getElementById('mnc-sum-total').textContent = fmt(extra - discount);
+  }
+
+  window.selectNangCapOption = function (i) { _selectedIdx = i; renderOptions(); renderSummary(); };
+
+  window.applyVoucherNangCap = function () {
+    var code = document.getElementById('mnc-voucher').value.trim().toUpperCase();
+    var msg = document.getElementById('mnc-voucher-msg');
+    if (code === 'VIECJOB30') {
+      _voucherPercent = 30;
+      msg.textContent = '✓ Áp dụng thành công: giảm 30%';
+      msg.className = 'font-label-sm text-label-sm mt-1 text-primary font-bold';
+    } else if (code === '') {
+      _voucherPercent = 0; msg.classList.add('hidden'); renderSummary(); return;
+    } else {
+      _voucherPercent = 0;
+      msg.textContent = 'Mã giảm giá không hợp lệ';
+      msg.className = 'font-label-sm text-label-sm mt-1 text-error font-bold';
+    }
+    msg.classList.remove('hidden');
+    renderSummary();
+  };
+
+  window.openModalNangCapGoi = function (serviceData) {
+    _service = serviceData;
+    _selectedIdx = (serviceData.options && serviceData.options.length) ? 0 : -1;
+    _voucherPercent = 0;
+
+    document.getElementById('mnc-current-name').textContent = serviceData.currentName || '';
+    document.getElementById('mnc-remaining-text').textContent = 'Còn ' + (serviceData.remainingDays != null ? serviceData.remainingDays : '—') + ' ngày';
+    document.getElementById('mnc-voucher').value = '';
+    document.getElementById('mnc-voucher-msg').classList.add('hidden');
+    document.getElementById('mnc-error').classList.add('hidden');
+
+    renderBenefits();
+    renderOptions();
+    renderSummary();
+
+    var modal = document.getElementById('modal-nang-cap-goi');
+    var backdrop = document.getElementById('mnc-backdrop');
+    var card = document.getElementById('mnc-card');
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function () {
+      backdrop.classList.add('opacity-100'); backdrop.classList.remove('opacity-0');
+      card.classList.add('scale-100', 'opacity-100'); card.classList.remove('scale-95', 'opacity-0');
+    });
+  };
+
+  window.closeModalNangCapGoi = function () {
+    var modal = document.getElementById('modal-nang-cap-goi');
+    var backdrop = document.getElementById('mnc-backdrop');
+    var card = document.getElementById('mnc-card');
+    backdrop.classList.remove('opacity-100'); backdrop.classList.add('opacity-0');
+    card.classList.remove('scale-100', 'opacity-100'); card.classList.add('scale-95', 'opacity-0');
+    setTimeout(function () { modal.classList.add('hidden'); document.body.style.overflow = ''; }, 300);
+  };
+
+  window.submitModalNangCapGoi = function () {
+    var o = currentOpt();
+    if (!_service || !o) { document.getElementById('mnc-error').classList.remove('hidden'); return; }
+    document.getElementById('mnc-error').classList.add('hidden');
+    var discount = Math.round(o.extraPrice * _voucherPercent / 100);
+    var data = {
+      serviceId: _service.id, fromPlan: _service.currentName, toPlan: o.name,
+      extraPrice: o.extraPrice, discount: discount, total: o.extraPrice - discount,
+      upgradedAt: new Date().toISOString()
+    };
+    window.dispatchEvent(new CustomEvent('nangCapThanhCong', { detail: data }));
+    closeModalNangCapGoi();
+  };
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModalNangCapGoi(); });
+})();
+</script>

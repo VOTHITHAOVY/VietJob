@@ -1,0 +1,222 @@
+<!-- ModalGiaHan.html -->
+<!-- Cách dùng:
+     1. loadComponent('modalGiaHanContainer', '../Component/ModalGiaHan.html', onReady)
+     2. window.openModalGiaHan(serviceData) để mở modal
+     3. Lắng nghe event "giaHanThanhCong" trên window để nhận dữ liệu đơn hàng
+
+     serviceData = {
+       id, name, remainingDays,
+       options: [{ months, label, price, originalPrice, discountLabel }]
+     }
+-->
+
+<div id="modal-gia-han"
+     class="fixed inset-0 z-[300] flex items-center justify-center p-4 hidden"
+     role="dialog" aria-modal="true" aria-labelledby="mgh-title">
+
+  <div id="mgh-backdrop"
+       class="absolute inset-0 bg-on-surface/30 backdrop-blur-sm transition-opacity duration-300 opacity-0"
+       onclick="closeModalGiaHan()"></div>
+
+  <div id="mgh-card"
+       class="relative w-full max-w-2xl max-h-[90vh] bg-surface-container-lowest rounded-2xl elevation-1
+              flex flex-col transition-all duration-300 scale-95 opacity-0 overflow-hidden">
+
+    <div class="flex items-center justify-between px-6 pt-6 pb-4 shrink-0 border-b border-outline-variant/60">
+      <h3 id="mgh-title" class="font-headline-sm text-headline-sm text-on-surface font-bold flex items-center gap-2">
+        <span class="w-9 h-9 rounded-full bg-primary-container/20 flex items-center justify-center">
+          <span class="material-symbols-outlined text-primary text-[18px]">upgrade</span>
+        </span>
+        Gia hạn dịch vụ
+      </h3>
+      <button onclick="closeModalGiaHan()"
+              class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center
+                     text-on-surface-variant hover:bg-surface-variant transition-colors">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+
+    <div class="flex-1 min-h-0 overflow-y-auto px-6 py-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <div>
+          <div class="flex items-center justify-between gap-3 bg-surface-container/50 border border-outline-variant/60 rounded-xl px-4 py-3 mb-4">
+            <div class="min-w-0">
+              <p class="font-label-sm text-label-sm text-on-surface-variant">Gói hiện tại</p>
+              <p id="mgh-current-name" class="font-label-md text-label-md text-primary font-bold truncate"></p>
+            </div>
+            <span id="mgh-remaining-badge" class="shrink-0 bg-tertiary-fixed text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-1" style="color:#4e2d00;">
+              <span class="material-symbols-outlined text-[13px]">timer</span><span id="mgh-remaining-text"></span>
+            </span>
+          </div>
+
+          <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wide mb-2">Chọn thời hạn gia hạn</p>
+          <div id="mgh-options" class="flex flex-col gap-2 mb-4"></div>
+
+          <div>
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Mã giảm giá (nếu có)</label>
+            <div class="flex gap-2">
+              <input id="mgh-voucher" type="text" placeholder="Nhập mã ưu đãi..."
+                     class="flex-1 bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3
+                            font-body-sm text-body-sm text-on-surface placeholder:text-outline
+                            focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+              <button onclick="applyVoucherGiaHan()"
+                      class="px-4 rounded-lg bg-surface-variant text-on-surface-variant font-label-md text-label-md
+                             hover:bg-surface-container-high transition-colors shrink-0">Áp dụng</button>
+            </div>
+            <p id="mgh-voucher-msg" class="font-label-sm text-label-sm mt-1 hidden"></p>
+          </div>
+        </div>
+
+        <div>
+          <div class="rounded-xl border border-outline-variant/60 p-4 bg-surface-container/40 mb-4">
+            <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wide mb-3">Tóm tắt đơn hàng</p>
+            <div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant mb-1.5">
+              <span>Thời hạn gia hạn</span><span id="mgh-sum-duration" class="text-on-surface"></span>
+            </div>
+            <div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant mb-1.5">
+              <span>Đơn giá</span><span id="mgh-sum-price" class="text-on-surface"></span>
+            </div>
+            <div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant mb-3">
+              <span>Giảm giá</span><span id="mgh-sum-discount" class="text-primary font-bold">- 0đ</span>
+            </div>
+            <div class="flex justify-between items-end pt-3 border-t border-outline-variant/60">
+              <span class="font-label-md text-label-md text-on-surface font-bold">Tổng cộng</span>
+              <span id="mgh-sum-total" class="text-[22px] font-extrabold text-primary leading-none"></span>
+            </div>
+          </div>
+          <p class="font-label-sm text-label-sm text-on-surface-variant flex items-start gap-1.5">
+            <span class="material-symbols-outlined text-[16px] shrink-0">verified_user</span>
+            Giao dịch được bảo mật và xử lý ngay lập tức sau khi xác nhận.
+          </p>
+        </div>
+
+      </div>
+      <p id="mgh-error" class="text-error font-label-sm text-label-sm hidden mt-3">Vui lòng chọn thời hạn gia hạn.</p>
+    </div>
+
+    <div class="px-6 py-4 shrink-0 border-t border-outline-variant/60 flex justify-end gap-3">
+      <button type="button" onclick="closeModalGiaHan()"
+              class="px-5 py-2.5 rounded-full border border-outline-variant text-on-surface-variant
+                     font-label-md text-label-md hover:bg-surface-variant transition-all">Hủy</button>
+      <button type="button" onclick="submitModalGiaHan()"
+              class="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-md text-label-md
+                     hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98]">Xác nhận gia hạn</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var _service = null;
+  var _selectedIdx = 0;
+  var _voucherPercent = 0;
+
+  function fmt(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
+  function currentOpt() { return _service && _service.options ? _service.options[_selectedIdx] : null; }
+
+  function renderOptions() {
+    var html = '';
+    (_service.options || []).forEach(function (o, i) {
+      var active = i === _selectedIdx;
+      html += '<button type="button" onclick="selectGiaHanOption(' + i + ')" ' +
+              'class="relative flex items-center justify-between text-left rounded-xl border-2 px-4 py-3 transition-colors ' +
+              (active ? 'border-primary bg-primary/5' : 'border-outline-variant hover:border-primary/50') + '">';
+      html += '<span><span class="block font-label-md text-label-md text-on-surface font-bold">' + o.label + '</span>';
+      if (o.originalPrice && o.originalPrice > o.price) {
+        html += '<span class="block font-label-sm text-label-sm text-outline line-through">' + fmt(o.originalPrice) + '</span>';
+      }
+      html += '</span>';
+      html += '<span class="flex items-center gap-2">';
+      if (o.discountLabel) {
+        html += '<span class="bg-tertiary-fixed text-[10px] font-bold px-2 py-0.5 rounded-full" style="color:#4e2d00;">' + o.discountLabel + '</span>';
+      }
+      html += '<span class="font-label-md text-label-md text-primary font-bold">' + fmt(o.price) + '</span></span>';
+      html += '</button>';
+    });
+    document.getElementById('mgh-options').innerHTML = html;
+  }
+
+  function renderSummary() {
+    var o = currentOpt();
+    if (!o) return;
+    var discount = Math.round(o.price * _voucherPercent / 100);
+    document.getElementById('mgh-sum-duration').textContent = o.label;
+    document.getElementById('mgh-sum-price').textContent = fmt(o.originalPrice || o.price);
+    document.getElementById('mgh-sum-discount').textContent = '- ' + fmt(discount);
+    document.getElementById('mgh-sum-total').textContent = fmt(o.price - discount);
+  }
+
+  window.selectGiaHanOption = function (i) { _selectedIdx = i; renderOptions(); renderSummary(); };
+
+  window.applyVoucherGiaHan = function () {
+    var code = document.getElementById('mgh-voucher').value.trim().toUpperCase();
+    var msg = document.getElementById('mgh-voucher-msg');
+    if (code === 'VIECJOB30') {
+      _voucherPercent = 30;
+      msg.textContent = '✓ Áp dụng thành công: giảm 30%';
+      msg.className = 'font-label-sm text-label-sm mt-1 text-primary font-bold';
+    } else if (code === '') {
+      _voucherPercent = 0; msg.classList.add('hidden'); renderSummary(); return;
+    } else {
+      _voucherPercent = 0;
+      msg.textContent = 'Mã giảm giá không hợp lệ';
+      msg.className = 'font-label-sm text-label-sm mt-1 text-error font-bold';
+    }
+    msg.classList.remove('hidden');
+    renderSummary();
+  };
+
+  window.openModalGiaHan = function (serviceData) {
+    _service = serviceData;
+    _selectedIdx = 0;
+    _voucherPercent = 0;
+
+    document.getElementById('mgh-current-name').textContent = serviceData.name || '';
+    document.getElementById('mgh-remaining-text').textContent = 'Còn ' + (serviceData.remainingDays != null ? serviceData.remainingDays : '—') + ' ngày';
+    document.getElementById('mgh-voucher').value = '';
+    document.getElementById('mgh-voucher-msg').classList.add('hidden');
+    document.getElementById('mgh-error').classList.add('hidden');
+
+    renderOptions();
+    renderSummary();
+
+    var modal = document.getElementById('modal-gia-han');
+    var backdrop = document.getElementById('mgh-backdrop');
+    var card = document.getElementById('mgh-card');
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function () {
+      backdrop.classList.add('opacity-100'); backdrop.classList.remove('opacity-0');
+      card.classList.add('scale-100', 'opacity-100'); card.classList.remove('scale-95', 'opacity-0');
+    });
+  };
+
+  window.closeModalGiaHan = function () {
+    var modal = document.getElementById('modal-gia-han');
+    var backdrop = document.getElementById('mgh-backdrop');
+    var card = document.getElementById('mgh-card');
+    backdrop.classList.remove('opacity-100'); backdrop.classList.add('opacity-0');
+    card.classList.remove('scale-100', 'opacity-100'); card.classList.add('scale-95', 'opacity-0');
+    setTimeout(function () { modal.classList.add('hidden'); document.body.style.overflow = ''; }, 300);
+  };
+
+  window.submitModalGiaHan = function () {
+    var o = currentOpt();
+    if (!_service || !o) { document.getElementById('mgh-error').classList.remove('hidden'); return; }
+    document.getElementById('mgh-error').classList.add('hidden');
+    var discount = Math.round(o.price * _voucherPercent / 100);
+    var data = {
+      serviceId: _service.id, serviceName: _service.name,
+      months: o.months, durationLabel: o.label,
+      unitPrice: o.originalPrice || o.price, discount: discount,
+      total: o.price - discount, renewedAt: new Date().toISOString()
+    };
+    window.dispatchEvent(new CustomEvent('giaHanThanhCong', { detail: data }));
+    closeModalGiaHan();
+  };
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModalGiaHan(); });
+})();
+</script>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản lý CV — ViecJob Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:       #0e0e10;
+  --ink-2:     #4a4a52;
+  --ink-3:     #9898a6;
+  --ink-4:     #c8c8d4;
+  --rule:      #ebebf0;
+  --surface:   #ffffff;
+  --bg:        #f7f7f9;
+  --violet:    #5b21f5;
+  --violet-2:  #7c4dff;
+  --violet-bg: #f0ebff;
+  --violet-mid:#c4b0fa;
+  --green:     #16a34a;
+  --green-bg:  #dcfce7;
+  --amber:     #b45309;
+  --amber-bg:  #fef3c7;
+  --red:       #dc2626;
+  --red-bg:    #fee2e2;
+  --blue:      #1d4ed8;
+  --blue-bg:   #dbeafe;
+  --r:         8px;
+  --r-lg:      12px;
+  --fs-xs:     11px;
+  --fs-sm:     12.5px;
+  --fs-base:   13.5px;
+  --fs-md:     15px;
+  --fs-lg:     18px;
+  --fs-xl:     24px;
+  --fs-2xl:    32px;
+}
+html, body { margin: 0; padding: 0; }
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:var(--fs-base);line-height:1.5;-webkit-font-smoothing:antialiased;}
+
+.canvas{padding:28px 24px;}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.page-title{font-size:var(--fs-xl);font-weight:600;letter-spacing:-.03em;color:var(--ink);line-height:1.2;}
+.page-sub{font-size:var(--fs-sm);color:var(--ink-3);margin-top:4px;}
+
+.filter-bar{display:flex;gap:16px;margin-bottom:24px;align-items:flex-end;flex-wrap:wrap;}
+.filter-group{flex:1;min-width:160px;}
+.filter-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);margin-bottom:6px;display:block;}
+.filter-select,.filter-input{width:100%;padding:8px 12px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);font-size:var(--fs-sm);font-family:inherit;color:var(--ink);outline:none;}
+.filter-select:focus,.filter-input:focus{border-color:var(--violet-mid);}
+input[type="date"]{color-scheme:light;cursor:pointer;}
+input[type="date"]::-webkit-calendar-picker-indicator{opacity:.5;cursor:pointer;}
+
+.btn-outline{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);font-size:var(--fs-sm);font-weight:500;color:var(--ink-2);cursor:pointer;transition:all .12s;font-family:inherit;}
+.btn-outline:hover{background:var(--bg);border-color:var(--ink-4);}
+.btn-primary{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--violet);border:none;border-radius:var(--r);font-size:var(--fs-sm);font-weight:500;color:#fff;cursor:pointer;transition:background .12s;font-family:inherit;}
+.btn-primary:hover{background:var(--violet-2);}
+
+.data-table{width:100%;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-lg);overflow-x:auto;}
+.data-table table{width:100%;border-collapse:collapse;min-width:1000px;}
+.data-table th{padding:12px 16px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);border-bottom:1px solid var(--rule);background:var(--surface);}
+.data-table td{padding:12px 16px;border-bottom:1px solid var(--rule);font-size:var(--fs-sm);color:var(--ink-2);vertical-align:middle;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover{background:var(--bg);cursor:pointer;}
+.cv-cell{display:flex;align-items:center;gap:10px;}
+.cv-avatar{width:32px;height:32px;border-radius:50%;background:var(--violet-bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--violet);flex-shrink:0;object-fit:cover;}
+.cv-name{font-weight:500;color:var(--ink);}
+.cv-position{font-size:11px;color:var(--ink-3);margin-top:2px;}
+
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:500;}
+.status-badge svg{width:13px;height:13px;flex-shrink:0;}
+.status-pending{background:#faeeda;color:#633806;}
+.status-approved{background:#eaf3de;color:#27500a;}
+.status-rejected{background:#fcebeb;color:#791f1f;}
+
+.action-buttons{display:flex;gap:8px;justify-content:flex-end;}
+.action-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:4px 0;width:70px;border-radius:7px;font-size:11px;font-weight:500;cursor:pointer;background:transparent;transition:background .12s;font-family:inherit;border:1.5px solid;}
+.action-btn svg{width:13px;height:13px;flex-shrink:0;}
+.action-btn-view{border-color:#afa9ec;color:#3c3489;}
+.action-btn-view:hover{background:#eeedfe;}
+.action-btn-download{border-color:#85b7eb;color:#0c447c;}
+.action-btn-download:hover{background:#e6f1fb;}
+.action-btn-delete{border-color:#f09595;color:#791f1f;}
+.action-btn-delete:hover{background:#fcebeb;}
+
+.pagination{display:flex;align-items:center;justify-content:center;padding:14px 16px;border-top:1px solid var(--rule);}
+.pagination-controls{display:flex;gap:4px;align-items:center;}
+.pagination-btn{min-width:32px;height:32px;padding:0 6px;display:flex;align-items:center;justify-content:center;border-radius:7px;border:1.5px solid transparent;background:transparent;color:var(--ink-3);font-size:12px;font-weight:500;cursor:pointer;transition:all .12s;font-family:inherit;}
+.pagination-btn:hover{background:var(--bg);color:var(--ink);border-color:var(--rule);}
+.pagination-btn.active{background:#eeedfe;color:#3c3489;border-color:#afa9ec;font-weight:600;}
+.pagination-btn:disabled{opacity:.35;cursor:not-allowed;}
+
+/* Modal xem CV */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(3px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .2s ease;}
+.modal-overlay.active{opacity:1;visibility:visible;}
+.modal-container{background:white;border-radius:24px;width:780px;max-width:92%;max-height:85vh;overflow-y:auto;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);padding:28px 32px;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--rule);margin-bottom:20px;}
+.modal-header h3{font-size:20px;font-weight:700;color:var(--ink);}
+.modal-close{cursor:pointer;color:var(--ink-3);font-size:24px;line-height:1;}
+.modal-close:hover{color:var(--ink);}
+.modal-body .cv-preview-info{display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;margin-bottom:20px;}
+.modal-body .cv-preview-info label{font-size:11px;font-weight:600;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:4px;}
+.modal-body .cv-preview-info .value{font-size:14px;font-weight:500;color:var(--ink);}
+.modal-body .cv-preview-skill{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.modal-body .cv-preview-skill span{padding:4px 14px;background:var(--violet-bg);color:var(--violet);border-radius:20px;font-size:12px;font-weight:500;}
+.modal-footer{display:flex;gap:12px;justify-content:flex-end;padding-top:16px;border-top:1px solid var(--rule);margin-top:20px;}
+.modal-footer .btn-secondary{padding:10px 20px;background:transparent;border:1px solid var(--rule);border-radius:12px;font-weight:500;cursor:pointer;font-family:inherit;}
+.modal-footer .btn-secondary:hover{background:var(--bg);}
+.modal-footer .btn-primary{padding:10px 20px;background:var(--violet);border:none;border-radius:12px;color:white;font-weight:500;cursor:pointer;font-family:inherit;}
+.modal-footer .btn-primary:hover{background:var(--violet-2);}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- NỘI DUNG TRANG: Quản lý CV                        -->
+<!-- ═══════════════════════════════════════════════════ -->
+
+<main class="canvas">
+  <!-- Page Header -->
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Quản lý CV Ứng viên</h1>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:4px;">
+      <button class="btn-outline" id="exportReportBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Xuất báo cáo
+      </button>
+      <button class="btn-primary" id="uploadCvBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Tải CV lên
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <div style="display:flex;gap:12px;flex:1;align-items:flex-end;flex-wrap:wrap;">
+      <div class="filter-group">
+        <label class="filter-label">Trạng thái duyệt</label>
+        <select class="filter-select" id="statusFilter">
+          <option value="">Tất cả trạng thái</option>
+          <option value="pending">Chờ duyệt</option>
+          <option value="approved">Đã duyệt</option>
+          <option value="rejected">Từ chối</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Ngành nghề</label>
+        <select class="filter-select" id="industryFilter">
+          <option value="">Tất cả ngành nghề</option>
+          <option value="it">Công nghệ thông tin</option>
+          <option value="marketing">Marketing</option>
+          <option value="sales">Bán hàng</option>
+          <option value="design">Thiết kế</option>
+        </select>
+      </div>
+      <div class="filter-group" style="flex:2;">
+        <label class="filter-label">Ngày nộp</label>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input class="filter-input" type="date" id="dateFrom" style="flex:1;min-width:0;">
+          <span style="font-size:12px;color:var(--ink-3);flex-shrink:0;">—</span>
+          <input class="filter-input" type="date" id="dateTo" style="flex:1;min-width:0;">
+        </div>
+      </div>
+    </div>
+    <button class="btn-outline" id="clearFiltersBtn" style="align-self:flex-end;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      Xóa bộ lọc
+    </button>
+  </div>
+
+  <!-- Data Table -->
+  <div class="data-table">
+    <table>
+      <thead>
+        <tr>
+          <th>ỨNG VIÊN</th>
+          <th>VỊ TRÍ ỨNG TUYỂN</th>
+          <th style="text-align:center;">KINH NGHIỆM</th>
+          <th style="text-align:center;">NGÀY NỘP</th>
+          <th style="text-align:center;">TRẠNG THÁI</th>
+          <th style="text-align:center;">THAO TÁC</th>
+        </tr>
+      </thead>
+      <tbody id="cvTableBody"></tbody>
+    </table>
+    <div class="pagination">
+      <div class="pagination-controls" id="paginationControls"></div>
+    </div>
+  </div>
+
+  <div style="height:28px;"></div>
+</main>
+
+<!-- MODAL XEM CV -->
+<div id="cvModal" class="modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3>Chi tiết CV</h3>
+      <span class="modal-close" onclick="closeCvModal()">✕</span>
+    </div>
+    <div class="modal-body" id="cvModalBody">
+      <!-- Nội dung sẽ được render bằng JS -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeCvModal()">Đóng</button>
+      <button class="btn-primary" id="modalDownloadBtn">Tải CV xuống</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DỮ LIỆU CV MẪU
+// ============================================================
+const cvData = [
+  { id: 1, name: "Trần Lê Anh Khoa", email: "khoa.tran@email.com", position: "Senior Product Designer", experience: "5 năm", industry: "design", submitDate: "24/10/2024", status: "approved", avatar: "https://i.pinimg.com/736x/88/b0/4d/88b04d4c2246982c40e277fb357a45c2.jpg", skills: ["Figma", "Adobe XD", "UI/UX", "Design System"], phone: "0909 123 456" },
+  { id: 2, name: "Nguyễn Thị Khánh Vân", email: "khanhvan@email.com", position: "Frontend Developer (React)", experience: "3 năm", industry: "it", submitDate: "02/11/2024", status: "pending", avatar: "https://i.pinimg.com/736x/99/f8/1e/99f81ebf5bd5c8b7915acc045023e1b2.jpg", skills: ["React", "TypeScript", "Tailwind", "Next.js"], phone: "0909 234 567" },
+  { id: 3, name: "Lê Thị Bích Thảo", email: "thao.le@email.com", position: "Marketing Director", experience: "8 năm", industry: "marketing", submitDate: "15/09/2024", status: "rejected", avatar: "https://i.pinimg.com/736x/4d/0e/3c/4d0e3cae128fcb2120155ec1d02288ca.jpg", skills: ["SEO", "Content Strategy", "Branding", "Digital Marketing"], phone: "0909 345 678" },
+  { id: 4, name: "Nguyễn Minh", email: "minh.nguyen@email.com", position: "Project Manager (Agile)", experience: "6 năm", industry: "it", submitDate: "10/10/2024", status: "approved", avatar: "https://i.pinimg.com/736x/9b/07/53/9b07530a4b3d6c4ed90e7a5b3b3bbb1f.jpg", skills: ["Agile", "Scrum", "Jira", "Leadership"], phone: "0909 456 789" },
+  { id: 5, name: "Phạm Tuấn", email: "tuan.pham@email.com", position: "UI/UX Designer", experience: "4 năm", industry: "design", submitDate: "05/10/2024", status: "pending", avatar: "https://i.pinimg.com/736x/28/70/d0/2870d00d5dfc229d52520f45236cc530.jpg", skills: ["Figma", "Sketch", "Prototyping", "User Research"], phone: "0909 567 890" },
+  { id: 6, name: "Lý Hoàng", email: "hoang.ly@email.com", position: "DevOps Engineer", experience: "5 năm", industry: "it", submitDate: "01/10/2024", status: "approved", avatar: "https://i.pinimg.com/736x/62/e9/52/62e952aa883ee81755bef433b4b6a018.jpg", skills: ["Docker", "Kubernetes", "AWS", "CI/CD"], phone: "0909 678 901" },
+  { id: 7, name: "Trần Thanh Mai", email: "mai.tran@email.com", position: "Content Marketing", experience: "3 năm", industry: "marketing", submitDate: "28/10/2024", status: "pending", avatar: "", skills: ["Copywriting", "SEO", "Social Media", "Content Planning"], phone: "0909 789 012" },
+  { id: 8, name: "Vũ Thị Quỳnh", email: "quynh.vu@email.com", position: "Tester (QA)", experience: "4 năm", industry: "it", submitDate: "20/10/2024", status: "rejected", avatar: "", skills: ["Manual Testing", "Automation", "Selenium", "API Testing"], phone: "0909 890 123" },
+  { id: 9, name: "Đặng Hữu Phúc", email: "phuc.dang@email.com", position: "Backend Developer (Node.js)", experience: "5 năm", industry: "it", submitDate: "15/10/2024", status: "approved", avatar: "", skills: ["Node.js", "Express", "MongoDB", "REST API"], phone: "0909 901 234" },
+  { id: 10, name: "Ngô Thị Hằng", email: "hang.ngo@email.com", position: "Sales Executive", experience: "2 năm", industry: "sales", submitDate: "08/10/2024", status: "pending", avatar: "", skills: ["B2B Sales", "Negotiation", "CRM", "Cold Calling"], phone: "0909 012 345" },
+  { id: 11, name: "Phan Văn Thành", email: "thanh.phan@email.com", position: "Data Analyst", experience: "4 năm", industry: "it", submitDate: "01/11/2024", status: "pending", avatar: "", skills: ["SQL", "Python", "Power BI", "Tableau"], phone: "0909 123 456" },
+  { id: 12, name: "Hồ Thị Lan", email: "lan.ho@email.com", position: "Brand Manager", experience: "6 năm", industry: "marketing", submitDate: "29/10/2024", status: "approved", avatar: "", skills: ["Brand Strategy", "Marketing Campaign", "Research", "Team Lead"], phone: "0909 234 567" },
+];
+
+// ============================================================
+// BIẾN TOÀN CỤC
+// ============================================================
+let currentPage = 1;
+const itemsPerPage = 5;
+let currentCvData = [...cvData];
+let selectedCvId = null;
+
+// ============================================================
+// HÀM LỌC
+// ============================================================
+function getFilteredData() {
+  const status = document.getElementById('statusFilter').value;
+  const industry = document.getElementById('industryFilter').value;
+  const dateFrom = document.getElementById('dateFrom').value;
+  const dateTo = document.getElementById('dateTo').value;
+
+  return cvData.filter(cv => {
+    // Lọc theo trạng thái
+    if (status && cv.status !== status) return false;
+    // Lọc theo ngành
+    if (industry && cv.industry !== industry) return false;
+    // Lọc theo ngày
+    if (dateFrom) {
+      // Chuyển định dạng DD/MM/YYYY sang Date để so sánh
+      const parts = cv.submitDate.split('/');
+      const cvDate = new Date(parts[2], parts[1] - 1, parts[0]);
+      const fromDate = new Date(dateFrom);
+      if (cvDate < fromDate) return false;
+    }
+    if (dateTo) {
+      const parts = cv.submitDate.split('/');
+      const cvDate = new Date(parts[2], parts[1] - 1, parts[0]);
+      const toDate = new Date(dateTo);
+      if (cvDate > toDate) return false;
+    }
+    return true;
+  });
+}
+
+// ============================================================
+// RENDER BẢNG
+// ============================================================
+function renderTable() {
+  const filtered = getFilteredData();
+  currentCvData = filtered;
+  const totalPages = Math.ceil(filtered.length / itemsPerPage) || 1;
+  const start = (currentPage - 1) * itemsPerPage;
+  const paginated = filtered.slice(start, start + itemsPerPage);
+  const tbody = document.getElementById('cvTableBody');
+  tbody.innerHTML = '';
+
+  if (paginated.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:48px;color:var(--ink-3);">Không có dữ liệu</td></tr>';
+    document.getElementById('paginationControls').innerHTML = '';
+    return;
+  }
+
+  paginated.forEach(cv => {
+    let statusHtml = '';
+    if (cv.status === 'pending') {
+      statusHtml = '<span class="status-badge status-pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Chờ duyệt</span>';
+    } else if (cv.status === 'approved') {
+      statusHtml = '<span class="status-badge status-approved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Đã duyệt</span>';
+    } else {
+      statusHtml = '<span class="status-badge status-rejected"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Từ chối</span>';
+    }
+
+    // Nếu không có avatar, dùng chữ cái đầu
+    const avatarHtml = cv.avatar 
+      ? `<img class="cv-avatar" src="${cv.avatar}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="">`
+      : `<div class="cv-avatar">${cv.name.charAt(0)}</div>`;
+
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>
+        <div class="cv-cell">
+          ${avatarHtml}
+          <div>
+            <div class="cv-name">${cv.name}</div>
+            <div class="cv-position">${cv.email}</div>
+          </div>
+        </div>
+      </td>
+      <td>${cv.position}</td>
+      <td style="text-align:center;">${cv.experience}</td>
+      <td style="text-align:center;">${cv.submitDate}</td>
+      <td style="text-align:center;">${statusHtml}</td>
+      <td style="text-align:center;">
+        <div class="action-buttons">
+          <button class="action-btn action-btn-view" onclick="event.stopPropagation();openCvModal(${cv.id})">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Xem
+          </button>
+          <button class="action-btn action-btn-download" onclick="event.stopPropagation();downloadCv(${cv.id})">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Tải
+          </button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(row);
+  });
+
+  // Render pagination
+  renderPagination(totalPages);
+}
+
+// ============================================================
+// RENDER PAGINATION
+// ============================================================
+function renderPagination(totalPages) {
+  const container = document.getElementById('paginationControls');
+  let html = `
+    <button class="pagination-btn" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>‹</button>
+  `;
+
+  // Hiển thị tối đa 5 trang
+  let startPage = Math.max(1, currentPage - 2);
+  let endPage = Math.min(totalPages, startPage + 4);
+  if (endPage - startPage < 4) {
+    startPage = Math.max(1, endPage - 4);
+  }
+
+  if (startPage > 1) {
+    html += `<button class="pagination-btn" onclick="changePage(1)">1</button>`;
+    if (startPage > 2) html += `<span style="color:var(--ink-3);padding:0 4px;">...</span>`;
+  }
+
+  for (let i = startPage; i <= endPage; i++) {
+    html += `<button class="pagination-btn ${currentPage === i ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+  }
+
+  if (endPage < totalPages) {
+    if (endPage < totalPages - 1) html += `<span style="color:var(--ink-3);padding:0 4px;">...</span>`;
+    html += `<button class="pagination-btn" onclick="changePage(${totalPages})">${totalPages}</button>`;
+  }
+
+  html += `
+    <button class="pagination-btn" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>›</button>
+  `;
+  container.innerHTML = html;
+}
+
+// ============================================================
+// CHUYỂN TRANG
+// ============================================================
+function changePage(page) {
+  const filtered = getFilteredData();
+  const totalPages = Math.ceil(filtered.length / itemsPerPage) || 1;
+  if (page < 1 || page > totalPages) return;
+  currentPage = page;
+  renderTable();
+}
+
+// ============================================================
+// MODAL XEM CV
+// ============================================================
+function openCvModal(id) {
+  const cv = cvData.find(item => item.id === id);
+  if (!cv) return;
+
+  selectedCvId = id;
+
+  const statusMap = {
+    pending: 'Chờ duyệt',
+    approved: 'Đã duyệt',
+    rejected: 'Đã từ chối'
+  };
+
+  const statusColor = {
+    pending: '#b45309',
+    approved: '#16a34a',
+    rejected: '#dc2626'
+  };
+
+  const modalBody = document.getElementById('cvModalBody');
+  modalBody.innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--rule);">
+      ${cv.avatar 
+        ? `<img src="${cv.avatar}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;" alt="">` 
+        : `<div style="width:64px;height:64px;border-radius:50%;background:var(--violet-bg);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--violet);">${cv.name.charAt(0)}</div>`
+      }
+      <div>
+        <h2 style="font-size:20px;font-weight:700;color:var(--ink);">${cv.name}</h2>
+        <p style="color:var(--ink-2);font-size:14px;">${cv.email} · ${cv.phone}</p>
+        <span style="display:inline-block;margin-top:4px;padding:2px 12px;border-radius:20px;font-size:12px;font-weight:600;background:${statusColor[cv.status]}20;color:${statusColor[cv.status]};">
+          ${statusMap[cv.status]}
+        </span>
+      </div>
+    </div>
+    <div class="cv-preview-info">
+      <div>
+        <label>Vị trí ứng tuyển</label>
+        <div class="value">${cv.position}</div>
+      </div>
+      <div>
+        <label>Kinh nghiệm</label>
+        <div class="value">${cv.experience}</div>
+      </div>
+      <div>
+        <label>Ngành nghề</label>
+        <div class="value">${cv.industry === 'it' ? 'Công nghệ thông tin' : cv.industry === 'marketing' ? 'Marketing' : cv.industry === 'sales' ? 'Bán hàng' : 'Thiết kế'}</div>
+      </div>
+      <div>
+        <label>Ngày nộp</label>
+        <div class="value">${cv.submitDate}</div>
+      </div>
+    </div>
+    <div>
+      <label style="font-size:11px;font-weight:600;text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:6px;">Kỹ năng</label>
+      <div class="cv-preview-skill">
+        ${cv.skills.map(s => `<span>${s}</span>`).join('')}
+      </div>
+    </div>
+    <div style="margin-top:16px;padding:12px;background:var(--bg);border-radius:12px;font-size:12px;color:var(--ink-3);">
+      📄 CV được nộp vào ngày ${cv.submitDate}
+    </div>
+  `;
+
+  document.getElementById('cvModal').classList.add('active');
+  document.getElementById('modalDownloadBtn').onclick = () => downloadCv(id);
+}
+
+function closeCvModal() {
+  document.getElementById('cvModal').classList.remove('active');
+  selectedCvId = null;
+}
+
+// Đóng modal khi click outside
+document.getElementById('cvModal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('cvModal')) closeCvModal();
+});
+
+// ============================================================
+// TẢI CV
+// ============================================================
+function downloadCv(id) {
+  const cv = cvData.find(item => item.id === id);
+  if (!cv) return;
+
+  // Giả lập tải file
+  alert(`📥 Đang tải CV của "${cv.name}" (${cv.position})`);
+
+  // Có thể mở modal thông báo hoặc tạo link tải file thực tế
+  // window.open(`/api/download-cv/${id}`, '_blank');
+}
+
+// ============================================================
+// XUẤT BÁO CÁO
+// ============================================================
+document.getElementById('exportReportBtn').addEventListener('click', () => {
+  const filtered = getFilteredData();
+  if (filtered.length === 0) {
+    alert('Không có dữ liệu để xuất!');
+    return;
+  }
+  
+  // Tạo CSV đơn giản
+  const headers = ['Họ tên', 'Email', 'Vị trí', 'Kinh nghiệm', 'Ngành', 'Ngày nộp', 'Trạng thái'];
+  const rows = filtered.map(cv => [
+    cv.name,
+    cv.email,
+    cv.position,
+    cv.experience,
+    cv.industry === 'it' ? 'Công nghệ thông tin' : cv.industry === 'marketing' ? 'Marketing' : cv.industry === 'sales' ? 'Bán hàng' : 'Thiết kế',
+    cv.submitDate,
+    cv.status === 'pending' ? 'Chờ duyệt' : cv.status === 'approved' ? 'Đã duyệt' : 'Đã từ chối'
+  ]);
+
+  let csv = headers.join(',') + '\n';
+  rows.forEach(row => {
+    csv += row.map(cell => `"${cell}"`).join(',') + '\n';
+  });
+
+  // Tải file CSV
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `bao_cao_cv_${new Date().toISOString().slice(0,10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+
+// ============================================================
+// TẢI CV LÊN
+// ============================================================
+document.getElementById('uploadCvBtn').addEventListener('click', () => {
+  // Tạo input file ẩn
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.pdf,.doc,.docx';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      alert(`📄 Đã chọn file: ${file.name}\nKích thước: ${(file.size / 1024).toFixed(0)} KB\n\n(Chức năng upload đang được phát triển)`);
+    }
+  };
+  input.click();
+});
+
+// ============================================================
+// SỰ KIỆN FILTER
+// ============================================================
+document.getElementById('statusFilter').addEventListener('change', () => { currentPage = 1; renderTable(); });
+document.getElementById('industryFilter').addEventListener('change', () => { currentPage = 1; renderTable(); });
+document.getElementById('dateFrom').addEventListener('change', () => { currentPage = 1; renderTable(); });
+document.getElementById('dateTo').addEventListener('change', () => { currentPage = 1; renderTable(); });
+
+// ============================================================
+// XÓA BỘ LỌC
+// ============================================================
+document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+  document.getElementById('statusFilter').value = '';
+  document.getElementById('industryFilter').value = '';
+  document.getElementById('dateFrom').value = '';
+  document.getElementById('dateTo').value = '';
+  currentPage = 1;
+  renderTable();
+});
+
+// ============================================================
+// KHỞI TẠO
+// ============================================================
+renderTable();
+</script>
+</body>
+</html>

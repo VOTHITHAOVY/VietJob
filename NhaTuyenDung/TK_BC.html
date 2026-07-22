@@ -7,6 +7,8 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script id="tailwind-config">
   tailwind.config = {
     darkMode: "class",
@@ -75,6 +77,21 @@
   tr.row-hidden { display: none; }
   tr.row-fade-out { animation: fadeRowOut 0.3s ease forwards; }
   @keyframes fadeRowOut { to { opacity: 0; transform: translateX(8px); } }
+
+  /* Custom day popover */
+  #custom-popover {
+    position: absolute; top: calc(100% + 8px); right: 0;
+    background: #fff; border: 1px solid #e9dfeb; border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(30,26,34,0.14); padding: 14px;
+    width: 220px; z-index: 60; display: none; animation: slideUp 0.15s ease;
+  }
+  #custom-popover.open { display: block; }
+  #custom-days-input {
+    width: 100%; border: 1px solid #cfc2d4; border-radius: 10px;
+    padding: 8px 10px; font-family: Manrope, sans-serif; font-size: 14px;
+    outline: none;
+  }
+  #custom-days-input:focus { border-color: #500088; box-shadow: 0 0 0 2px rgba(80,0,136,0.12); }
 </style>
 </head>
 <body class="bg-surface text-on-surface font-sans antialiased">
@@ -88,13 +105,21 @@
       <p class="text-[18px] leading-[28px] text-on-surface-variant mt-1">Tổng quan hoạt động tuyển dụng của doanh nghiệp.</p>
     </div>
     <!-- Time Filter Toggle -->
-    <div class="flex p-1 bg-surface-container rounded-full border border-outline-variant/30 shadow-sm" id="time-filter">
-      <button class="px-4 py-1.5 rounded-full text-[14px] font-medium text-on-surface-variant hover:text-on-surface transition-colors time-btn" data-period="7" onclick="setTimePeriod(this, '7 ngày gần nhất')">7 ngày</button>
-      <button class="px-4 py-1.5 rounded-full text-[14px] font-medium bg-primary text-on-primary shadow-sm transition-colors time-btn active" data-period="30" onclick="setTimePeriod(this, '30 ngày gần nhất')">30 ngày</button>
-      <button class="px-4 py-1.5 rounded-full text-[14px] font-medium text-on-surface-variant hover:text-on-surface transition-colors time-btn" data-period="90" onclick="setTimePeriod(this, '3 tháng gần nhất')">3 tháng</button>
-      <button class="px-4 py-1.5 rounded-full text-[14px] font-medium text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1 time-btn" data-period="custom" onclick="showToast('Tính năng lọc tùy chỉnh đang phát triển...', 'construction')">
-        Tùy chỉnh <span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
-      </button>
+    <div class="relative">
+      <div class="flex p-1 bg-surface-container rounded-full border border-outline-variant/30 shadow-sm" id="time-filter">
+        <button class="px-4 py-1.5 rounded-full text-[14px] font-medium text-on-surface-variant hover:text-on-surface transition-colors time-btn" data-period="today" onclick="setTimePeriod(this)">Hôm nay</button>
+        <button class="px-4 py-1.5 rounded-full text-[14px] font-medium text-on-surface-variant hover:text-on-surface transition-colors time-btn" data-period="7" onclick="setTimePeriod(this)">7 ngày</button>
+        <button class="px-4 py-1.5 rounded-full text-[14px] font-medium bg-primary text-on-primary shadow-sm transition-colors time-btn active" data-period="30" onclick="setTimePeriod(this)">30 ngày</button>
+        <button class="px-4 py-1.5 rounded-full text-[14px] font-medium text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1 time-btn" data-period="custom" id="custom-btn" onclick="toggleCustomPopover(event)">
+          <span id="custom-btn-label">Tùy chỉnh</span> <span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
+        </button>
+      </div>
+      <!-- Custom days popover -->
+      <div id="custom-popover">
+        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1.5">Nhập số ngày gần nhất</label>
+        <input type="number" min="1" max="365" id="custom-days-input" placeholder="Vd: 45" value="45">
+        <button class="w-full mt-2.5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold hover:bg-primary/90 transition-colors" onclick="applyCustomPeriod()">Áp dụng</button>
+      </div>
     </div>
   </div>
 
@@ -236,20 +261,20 @@
     <div class="p-6 border-b border-surface-variant flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <h3 class="text-[20px] font-bold leading-[28px] text-on-surface">Hiệu quả từng tin tuyển dụng</h3>
       <button class="flex items-center gap-2 px-4 py-2 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-variant transition-colors text-[14px] font-medium" onclick="exportReport()">
-        <span class="material-symbols-outlined text-[18px]">download</span> Xuất báo cáo
+        <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span> Xuất báo cáo (PDF)
       </button>
     </div>
 
-    <!-- Status Filter Chips — TRÊN NÚT LỌC -->
+    <!-- Status Filter Chips -->
     <div class="px-6 pt-4 pb-3 flex gap-2 flex-wrap border-b border-outline-variant/20">
       <button class="status-chip px-3 py-1.5 rounded-full bg-primary text-on-primary text-[12px] font-semibold transition-all" data-filter="all" onclick="filterTable('all', this)">
-        Tất cả <span class="ml-1 opacity-70" id="chip-count-all">4</span>
+        Tất cả <span class="ml-1 opacity-70" id="chip-count-all">0</span>
       </button>
       <button class="status-chip px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant text-[12px] font-medium hover:bg-surface-variant transition-all" data-filter="open" onclick="filterTable('open', this)">
-        <span class="w-1.5 h-1.5 rounded-full bg-primary inline-block mr-1"></span>Đang mở <span class="ml-1 opacity-70" id="chip-count-open">3</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-primary inline-block mr-1"></span>Đang mở <span class="ml-1 opacity-70" id="chip-count-open">0</span>
       </button>
       <button class="status-chip px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant text-[12px] font-medium hover:bg-surface-variant transition-all" data-filter="closed" onclick="filterTable('closed', this)">
-        <span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant inline-block mr-1"></span>Đã đóng <span class="ml-1 opacity-70" id="chip-count-closed">1</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant inline-block mr-1"></span>Đã đóng <span class="ml-1 opacity-70" id="chip-count-closed">0</span>
       </button>
     </div>
 
@@ -266,137 +291,15 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-outline-variant/20" id="job-table-body">
-
-          <!-- Row 1: Đang mở -->
-          <tr class="hover:bg-surface-container-low/50 transition-colors group" data-status="open" data-id="senior-uiux" data-title="Senior UI/UX Designer">
-            <td class="py-4 px-6">
-              <p class="text-[14px] font-bold text-primary">Senior UI/UX Designer</p>
-              <p class="text-[12px] text-on-surface-variant">Đăng: 12/10/2023</p>
-            </td>
-            <td class="py-4 px-6 text-[16px] text-on-surface">Product &amp; Design</td>
-            <td class="py-4 px-6 text-[16px] text-on-surface text-right">1,245</td>
-            <td class="py-4 px-6 text-[16px] text-on-surface text-right">86</td>
-            <td class="py-4 px-6 text-right">
-              <div class="flex items-center justify-end gap-2">
-                <div class="w-16 h-1.5 bg-surface-variant rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width:6.9%"></div></div>
-                <span class="text-[14px] font-medium text-on-surface">6.9%</span>
-              </div>
-            </td>
-            <td class="py-4 px-6">
-              <div class="flex items-center justify-center gap-2">
-                <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-variant transition-colors text-[12px] font-semibold"
-                  onclick="viewJob('senior-uiux', 'Senior UI/UX Designer')">
-                  <span class="material-symbols-outlined text-[14px]">open_in_new</span> Xem
-                </button>
-                <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-error/40 text-error hover:bg-error-container/30 transition-colors text-[12px] font-semibold"
-                  onclick="confirmCloseJob('senior-uiux', 'Senior UI/UX Designer', this)">
-                  <span class="material-symbols-outlined text-[14px]">block</span> Đóng
-                </button>
-              </div>
-            </td>
-          </tr>
-
-          <!-- Row 2: Đang mở -->
-          <tr class="hover:bg-surface-container-low/50 transition-colors group" data-status="open" data-id="frontend-dev" data-title="Frontend Developer (ReactJS)">
-            <td class="py-4 px-6">
-              <p class="text-[14px] font-bold text-primary">Frontend Developer (ReactJS)</p>
-              <p class="text-[12px] text-on-surface-variant">Đăng: 05/10/2023</p>
-            </td>
-            <td class="py-4 px-6 text-[16px] text-on-surface">Engineering</td>
-            <td class="py-4 px-6 text-[16px] text-on-surface text-right">2,100</td>
-            <td class="py-4 px-6 text-[16px] text-on-surface text-right">142</td>
-            <td class="py-4 px-6 text-right">
-              <div class="flex items-center justify-end gap-2">
-                <div class="w-16 h-1.5 bg-surface-variant rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width:6.7%"></div></div>
-                <span class="text-[14px] font-medium text-on-surface">6.7%</span>
-              </div>
-            </td>
-            <td class="py-4 px-6">
-              <div class="flex items-center justify-center gap-2">
-                <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-variant transition-colors text-[12px] font-semibold"
-                  onclick="viewJob('frontend-dev', 'Frontend Developer (ReactJS)')">
-                  <span class="material-symbols-outlined text-[14px]">open_in_new</span> Xem
-                </button>
-                <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-error/40 text-error hover:bg-error-container/30 transition-colors text-[12px] font-semibold"
-                  onclick="confirmCloseJob('frontend-dev', 'Frontend Developer (ReactJS)', this)">
-                  <span class="material-symbols-outlined text-[14px]">block</span> Đóng
-                </button>
-              </div>
-            </td>
-          </tr>
-
-          <!-- Row 3: Đã đóng -->
-          <tr class="hover:bg-surface-container-low/50 transition-colors group bg-surface-variant/10" data-status="closed" data-id="marketing-exec" data-title="Marketing Executive">
-            <td class="py-4 px-6">
-              <p class="text-[14px] font-bold text-on-surface-variant">Marketing Executive</p>
-              <p class="text-[12px] text-on-surface-variant">Đóng: 01/10/2023</p>
-            </td>
-            <td class="py-4 px-6 text-[16px] text-on-surface-variant">Marketing</td>
-            <td class="py-4 px-6 text-[16px] text-on-surface-variant text-right">850</td>
-            <td class="py-4 px-6 text-[16px] text-on-surface-variant text-right">45</td>
-            <td class="py-4 px-6 text-right">
-              <div class="flex items-center justify-end gap-2 opacity-60">
-                <div class="w-16 h-1.5 bg-surface-variant rounded-full overflow-hidden"><div class="h-full bg-secondary rounded-full" style="width:5.2%"></div></div>
-                <span class="text-[14px] font-medium text-on-surface-variant">5.2%</span>
-              </div>
-            </td>
-            <td class="py-4 px-6">
-              <div class="flex items-center justify-center gap-2">
-                <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-[12px] font-semibold"
-                  onclick="reopenJob('marketing-exec', 'Marketing Executive', this)">
-                  <span class="material-symbols-outlined text-[14px]">restart_alt</span> Mở lại
-                </button>
-              </div>
-            </td>
-          </tr>
-
-          <!-- Row 4: Đang mở -->
-          <tr class="hover:bg-surface-container-low/50 transition-colors group" data-status="open" data-id="product-manager" data-title="Product Manager">
-            <td class="py-4 px-6">
-              <p class="text-[14px] font-bold text-primary">Product Manager</p>
-              <p class="text-[12px] text-on-surface-variant">Đăng: 20/09/2023</p>
-            </td>
-            <td class="py-4 px-6 text-[16px] text-on-surface">Product &amp; Design</td>
-            <td class="py-4 px-6 text-[16px] text-on-surface text-right">3,420</td>
-            <td class="py-4 px-6 text-[16px] text-on-surface text-right">215</td>
-            <td class="py-4 px-6 text-right">
-              <div class="flex items-center justify-end gap-2">
-                <div class="w-16 h-1.5 bg-surface-variant rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width:6.2%"></div></div>
-                <span class="text-[14px] font-medium text-on-surface">6.2%</span>
-              </div>
-            </td>
-            <td class="py-4 px-6">
-              <div class="flex items-center justify-center gap-2">
-                <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-variant transition-colors text-[12px] font-semibold"
-                  onclick="viewJob('product-manager', 'Product Manager')">
-                  <span class="material-symbols-outlined text-[14px]">open_in_new</span> Xem
-                </button>
-                <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-error/40 text-error hover:bg-error-container/30 transition-colors text-[12px] font-semibold"
-                  onclick="confirmCloseJob('product-manager', 'Product Manager', this)">
-                  <span class="material-symbols-outlined text-[14px]">block</span> Đóng
-                </button>
-              </div>
-            </td>
-          </tr>
-
+          <!-- rows rendered dynamically by JS -->
         </tbody>
       </table>
     </div>
 
     <!-- Pagination -->
-    <div class="p-4 border-t border-surface-variant flex items-center justify-between">
-      <span class="text-[12px] font-medium text-on-surface-variant" id="pagination-info">Hiển thị 1–4 của 12 tin đăng</span>
-      <div class="flex gap-1" id="pagination-btns">
-        <button class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-variant disabled:opacity-50 transition-colors" id="btn-prev" onclick="changePage(-1)" disabled>
-          <span class="material-symbols-outlined text-[18px]">chevron_left</span>
-        </button>
-        <button class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary-container/10 text-primary font-bold page-btn active" data-page="1" onclick="goToPage(1, this)">1</button>
-        <button class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-variant transition-colors page-btn" data-page="2" onclick="goToPage(2, this)">2</button>
-        <button class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-variant transition-colors page-btn" data-page="3" onclick="goToPage(3, this)">3</button>
-        <button class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-variant transition-colors" id="btn-next" onclick="changePage(1)">
-          <span class="material-symbols-outlined text-[18px]">chevron_right</span>
-        </button>
-      </div>
+    <div class="p-4 border-t border-surface-variant flex items-center justify-between" id="pagination-wrap">
+      <span class="text-[12px] font-medium text-on-surface-variant" id="pagination-info">—</span>
+      <div class="flex gap-1" id="pagination-btns"></div>
     </div>
   </div>
 
@@ -427,12 +330,23 @@
 </div>
 
 <script>
-  /* ════════════ STATE ════════════ */
+  /* ════════════ DATA ════════════ */
+  // Dữ liệu tin tuyển dụng — đây là nguồn dữ liệu THẬT của bảng, phân trang sẽ dựa vào độ dài mảng này.
+  let jobsData = [
+    { id: 'senior-uiux',    title: 'Senior UI/UX Designer',        dept: 'Product & Design', views: 1245, applications: 86,  status: 'open',   postedDate: '12/10/2023' },
+    { id: 'frontend-dev',   title: 'Frontend Developer (ReactJS)', dept: 'Engineering',       views: 2100, applications: 142, status: 'open',   postedDate: '05/10/2023' },
+    { id: 'product-manager',title: 'Product Manager',              dept: 'Product & Design', views: 3420, applications: 215, status: 'open',   postedDate: '20/09/2023' },
+    { id: 'backend-dev',    title: 'Backend Developer (NodeJS)',   dept: 'Engineering',       views: 1870, applications: 97,  status: 'open',   postedDate: '18/09/2023' },
+    { id: 'data-analyst',   title: 'Data Analyst',                 dept: 'Data',              views: 980,  applications: 63,  status: 'open',   postedDate: '10/09/2023' },
+    { id: 'marketing-mgr',  title: 'Marketing Manager',            dept: 'Marketing',         views: 1420, applications: 74,  status: 'open',   postedDate: '02/09/2023' },
+    { id: 'marketing-exec', title: 'Marketing Executive',          dept: 'Marketing',         views: 850,  applications: 45,  status: 'closed', postedDate: '01/09/2023', closedDate: '01/10/2023' },
+    { id: 'hr-executive',   title: 'HR Executive',                 dept: 'Nhân sự',           views: 640,  applications: 32,  status: 'closed', postedDate: '20/08/2023', closedDate: '15/09/2023' },
+    { id: 'sales-rep',      title: 'Sales Representative',         dept: 'Kinh doanh',        views: 1120, applications: 58,  status: 'closed', postedDate: '10/08/2023', closedDate: '05/09/2023' },
+  ];
+
+  const ROWS_PER_PAGE = 4;
   let currentFilter = 'all';
   let currentPage = 1;
-  const totalRows = 12;
-  const rowsPerPage = 4;
-  let pendingCloseRow = null;
   let pendingCloseId = null;
   let toastTimer;
 
@@ -452,25 +366,74 @@
     }, 2800);
   }
 
-  /* ════════════ TIME FILTER ════════════ */
-  const kpiData = {
-    '7':  { jobs: 18, candidates: 312 },
-    '30': { jobs: 24, candidates: 845 },
-    '90': { jobs: 24, candidates: 2140 },
-  };
+  /* ════════════ TIME FILTER (Hôm nay / 7 ngày / 30 ngày / Tùy chỉnh) ════════════ */
+  // Baseline theo ngày, suy ra số liệu cho từng khoảng thời gian.
+  const DAILY_RATE = { jobsPerDay: 0.8, candidatesPerDay: 28.2 };
 
-  function setTimePeriod(btn, label) {
-    if (btn.dataset.period === 'custom') { showToast('Tính năng lọc tùy chỉnh đang phát triển...', 'construction'); return; }
+  function statsForDays(days) {
+    if (days <= 1) return { jobs: 3, candidates: 28 }; // hôm nay: số liệu cố định, hợp lý cho 1 ngày
+    return {
+      jobs: Math.max(3, Math.round(DAILY_RATE.jobsPerDay * days) + 3),
+      candidates: Math.round(DAILY_RATE.candidatesPerDay * days)
+    };
+  }
+
+  function setTimePeriod(btn) {
+    closeCustomPopover();
     document.querySelectorAll('.time-btn').forEach(b => {
-      b.className = 'px-4 py-1.5 rounded-full text-[14px] font-medium text-on-surface-variant hover:text-on-surface transition-colors time-btn' + (b.querySelector('span') ? ' flex items-center gap-1' : '');
+      const hasCaret = b.id === 'custom-btn';
+      b.className = 'px-4 py-1.5 rounded-full text-[14px] font-medium text-on-surface-variant hover:text-on-surface transition-colors time-btn' + (hasCaret ? ' flex items-center gap-1' : '');
     });
     btn.className = 'px-4 py-1.5 rounded-full text-[14px] font-medium bg-primary text-on-primary shadow-sm transition-colors time-btn active';
-    const data = kpiData[btn.dataset.period];
-    if (data) {
-      animateCount('kpi-jobs', data.jobs);
-      animateCount('kpi-candidates', data.candidates);
-    }
+
+    const period = btn.dataset.period;
+    let days, label;
+    if (period === 'today') { days = 1; label = 'Hôm nay'; }
+    else if (period === '7') { days = 7; label = '7 ngày gần nhất'; }
+    else { days = 30; label = '30 ngày gần nhất'; }
+
+    document.getElementById('custom-btn-label').textContent = 'Tùy chỉnh';
+    const data = statsForDays(days);
+    animateCount('kpi-jobs', data.jobs);
+    animateCount('kpi-candidates', data.candidates);
     showToast('Đã lọc: ' + label, 'date_range');
+  }
+
+  function toggleCustomPopover(e) {
+    e.stopPropagation();
+    document.getElementById('custom-popover').classList.toggle('open');
+  }
+  function closeCustomPopover() {
+    document.getElementById('custom-popover').classList.remove('open');
+  }
+  document.addEventListener('click', (e) => {
+    const pop = document.getElementById('custom-popover');
+    const btn = document.getElementById('custom-btn');
+    if (pop.classList.contains('open') && !pop.contains(e.target) && !btn.contains(e.target)) {
+      closeCustomPopover();
+    }
+  });
+
+  function applyCustomPeriod() {
+    const input = document.getElementById('custom-days-input');
+    let days = parseInt(input.value, 10);
+    if (!days || days < 1) { showToast('Vui lòng nhập số ngày hợp lệ', 'error'); return; }
+    if (days > 365) days = 365;
+    input.value = days;
+
+    document.querySelectorAll('.time-btn').forEach(b => {
+      const hasCaret = b.id === 'custom-btn';
+      b.className = 'px-4 py-1.5 rounded-full text-[14px] font-medium text-on-surface-variant hover:text-on-surface transition-colors time-btn' + (hasCaret ? ' flex items-center gap-1' : '');
+    });
+    const customBtn = document.getElementById('custom-btn');
+    customBtn.className = 'px-4 py-1.5 rounded-full text-[14px] font-medium bg-primary text-on-primary shadow-sm transition-colors time-btn active flex items-center gap-1';
+    document.getElementById('custom-btn-label').textContent = days + ' ngày';
+
+    const data = statsForDays(days);
+    animateCount('kpi-jobs', data.jobs);
+    animateCount('kpi-candidates', data.candidates);
+    closeCustomPopover();
+    showToast('Đã lọc: ' + days + ' ngày gần nhất', 'date_range');
   }
 
   function animateCount(id, target) {
@@ -488,142 +451,220 @@
     requestAnimationFrame(step);
   }
 
-  /* ════════════ TABLE STATUS FILTER ════════════ */
+  /* ════════════ TABLE: RENDER + FILTER + PHÂN TRANG ĐỘNG ════════════ */
+  function getFilteredJobs() {
+    if (currentFilter === 'all') return jobsData;
+    return jobsData.filter(j => j.status === currentFilter);
+  }
+
+  function rowHtml(job) {
+    const isOpen = job.status === 'open';
+    const rateNum = job.applications && job.views ? (job.applications / job.views * 100) : 0;
+    const rate = rateNum.toFixed(1) + '%';
+    const dateLine = isOpen ? ('Đăng: ' + job.postedDate) : ('Đóng: ' + (job.closedDate || job.postedDate));
+    const titleClass = isOpen ? 'text-[14px] font-bold text-primary' : 'text-[14px] font-bold text-on-surface-variant';
+    const rowBg = isOpen ? '' : ' bg-surface-variant/10';
+    const cellTextClass = isOpen ? 'text-on-surface' : 'text-on-surface-variant';
+    const barColor = isOpen ? 'bg-primary' : 'bg-secondary';
+    const barOpacity = isOpen ? '' : ' opacity-60';
+
+    const actions = isOpen
+      ? `<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-variant transition-colors text-[12px] font-semibold" onclick="viewJob('${job.id}')">
+           <span class="material-symbols-outlined text-[14px]">open_in_new</span> Xem
+         </button>
+         <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-error/40 text-error hover:bg-error-container/30 transition-colors text-[12px] font-semibold" onclick="confirmCloseJob('${job.id}')">
+           <span class="material-symbols-outlined text-[14px]">block</span> Đóng
+         </button>`
+      : `<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-[12px] font-semibold" onclick="reopenJob('${job.id}')">
+           <span class="material-symbols-outlined text-[14px]">restart_alt</span> Mở lại
+         </button>`;
+
+    return `
+      <tr class="hover:bg-surface-container-low/50 transition-colors group${rowBg}" data-status="${job.status}" data-id="${job.id}">
+        <td class="py-4 px-6">
+          <p class="${titleClass}">${job.title}</p>
+          <p class="text-[12px] text-on-surface-variant">${dateLine}</p>
+        </td>
+        <td class="py-4 px-6 text-[16px] ${cellTextClass}">${job.dept}</td>
+        <td class="py-4 px-6 text-[16px] ${cellTextClass} text-right">${job.views.toLocaleString('vi-VN')}</td>
+        <td class="py-4 px-6 text-[16px] ${cellTextClass} text-right">${job.applications.toLocaleString('vi-VN')}</td>
+        <td class="py-4 px-6 text-right">
+          <div class="flex items-center justify-end gap-2${barOpacity}">
+            <div class="w-16 h-1.5 bg-surface-variant rounded-full overflow-hidden"><div class="h-full ${barColor} rounded-full" style="width:${Math.min(rateNum,100)}%"></div></div>
+            <span class="text-[14px] font-medium ${cellTextClass}">${rate}</span>
+          </div>
+        </td>
+        <td class="py-4 px-6">
+          <div class="flex items-center justify-center gap-2">${actions}</div>
+        </td>
+      </tr>`;
+  }
+
+  function renderTable() {
+    const filtered = getFilteredJobs();
+    const totalItems = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / ROWS_PER_PAGE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    const startIdx = (currentPage - 1) * ROWS_PER_PAGE;
+    const pageItems = filtered.slice(startIdx, startIdx + ROWS_PER_PAGE);
+
+    const tbody = document.getElementById('job-table-body');
+    tbody.innerHTML = pageItems.length
+      ? pageItems.map(rowHtml).join('')
+      : `<tr><td colspan="6" class="py-10 text-center text-on-surface-variant text-[14px]">Không có tin tuyển dụng nào.</td></tr>`;
+
+    // Pagination info text
+    const infoEl = document.getElementById('pagination-info');
+    if (totalItems === 0) {
+      infoEl.textContent = 'Không có tin đăng nào';
+    } else {
+      const start = startIdx + 1;
+      const end = Math.min(startIdx + ROWS_PER_PAGE, totalItems);
+      infoEl.textContent = `Hiển thị ${start}–${end} của ${totalItems} tin đăng`;
+    }
+
+    // Pagination buttons — chỉ hiển thị đúng số trang thực tế, ẩn hẳn nếu chỉ có 1 trang
+    const btnsWrap = document.getElementById('pagination-btns');
+    if (totalPages <= 1) {
+      btnsWrap.innerHTML = '';
+    } else {
+      let html = `<button class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-variant disabled:opacity-40 disabled:cursor-not-allowed transition-colors" onclick="changePage(-1)" ${currentPage === 1 ? 'disabled' : ''}>
+                     <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                   </button>`;
+      for (let p = 1; p <= totalPages; p++) {
+        const active = p === currentPage;
+        html += `<button class="w-8 h-8 flex items-center justify-center rounded-lg transition-colors page-btn ${active ? 'bg-primary-container/10 text-primary font-bold active' : 'text-on-surface hover:bg-surface-variant'}" onclick="goToPage(${p})">${p}</button>`;
+      }
+      html += `<button class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-variant disabled:opacity-40 disabled:cursor-not-allowed transition-colors" onclick="changePage(1)" ${currentPage === totalPages ? 'disabled' : ''}>
+                 <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+               </button>`;
+      btnsWrap.innerHTML = html;
+    }
+
+    updateChipCounts();
+  }
+
+  function goToPage(page) {
+    currentPage = page;
+    renderTable();
+  }
+  function changePage(dir) {
+    currentPage += dir;
+    renderTable();
+  }
+
   function filterTable(status, btn) {
     currentFilter = status;
+    currentPage = 1;
     document.querySelectorAll('.status-chip').forEach(b => {
       b.className = 'status-chip px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant text-[12px] font-medium hover:bg-surface-variant transition-all';
     });
     btn.className = 'status-chip px-3 py-1.5 rounded-full bg-primary text-on-primary text-[12px] font-semibold transition-all';
-    const rows = document.querySelectorAll('#job-table-body tr[data-status]');
-    rows.forEach(row => {
-      if (status === 'all' || row.dataset.status === status) {
-        row.style.display = '';
-      } else {
-        row.style.display = 'none';
-      }
-    });
-    updateChipCounts();
+    renderTable();
   }
 
   function updateChipCounts() {
-    const rows = document.querySelectorAll('#job-table-body tr[data-status]');
-    let open = 0, closed = 0;
-    rows.forEach(r => { if (r.dataset.status === 'open') open++; else closed++; });
+    const open = jobsData.filter(j => j.status === 'open').length;
+    const closed = jobsData.filter(j => j.status === 'closed').length;
     document.getElementById('chip-count-all').textContent = open + closed;
     document.getElementById('chip-count-open').textContent = open;
     document.getElementById('chip-count-closed').textContent = closed;
   }
 
   /* ════════════ VIEW JOB ════════════ */
-  function viewJob(id, title) {
-    showToast('Đang mở: ' + title, 'open_in_new');
-    window.parent?.postMessage({ type: 'openJobModal', payload: { id, title } }, '*');
+  function viewJob(id) {
+    const job = jobsData.find(j => j.id === id);
+    if (!job) return;
+    showToast('Đang mở: ' + job.title, 'open_in_new');
+    window.parent?.postMessage({ type: 'openJobModal', payload: { id: job.id, title: job.title } }, '*');
   }
 
-  /* ════════════ CLOSE JOB ════════════ */
-  function confirmCloseJob(id, title, btn) {
+  /* ════════════ CLOSE / REOPEN JOB ════════════ */
+  function confirmCloseJob(id) {
+    const job = jobsData.find(j => j.id === id);
+    if (!job) return;
     pendingCloseId = id;
-    pendingCloseRow = btn.closest('tr');
-    document.getElementById('confirm-job-name').textContent = title;
+    document.getElementById('confirm-job-name').textContent = job.title;
     document.getElementById('confirm-dialog').classList.remove('hidden');
   }
-
   function closeConfirm() {
     document.getElementById('confirm-dialog').classList.add('hidden');
-    pendingCloseRow = null;
     pendingCloseId = null;
   }
-
   function doCloseJob() {
+    const id = pendingCloseId;
     closeConfirm();
-    if (!pendingCloseRow) return;
-    const row = pendingCloseRow;
-    const title = row.dataset.title;
-    row.dataset.status = 'closed';
-    row.classList.add('bg-surface-variant/10');
-
-    // Update title cell to muted
-    const titleEl = row.querySelector('td:first-child p:first-child');
-    if (titleEl) { titleEl.className = 'text-[14px] font-bold text-on-surface-variant'; }
-    const dateEl = row.querySelector('td:first-child p:last-child');
-    if (dateEl) { dateEl.textContent = 'Đóng: ' + new Date().toLocaleDateString('vi-VN'); }
-
-    // Swap action buttons
-    const actionCell = row.querySelector('td:last-child > div');
-    actionCell.innerHTML = `<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-[12px] font-semibold"
-      onclick="reopenJob('${row.dataset.id}','${title}',this)">
-      <span class="material-symbols-outlined text-[14px]">restart_alt</span> Mở lại
-    </button>`;
-
-    updateChipCounts();
-
-    // Re-apply current filter
-    if (currentFilter !== 'all' && currentFilter !== 'closed') row.style.display = 'none';
-    showToast('"' + title + '" đã được đóng', 'check_circle');
-    window.parent?.postMessage({ type: 'jobClosed', jobId: row.dataset.id }, '*');
+    const job = jobsData.find(j => j.id === id);
+    if (!job) return;
+    job.status = 'closed';
+    job.closedDate = new Date().toLocaleDateString('vi-VN');
+    renderTable();
+    showToast('"' + job.title + '" đã được đóng', 'check_circle');
+    window.parent?.postMessage({ type: 'jobClosed', jobId: id }, '*');
   }
-
-  /* ════════════ REOPEN JOB ════════════ */
-  function reopenJob(id, title, btn) {
-    const row = btn.closest('tr');
-    row.dataset.status = 'open';
-    row.classList.remove('bg-surface-variant/10');
-
-    // Restore title
-    const titleEl = row.querySelector('td:first-child p:first-child');
-    if (titleEl) { titleEl.className = 'text-[14px] font-bold text-primary'; }
-    const dateEl = row.querySelector('td:first-child p:last-child');
-    if (dateEl) { dateEl.textContent = 'Đăng: ' + new Date().toLocaleDateString('vi-VN'); }
-
-    // Swap action buttons back
-    const actionCell = row.querySelector('td:last-child > div');
-    actionCell.innerHTML = `
-      <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-variant transition-colors text-[12px] font-semibold"
-        onclick="viewJob('${id}','${title}')">
-        <span class="material-symbols-outlined text-[14px]">open_in_new</span> Xem
-      </button>
-      <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-error/40 text-error hover:bg-error-container/30 transition-colors text-[12px] font-semibold"
-        onclick="confirmCloseJob('${id}','${title}',this)">
-        <span class="material-symbols-outlined text-[14px]">block</span> Đóng
-      </button>`;
-
-    updateChipCounts();
-    if (currentFilter !== 'all' && currentFilter !== 'open') row.style.display = 'none';
-    showToast('"' + title + '" đã được mở lại', 'restart_alt');
+  function reopenJob(id) {
+    const job = jobsData.find(j => j.id === id);
+    if (!job) return;
+    job.status = 'open';
+    job.postedDate = new Date().toLocaleDateString('vi-VN');
+    renderTable();
+    showToast('"' + job.title + '" đã được mở lại', 'restart_alt');
     window.parent?.postMessage({ type: 'jobReopened', jobId: id }, '*');
   }
 
-  /* ════════════ EXPORT ════════════ */
+  /* ════════════ EXPORT PDF ════════════ */
   function exportReport() {
-    showToast('Đang xuất báo cáo...', 'download');
-    setTimeout(() => showToast('Báo cáo đã tải xuống thành công!', 'check_circle'), 1800);
-  }
+    showToast('Đang tạo báo cáo PDF...', 'download');
+    try {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'pt' });
 
-  /* ════════════ PAGINATION ════════════ */
-  function goToPage(page, btn) {
-    currentPage = page;
-    document.querySelectorAll('.page-btn').forEach(b => {
-      b.className = 'w-8 h-8 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-variant transition-colors page-btn';
-    });
-    btn.className = 'w-8 h-8 flex items-center justify-center rounded-lg bg-primary-container/10 text-primary font-bold page-btn active';
-    document.getElementById('btn-prev').disabled = page === 1;
-    document.getElementById('btn-next').disabled = page === 3;
-    const start = (page - 1) * rowsPerPage + 1;
-    const end = Math.min(page * rowsPerPage, totalRows);
-    document.getElementById('pagination-info').textContent = `Hiển thị ${start}–${end} của ${totalRows} tin đăng`;
-    showToast('Trang ' + page, 'chevron_right');
-  }
+      doc.setFontSize(18);
+      doc.text('BAO CAO HIEU QUA TUYEN DUNG - VIECJOB', 40, 40);
+      doc.setFontSize(10);
+      doc.setTextColor(110, 110, 110);
+      const now = new Date();
+      doc.text('Ngay xuat: ' + now.toLocaleDateString('vi-VN') + '  ' + now.toLocaleTimeString('vi-VN'), 40, 58);
 
-  function changePage(dir) {
-    const newPage = currentPage + dir;
-    if (newPage < 1 || newPage > 3) return;
-    const btn = document.querySelector(`.page-btn[data-page="${newPage}"]`);
-    if (btn) goToPage(newPage, btn);
+      // KPI summary
+      const kpiJobs = document.getElementById('kpi-jobs').textContent;
+      const kpiCandidates = document.getElementById('kpi-candidates').textContent;
+      doc.setFontSize(11);
+      doc.setTextColor(30, 26, 34);
+      doc.text('Tong tin dang: ' + kpiJobs + '     Tong ung vien: ' + kpiCandidates + '     Ti le phan hoi: 92%     Thoi gian TB/CV: 1.5 ngay', 40, 78);
+
+      const rows = jobsData.map(j => {
+        const rate = j.applications && j.views ? (j.applications / j.views * 100).toFixed(1) + '%' : '0%';
+        return [
+          j.title, j.dept, j.views.toLocaleString('vi-VN'), j.applications.toLocaleString('vi-VN'),
+          rate, j.status === 'open' ? 'Dang mo' : 'Da dong',
+          j.status === 'open' ? j.postedDate : (j.closedDate || j.postedDate)
+        ];
+      });
+
+      doc.autoTable({
+        startY: 96,
+        head: [['Vi tri tuyen dung', 'Phong ban', 'Luot xem', 'Ung tuyen', 'Ti le chuyen doi', 'Trang thai', 'Ngay']],
+        body: rows,
+        styles: { font: 'helvetica', fontSize: 9, cellPadding: 6 },
+        headStyles: { fillColor: [80, 0, 136], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [245, 235, 246] },
+        columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } }
+      });
+
+      const fileName = 'BaoCao_TuyenDung_' + now.toISOString().slice(0,10) + '.pdf';
+      doc.save(fileName);
+      setTimeout(() => showToast('Da tai bao cao PDF thanh cong!', 'check_circle'), 400);
+    } catch (err) {
+      console.error(err);
+      showToast('Co loi khi tao PDF, vui long thu lai', 'error');
+    }
   }
 
   /* Init */
-  updateChipCounts();
+  renderTable();
 
   /* Shell messaging */
   function goTo(url, title) { window.parent.postMessage({ type: 'navigate', url, title }, '*'); }

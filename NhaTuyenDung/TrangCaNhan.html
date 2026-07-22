@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Hồ sơ cá nhân</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #f5ebf6; font-family: 'Manrope', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .tcn-loading { padding: 60px 20px; text-align: center; color: #9ca3af; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- NỘI DUNG TRANG: Hồ sơ cá nhân (Nhà tuyển dụng)     -->
+<!-- Không có sidebar/topbar riêng — trang này chỉ được -->
+<!-- mở khi bấm avatar ở góc trên bên phải của shell.   -->
+<!-- ═══════════════════════════════════════════════════ -->
+
+<main style="padding:32px; max-width:1200px; margin:0 auto;">
+
+  <!-- Quay lại: link nhỏ, dùng postMessage vì trang được nạp trong iframe -->
+  <button onclick="goBack()" style="display:flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;
+          color:#4c4452;font-family:'Manrope',sans-serif;font-size:14px;font-weight:500;padding:0;margin-bottom:20px;">
+    <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>Quay lại
+  </button>
+
+  <!-- NỘI DUNG: được nạp động từ Component/TrangCaNhanCore.html -->
+  <div id="tcn-root">
+    <div class="tcn-loading">Đang tải hồ sơ...</div>
+  </div>
+
+</main>
+
+<script>
+  /* ═══════════════════════════════════════════════
+     QUAY LẠI — dùng postMessage giống cơ chế điều hướng
+     đã có sẵn ở các trang NhaTuyenDung khác
+  ═══════════════════════════════════════════════ */
+  function goBack() {
+    window.parent.postMessage({ type: 'navigate', url: 'TongQuan.html', title: 'Tổng quan' }, '*');
+  }
+
+  /* ═══════════════════════════════════════════════
+     LOAD COMPONENT dùng chung
+  ═══════════════════════════════════════════════ */
+  function loadComponent(containerId, filePath, onReady) {
+    fetch(filePath)
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (html) {
+        var container = document.getElementById(containerId);
+        if (!container) return;
+        var tpl = document.createElement('template');
+        tpl.innerHTML = html;
+        var scriptNodes = Array.prototype.slice.call(tpl.content.querySelectorAll('script'));
+        scriptNodes.forEach(function (s) { s.parentNode.removeChild(s); });
+        container.innerHTML = '';
+        container.appendChild(tpl.content);
+        scriptNodes.forEach(function (oldScript) {
+          var newScript = document.createElement('script');
+          for (var i = 0; i < oldScript.attributes.length; i++) {
+            var attr = oldScript.attributes[i];
+            newScript.setAttribute(attr.name, attr.value);
+          }
+          newScript.text = oldScript.textContent + '\n//# sourceURL=' + filePath;
+          document.body.appendChild(newScript);
+        });
+        if (typeof onReady === 'function') setTimeout(onReady, 50);
+      })
+      .catch(function (err) {
+        console.error('❌ Không load được ' + filePath + ':', err);
+        var container = document.getElementById(containerId);
+        if (container) {
+          container.innerHTML = '<div style="padding:20px;background:#fee2e2;border-radius:10px;color:#991b1b;font-size:13px;">❌ Không load được: ' + filePath + '<br>' + err.message + '</div>';
+        }
+      });
+  }
+
+  /* ═══════════════════════════════════════════════
+     DỮ LIỆU RIÊNG CỦA NHÀ TUYỂN DỤNG — phần "kế thừa"
+     duy nhất cần khai báo, còn lại dùng chung với Admin
+  ═══════════════════════════════════════════════ */
+  var EMPLOYER_CONFIG = {
+    avatar: 'https://i.pravatar.cc/160?img=12',
+    name: 'Alex Nguyễn',
+    roleLabel: 'Nhà tuyển dụng tại TechNova Solutions',
+    email: 'alex.nguyen@technova.vn',
+    phone: '+84 912 345 678',
+    joinDate: '01 Tháng 06, 2024',
+    extraLabel: 'Công ty / Phòng ban',
+    extraValue: 'TechNova Solutions — Phòng Nhân sự',
+    stats: [
+      { value: 24, label: 'Tin đã đăng' },
+      { value: 148, label: 'Ứng viên tiếp cận' }
+    ],
+    statusSince: 'Từ 01/06/2024',
+    twoFaDesc: 'Tăng cường bảo mật cho tài khoản nhà tuyển dụng của bạn.',
+    activities: [
+      { html: '<strong>Đã đăng tin</strong> "Frontend Developer (ReactJS)" — <span class="tcn-muted">15 tin đăng/tháng</span>', time: 'Hôm nay, 09:20 AM' },
+      { html: '<strong>Đã gửi Offer</strong> tới ứng viên <span class="tcn-muted">Lê Minh Đức — Product Manager</span>', time: 'Hôm qua, 03:40 PM' },
+      { html: 'Đã đặt lịch phỏng vấn với <span style="font-style:italic;">Nguyễn Thị Mai (09:00 AM, Video call)</span>', time: '12 Tháng 05, 08:30 AM' },
+      { html: '<strong>Đã duyệt qua</strong> 6 hồ sơ ứng viên mới cho vị trí <span class="tcn-muted">Backend Developer</span>', time: '10 Tháng 05, 02:00 PM' }
+    ]
+  };
+
+  loadComponent('tcn-root', '../Component/TrangCaNhanCore.html', function () {
+    window.initTrangCaNhan(EMPLOYER_CONFIG);
+  });
+</script>
+</body>
+</html>

@@ -1,344 +1,448 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>Đánh giá ứng viên</title>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Manrope', sans-serif; background: rgba(0,0,0,0.45); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-.material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-
-/* Modal box */
-.modal {
-  background: white; border-radius: 20px; width: 900px; max-width: 96vw;
-  max-height: 92vh; overflow-y: auto; box-shadow: 0 25px 60px rgba(0,0,0,0.25);
-  display: flex; flex-direction: column;
+.dg-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.48);
+  backdrop-filter: blur(3px); z-index: 300;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  opacity: 0; visibility: hidden; transition: all .2s ease;
 }
-.modal-header {
-  padding: 24px 28px 16px; border-bottom: 1px solid #e9dfeb;
-  display: flex; justify-content: space-between; align-items: flex-start; flex-shrink: 0;
+.dg-overlay.active { opacity: 1; visibility: visible; }
+.dg-modal {
+  background: #fff; border-radius: 16px; width: 680px; max-width: 96vw;
+  box-shadow: 0 25px 60px rgba(0,0,0,.18);
+  transform: scale(.96); transition: transform .2s;
+  max-height: 92vh; overflow-y: auto;
+  font-family: 'Manrope', sans-serif;
 }
-.modal-header h2 { font-size: 22px; font-weight: 800; color: #1e1a22; }
-.modal-header p { font-size: 13px; color: #7e7383; margin-top: 3px; }
-.close-btn { background: none; border: none; cursor: pointer; color: #7e7383; display: flex; padding: 2px; border-radius: 50%; transition: all 0.15s; }
-.close-btn:hover { background: #f5ebf6; color: #1e1a22; }
+.dg-overlay.active .dg-modal { transform: scale(1); }
 
-/* Candidate banner */
-.cand-banner {
-  margin: 20px 28px 0; background: #f5ebf6; border-radius: 14px;
-  padding: 18px 20px; display: flex; align-items: center; gap: 16px;
+.dg-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 18px 22px 14px; border-bottom: 1px solid #f0ebf5;
+  position: sticky; top: 0; background: #fff; z-index: 1;
+  border-radius: 16px 16px 0 0;
 }
-.cand-avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 3px solid #e9dfeb; flex-shrink: 0; }
-.cand-avatar-placeholder { width: 64px; height: 64px; border-radius: 50%; background: #e9def5; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; color: #500088; flex-shrink: 0; border: 3px solid #e9dfeb; }
-.cand-info { flex: 1; min-width: 0; }
-.cand-name { font-size: 18px; font-weight: 800; color: #1e1a22; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.status-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #e9def5; color: #500088; }
-.cand-role { font-size: 14px; font-weight: 600; color: #500088; margin-top: 3px; }
-.cand-meta { font-size: 12px; color: #7e7383; margin-top: 6px; display: flex; gap: 16px; flex-wrap: wrap; }
-.cand-meta span { display: flex; align-items: center; gap: 4px; }
-.view-profile-btn {
-  padding: 9px 20px; border-radius: 999px; border: 1.5px solid #cfc2d4;
-  background: white; color: #1e1a22; font-size: 13px; font-weight: 600;
-  cursor: pointer; font-family: 'Manrope', sans-serif; white-space: nowrap;
-  transition: all 0.15s; flex-shrink: 0;
+.dg-header h3 { font-size: 17px; font-weight: 800; color: #1e1a22; margin: 0 0 2px; }
+.dg-header p  { font-size: 13px; color: #7e7383; margin: 0; }
+.dg-close {
+  width: 30px; height: 30px; border-radius: 6px; border: none;
+  background: transparent; cursor: pointer; color: #7e7383; font-size: 18px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  font-family: sans-serif; line-height: 1;
 }
-.view-profile-btn:hover { border-color: #500088; color: #500088; }
+.dg-close:hover { background: #f5ebf6; color: #1e1a22; }
 
-/* Body 2-col */
-.modal-body { display: grid; grid-template-columns: 1fr 320px; gap: 0; padding: 20px 28px 28px; flex: 1; }
-@media (max-width: 640px) { .modal-body { grid-template-columns: 1fr; } }
-
-/* Left: form */
-.form-card { background: white; border: 1.5px solid #e9dfeb; border-radius: 14px; padding: 22px; }
-.form-card h3 { font-size: 15px; font-weight: 700; color: #1e1a22; margin-bottom: 18px; }
-
-/* Stars */
-.rating-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f5ebf6; }
-.rating-row:last-of-type { border-bottom: none; }
-.rating-label { font-size: 14px; color: #4c4452; font-weight: 500; }
-.stars { display: flex; gap: 4px; }
-.star-btn { background: none; border: none; cursor: pointer; padding: 2px; color: #e9dfeb; transition: color 0.1s; font-size: 24px; line-height: 1; }
-.star-btn.active, .star-btn:hover, .star-btn.hover { color: #500088; }
-
-/* Textarea */
-.review-area {
-  width: 100%; margin-top: 16px; padding: 12px 14px; border-radius: 10px;
-  border: 1.5px solid #e9dfeb; font-size: 13px; font-family: 'Manrope', sans-serif;
-  color: #1e1a22; resize: vertical; min-height: 100px; outline: none;
-  background: #f9f4ff; transition: border-color 0.15s;
+.dg-body {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
 }
-.review-area:focus { border-color: #500088; box-shadow: 0 0 0 3px rgba(80,0,136,0.1); }
-.review-area::placeholder { color: #b0a8b8; }
+.dg-col-left  { padding: 16px 18px 16px 22px; border-right: 1px solid #f5ebf6; }
+.dg-col-right { padding: 16px 22px 16px 18px; }
 
-/* Right: sidebar */
-.side-card { background: white; border: 1.5px solid #e9dfeb; border-radius: 14px; padding: 20px; margin-left: 16px; display: flex; flex-direction: column; gap: 20px; }
-@media (max-width: 640px) { .side-card { margin-left: 0; margin-top: 16px; } }
-.side-section h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #7e7383; margin-bottom: 10px; }
+.dg-cand-strip {
+  display: flex; align-items: center; gap: 10px;
+  background: #faf5ff; border: 1px solid rgba(80,0,136,.12);
+  border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+}
+.dg-cand-av {
+  width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+  flex-shrink: 0; border: 2px solid rgba(80,0,136,.18);
+}
+.dg-cand-av-init {
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  background: #e9def5; border: 2px solid rgba(80,0,136,.18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800; color: #500088;
+}
+.dg-cand-name { font-size: 13px; font-weight: 800; color: #1e1a22; margin: 0 0 1px; }
+.dg-cand-role { font-size: 11px; color: #7e7383; margin: 0 0 4px; }
+.dg-round-badge {
+  font-size: 10px; padding: 2px 8px; border-radius: 999px;
+  background: #f1dbff; color: #500088; font-weight: 700;
+  display: inline-block;
+}
+.dg-view-btn {
+  margin-left: auto; flex-shrink: 0;
+  padding: 5px 10px; border-radius: 8px;
+  border: 1.5px solid rgba(80,0,136,.25); background: white;
+  color: #500088; font-size: 11px; font-weight: 700;
+  font-family: 'Manrope', sans-serif; cursor: pointer;
+  display: flex; align-items: center; gap: 4px;
+}
+.dg-view-btn:hover { background: #f5ebf6; }
 
-/* Skills */
-.skill-tag { display: inline-flex; padding: 4px 10px; border-radius: 999px; background: #f1dbff; color: #500088; font-size: 12px; font-weight: 600; }
+.dg-meta-row {
+  display: flex; gap: 14px; margin-bottom: 13px;
+  font-size: 11px; color: #7e7383; flex-wrap: wrap;
+}
+.dg-meta-row span { display: flex; align-items: center; gap: 4px; }
 
-/* CV file */
-.cv-file { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #e9dfeb; background: #fff7fe; }
-.cv-file .cv-name { flex: 1; font-size: 13px; font-weight: 500; color: #1e1a22; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cv-dl-btn { background: none; border: none; cursor: pointer; color: #500088; display: flex; transition: color 0.15s; }
-.cv-dl-btn:hover { color: #6b21a8; }
+.dg-sec-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .06em; color: #7e7383; margin: 0 0 8px; display: block;
+}
+.dg-form-card {
+  background: #fafafa; border: 1px solid #f0ebf5;
+  border-radius: 10px; padding: 12px 14px; margin-bottom: 12px;
+}
+.dg-criteria-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 0; border-bottom: 1px solid #f5ebf6;
+}
+.dg-criteria-row:last-child { border-bottom: none; }
+.dg-criteria-label { font-size: 13px; color: #1e1a22; }
+.dg-stars { display: flex; gap: 2px; }
+.dg-star {
+  font-size: 22px; cursor: pointer; color: #e9dfeb;
+  transition: color .1s; user-select: none; line-height: 1;
+}
 
-/* Timeline */
-.timeline { display: flex; flex-direction: column; gap: 0; }
-.tl-item { display: flex; gap: 12px; position: relative; }
-.tl-item:not(:last-child) .tl-line { position: absolute; left: 7px; top: 16px; bottom: -4px; width: 2px; background: #e9dfeb; }
-.tl-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; position: relative; z-index: 1; }
-.tl-dot.done { background: #500088; }
-.tl-dot.pending { background: #e9dfeb; border: 2px solid #cfc2d4; }
-.tl-text { padding-bottom: 16px; }
-.tl-text strong { font-size: 13px; font-weight: 700; color: #1e1a22; display: block; }
-.tl-text span { font-size: 12px; color: #7e7383; }
+.dg-comment-area {
+  width: 100%; padding: 9px 12px; border-radius: 10px;
+  border: 1.5px solid #e9dfeb; font-size: 13px;
+  font-family: 'Manrope', sans-serif; color: #1e1a22;
+  resize: vertical; outline: none; min-height: 72px; line-height: 1.5;
+  transition: border-color .15s;
+}
+.dg-comment-area::placeholder { color: #b0a8b8; }
+.dg-comment-area:focus { border-color: #500088; }
 
-/* Bottom request btn */
-.req-btn { width: 100%; padding: 10px; border-radius: 10px; border: 1.5px solid #cfc2d4; background: white; font-size: 13px; font-weight: 600; color: #4c4452; cursor: pointer; font-family: 'Manrope', sans-serif; transition: all 0.15s; }
-.req-btn:hover { border-color: #500088; color: #500088; background: #f9f4ff; }
+.dg-footer {
+  padding: 12px 22px; border-top: 1px solid #f0ebf5;
+  display: flex; justify-content: flex-end; gap: 10px;
+  background: #fff; border-radius: 0 0 16px 16px;
+  position: sticky; bottom: 0;
+}
+.dg-btn-cancel {
+  padding: 8px 20px; border-radius: 999px; border: 1.5px solid #cfc2d4;
+  background: transparent; font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: 'Manrope', sans-serif; color: #4c4452;
+}
+.dg-btn-cancel:hover { background: #f5ebf6; }
+.dg-btn-save {
+  padding: 8px 22px; border-radius: 999px; border: none;
+  background: #500088; color: white; font-size: 13px; font-weight: 700;
+  cursor: pointer; font-family: 'Manrope', sans-serif;
+  display: flex; align-items: center; gap: 6px;
+}
+.dg-btn-save:hover { background: #3d0068; }
 
-/* Footer */
-.modal-footer { padding: 16px 28px 20px; border-top: 1px solid #e9dfeb; display: flex; justify-content: flex-end; gap: 12px; flex-shrink: 0; }
-.btn-cancel { padding: 11px 24px; border-radius: 999px; border: 1.5px solid #cfc2d4; background: transparent; font-size: 14px; font-weight: 600; color: #4c4452; cursor: pointer; font-family: 'Manrope', sans-serif; transition: all 0.15s; }
-.btn-cancel:hover { border-color: #500088; color: #500088; }
-.btn-save { padding: 11px 28px; border-radius: 999px; border: none; background: #500088; color: white; font-size: 14px; font-weight: 700; cursor: pointer; font-family: 'Manrope', sans-serif; box-shadow: 0 2px 8px rgba(80,0,136,0.25); transition: all 0.15s; }
-.btn-save:hover { background: #6b21a8; }
+.dg-cv-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 11px; background: #faf5ff;
+  border: 1px solid rgba(80,0,136,.12); border-radius: 8px;
+  cursor: pointer; margin-bottom: 14px;
+}
+.dg-cv-row:hover { background: #f1dbff; }
 
-/* Toast */
-#toast {
-  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
-  background: #1e1a22; color: white; padding: 11px 20px; border-radius: 999px;
-  font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px;
-  z-index: 999; opacity: 0; transition: all 0.3s ease; pointer-events: none;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.2); white-space: nowrap;
+.dg-hist-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding-bottom: 12px; position: relative;
+}
+.dg-hist-item:last-child { padding-bottom: 0; }
+.dg-hist-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  flex-shrink: 0; margin-top: 2px; z-index: 1;
+}
+.dg-hist-line {
+  position: absolute; left: 5px; top: 14px;
+  width: 2px; height: calc(100% - 2px);
+  background: #e9dfeb; border-radius: 1px;
+}
+.dg-hist-label { font-size: 12px; font-weight: 700; color: #1e1a22; margin: 0 0 1px; }
+.dg-hist-date  { font-size: 11px; color: #7e7383; margin: 0; }
+
+.dg-req-btn {
+  width: 100%; padding: 8px; border-radius: 10px;
+  border: 1.5px solid rgba(80,0,136,.2); background: white;
+  color: #500088; font-size: 12px; font-weight: 700;
+  font-family: 'Manrope', sans-serif; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 14px;
+}
+.dg-req-btn:hover { background: #f5ebf6; }
+
+.dg-skill-tag {
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 700;
+}
+.dg-error-msg {
+  font-size: 12px; color: #ba1a1a; font-weight: 600;
+  display: none; margin: 8px 0 0;
 }
 </style>
-</head>
-<body>
 
-<div class="modal" id="modal">
+<div class="dg-overlay" id="danhGiaOverlay" onclick="closeDanhGiaOverlay(event)">
+  <div class="dg-modal">
 
-  <!-- Header -->
-  <div class="modal-header">
-    <div>
-      <h2>Đánh giá ứng viên</h2>
-      <p>Thực hiện đánh giá kết quả phỏng vấn để quyết định tuyển dụng.</p>
-    </div>
-    <button class="close-btn" onclick="closeModal()">
-      <span class="material-symbols-outlined" style="font-size:24px;">close</span>
-    </button>
-  </div>
-
-  <!-- Candidate Banner -->
-  <div class="cand-banner">
-    <img class="cand-avatar" id="modal-avatar" src="https://i.pravatar.cc/80?img=5" alt="">
-    <div class="cand-info">
-      <div class="cand-name">
-        <span id="modal-name">Nguyễn Thị Mai</span>
-        <span class="status-badge">Đã phỏng vấn vòng 1</span>
+    <div class="dg-header">
+      <div>
+        <h3>Đánh giá ứng viên</h3>
+        <p>Thực hiện đánh giá kết quả phỏng vấn để quyết định tuyển dụng.</p>
       </div>
-      <div class="cand-role" id="modal-role">Senior Frontend Developer</div>
-      <div class="cand-meta">
-        <span><span class="material-symbols-outlined" style="font-size:14px;">calendar_today</span> Phỏng vấn: 15/10/2023</span>
-        <span><span class="material-symbols-outlined" style="font-size:14px;">person</span> Người phỏng vấn: Trần Văn A</span>
-      </div>
-    </div>
-    <button class="view-profile-btn" onclick="viewProfile()">Xem hồ sơ</button>
-  </div>
-
-  <!-- Body -->
-  <div class="modal-body">
-
-    <!-- Left: Evaluation form -->
-    <div class="form-card">
-      <h3>Form đánh giá chi tiết</h3>
-
-      <div id="ratings-container">
-        <!-- Rating rows generated by JS -->
-      </div>
-
-      <label style="font-size:13px;font-weight:600;color:#4c4452;display:block;margin-top:16px;margin-bottom:6px;">Nhận xét chi tiết</label>
-      <textarea class="review-area" id="review-text" placeholder="Nhập nhận xét về điểm mạnh, điểm yếu của ứng viên..."></textarea>
+      <button class="dg-close" onclick="closeDanhGiaOverlay()">✕</button>
     </div>
 
-    <!-- Right: Sidebar -->
-    <div class="side-card">
+    <div class="dg-body">
 
-      <div class="side-section">
-        <h4>Kỹ năng nổi bật</h4>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;" id="modal-skills">
-          <span class="skill-tag">ReactJS</span>
-          <span class="skill-tag">TypeScript</span>
-          <span class="skill-tag">Tailwind CSS</span>
-          <span class="skill-tag">Figma</span>
-        </div>
-      </div>
+      <div class="dg-col-left">
 
-      <div class="side-section">
-        <h4>Hồ sơ đính kèm</h4>
-        <div class="cv-file">
-          <span class="material-symbols-outlined" style="font-size:20px;color:#ba1a1a;flex-shrink:0;">picture_as_pdf</span>
-          <span class="cv-name" id="modal-cv-name">CV_NguyenThiMai_Fr...</span>
-          <button class="cv-dl-btn" title="Tải xuống">
-            <span class="material-symbols-outlined" style="font-size:20px;">download</span>
+        <div class="dg-cand-strip">
+          <div id="dg-avatar-wrap"></div>
+          <div style="min-width:0;flex:1">
+            <p class="dg-cand-name" id="dg-name"></p>
+            <p class="dg-cand-role" id="dg-role"></p>
+            <span class="dg-round-badge" id="dg-round-badge"></span>
+          </div>
+          <button class="dg-view-btn" onclick="viewCVFromModal()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+            Xem hồ sơ
           </button>
         </div>
-      </div>
 
-      <div class="side-section">
-        <h4>Lịch sử tuyển dụng</h4>
-        <div class="timeline">
-          <div class="tl-item">
-            <div class="tl-line"></div>
-            <div class="tl-dot done"></div>
-            <div class="tl-text">
-              <strong>Phỏng vấn vòng 1</strong>
-              <span>15/10/2023 - Hoàn thành</span>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-line"></div>
-            <div class="tl-dot done"></div>
-            <div class="tl-text">
-              <strong>Xét duyệt hồ sơ</strong>
-              <span>10/10/2023 - Đạt</span>
-            </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-dot pending"></div>
-            <div class="tl-text">
-              <strong>Ứng tuyển</strong>
-              <span>08/10/2023</span>
-            </div>
-          </div>
+        <div class="dg-meta-row">
+          <span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Phỏng vấn: <span id="dg-pvDate-text"></span>
+          </span>
+          <span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span id="dg-pvNguoi-text"></span>
+          </span>
         </div>
+
+        <div class="dg-form-card">
+          <span class="dg-sec-title">Form đánh giá chi tiết</span>
+          <div id="dg-criteria"></div>
+        </div>
+
+        <span class="dg-sec-title">Nhận xét chi tiết</span>
+        <textarea class="dg-comment-area" id="dg-comment" rows="4"
+          placeholder="Nhập nhận xét về điểm mạnh, điểm yếu của ứng viên..."></textarea>
+
+        <p class="dg-error-msg" id="dg-error">Vui lòng chấm điểm đầy đủ các tiêu chí.</p>
       </div>
 
-      <button class="req-btn" onclick="showToast('Đã gửi yêu cầu bổ sung hồ sơ','send','#16a34a')">
-        Yêu cầu bổ sung hồ sơ
+      <div class="dg-col-right">
+
+        <span class="dg-sec-title">Kỹ năng nổi bật</span>
+        <div id="dg-skills" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px"></div>
+
+        <span class="dg-sec-title">Hồ sơ đính kèm</span>
+        <div class="dg-cv-row" onclick="viewCVFromModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#500088" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+          <span id="dg-cv-filename" style="font-size:12px;font-weight:600;color:#500088;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#500088" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+
+        <span class="dg-sec-title">Lịch sử tuyển dụng</span>
+        <div id="dg-history" style="padding-left:2px"></div>
+
+        <button class="dg-req-btn" onclick="reqMoreDocs()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Yêu cầu bổ sung hồ sơ
+        </button>
+      </div>
+    </div>
+
+    <div class="dg-footer">
+      <button class="dg-btn-cancel" onclick="closeDanhGiaOverlay()">Hủy</button>
+      <button class="dg-btn-save" onclick="submitDanhGia()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+        Lưu đánh giá
       </button>
     </div>
 
   </div>
-
-  <!-- Footer -->
-  <div class="modal-footer">
-    <button class="btn-cancel" onclick="closeModal()">Hủy</button>
-    <button class="btn-save" onclick="saveEvaluation()">Lưu đánh giá</button>
-  </div>
-
-</div>
-
-<!-- Toast -->
-<div id="toast">
-  <span class="material-symbols-outlined" style="font-size:16px;" id="toast-icon">check_circle</span>
-  <span id="toast-msg"></span>
 </div>
 
 <script>
-/* ══ RATING CRITERIA ══ */
-const CRITERIA = [
-  { key: 'overall',      label: 'Đánh giá chung',     default: 4 },
-  { key: 'communication',label: 'Kỹ năng giao tiếp',  default: 5 },
-  { key: 'technical',    label: 'Chuyên môn',          default: 3 },
-  { key: 'culture',      label: 'Phù hợp văn hóa',    default: 4 },
+// =============================================
+// MODAL ĐÁNH GIÁ - CODE CŨ, KHÔNG CONST/LET
+// =============================================
+
+// Khai báo biến - TẤT CẢ ĐỀU DÙNG var
+var dgScores = {};
+var dgCandData = null;
+var dgCriteria = [
+  { key: 'overall', label: 'Đánh giá chung' },
+  { key: 'communication', label: 'Kỹ năng giao tiếp' },
+  { key: 'expertise', label: 'Chuyên môn' },
+  { key: 'culture', label: 'Phù hợp văn hóa' }
+];
+var dgColors = [
+  { bg: '#e9def5', color: '#500088' },
+  { bg: '#dbeafe', color: '#1e3a8a' },
+  { bg: '#dcfce7', color: '#166534' },
+  { bg: '#fff3e8', color: '#b45309' },
+  { bg: '#fef9c3', color: '#854d0e' }
 ];
 
-const ratings = {};
-
-function buildRatings() {
-  const container = document.getElementById('ratings-container');
-  container.innerHTML = '';
-  CRITERIA.forEach(c => {
-    ratings[c.key] = c.default;
-    const row = document.createElement('div');
-    row.className = 'rating-row';
-    row.innerHTML = `
-      <span class="rating-label">${c.label}</span>
-      <div class="stars" data-key="${c.key}">
-        ${[1,2,3,4,5].map(n => `
-          <button class="star-btn ${n <= c.default ? 'active' : ''}"
-            data-val="${n}" type="button"
-            onmouseenter="hoverStars('${c.key}',${n})"
-            onmouseleave="resetHover('${c.key}')"
-            onclick="setRating('${c.key}',${n})">★</button>
-        `).join('')}
-      </div>`;
-    container.appendChild(row);
-  });
+// Hàm render - dùng function cũ
+function dgRender() {
+  var html = '';
+  for (var i = 0; i < dgCriteria.length; i++) {
+    var c = dgCriteria[i];
+    dgScores[c.key] = 0;
+    html += '<div class="dg-criteria-row">';
+    html += '<span class="dg-criteria-label">' + c.label + '</span>';
+    html += '<div class="dg-stars">';
+    for (var j = 1; j <= 5; j++) {
+      html += '<span class="dg-star" data-key="' + c.key + '" data-val="' + j + '" onclick="dgSetScore(\'' + c.key + '\',' + j + ')">★</span>';
+    }
+    html += '</div></div>';
+  }
+  document.getElementById('dg-criteria').innerHTML = html;
 }
 
-function setRating(key, val) {
-  ratings[key] = val;
-  updateStars(key, val, true);
-}
-function hoverStars(key, val) { updateStars(key, val, false); }
-function resetHover(key) { updateStars(key, ratings[key], true); }
-function updateStars(key, val, persist) {
-  const stars = document.querySelectorAll(`.stars[data-key="${key}"] .star-btn`);
-  stars.forEach((s, i) => {
-    s.classList.toggle('active', i < val);
-    s.classList.toggle('hover', !persist && i < val);
-  });
+// Hàm set điểm
+function dgSetScore(key, val) {
+  dgScores[key] = val;
+  var stars = document.querySelectorAll('.dg-star[data-key="' + key + '"]');
+  for (var i = 0; i < stars.length; i++) {
+    var v = parseInt(stars[i].dataset.val);
+    stars[i].style.color = v <= val ? '#500088' : '#e9dfeb';
+  }
 }
 
-/* ══ SAVE ══ */
-function saveEvaluation() {
-  const result = { ratings: {...ratings}, review: document.getElementById('review-text').value, candidateName: document.getElementById('modal-name').textContent, savedAt: new Date().toISOString() };
-  try {
-    const all = JSON.parse(localStorage.getItem('evaluations') || '{}');
-    const key = document.getElementById('modal-name').textContent.trim();
-    all[key] = result;
-    localStorage.setItem('evaluations', JSON.stringify(all));
-  } catch(e) {}
-  showToast('Đã lưu đánh giá thành công!', 'check_circle', '#16a34a');
-  setTimeout(() => closeModal(), 1800);
-}
+// EXPOSE TẤT CẢ RA window
+window.initModalDanhGia = function() {
+  dgRender();
+  console.log('✅ ModalDanhGia đã khởi tạo');
+};
 
-function closeModal() {
-  window.parent?.postMessage({ type: 'closeModal', modal: 'ModalDanhgia' }, '*');
-  document.getElementById('modal').style.opacity = '0';
-  document.getElementById('modal').style.transform = 'scale(0.96)';
-}
+window.openDanhGia = function(candData) {
+  dgCandData = candData;
+  dgRender();
+  document.getElementById('dg-comment').value = '';
+  document.getElementById('dg-error').style.display = 'none';
+  
+  var wrap = document.getElementById('dg-avatar-wrap');
+  if (candData.avatar) {
+    wrap.innerHTML = '<img class="dg-cand-av" src="' + candData.avatar + '" alt="">';
+  } else {
+    wrap.innerHTML = '<div class="dg-cand-av-init">' + (candData.name || '?').charAt(0) + '</div>';
+  }
+  
+  document.getElementById('dg-name').textContent = candData.name || '';
+  document.getElementById('dg-role').textContent = candData.role || '';
+  document.getElementById('dg-round-badge').textContent = candData.round || 'Đã phỏng vấn vòng 1';
+  document.getElementById('dg-pvDate-text').textContent = candData.pvDate || '';
+  document.getElementById('dg-pvNguoi-text').textContent = candData.pvNguoi || '';
+  
+  var skills = candData.skills || [];
+  var skillsHtml = '';
+  if (skills.length > 0) {
+    for (var i = 0; i < skills.length; i++) {
+      var c = dgColors[i % dgColors.length];
+      skillsHtml += '<span class="dg-skill-tag" style="background:' + c.bg + ';color:' + c.color + '">' + skills[i] + '</span>';
+    }
+  } else {
+    skillsHtml = '<span style="font-size:12px;color:#b0a8b8">Chưa có thông tin</span>';
+  }
+  document.getElementById('dg-skills').innerHTML = skillsHtml;
+  
+  var cvName = (candData.cvUrl || '').split('/').pop() || 'CV_' + (candData.name || 'UngVien').replace(/\s/g, '') + '.pdf';
+  document.getElementById('dg-cv-filename').textContent = cvName;
+  
+  var hist = candData.history || [
+    { label: 'Phỏng vấn vòng 1', date: candData.pvDate || '', status: 'done' },
+    { label: 'Xem duyệt hồ sơ', date: '', status: 'done' },
+    { label: 'Ứng tuyển', date: '', status: 'done' }
+  ];
+  var dotColor = { done: '#500088', pending: '#ca8a04', failed: '#ba1a1a' };
+  var histHtml = '';
+  for (var i = 0; i < hist.length; i++) {
+    var h = hist[i];
+    var dot = dotColor[h.status] || '#cfc2d4';
+    histHtml += '<div class="dg-hist-item">';
+    if (i < hist.length - 1) {
+      histHtml += '<div class="dg-hist-line"></div>';
+    }
+    histHtml += '<div class="dg-hist-dot" style="background:' + dot + '"></div>';
+    histHtml += '<div>';
+    histHtml += '<p class="dg-hist-label" style="' + (h.status !== 'done' ? 'color:#7e7383;font-weight:600' : '') + '">' + h.label + '</p>';
+    if (h.date) {
+      histHtml += '<p class="dg-hist-date">' + h.date + (h.note ? ' – ' + h.note : '') + '</p>';
+    }
+    histHtml += '</div></div>';
+  }
+  document.getElementById('dg-history').innerHTML = histHtml;
+  
+  document.getElementById('danhGiaOverlay').classList.add('active');
+};
 
-function viewProfile() {
-  showToast('Đang mở hồ sơ ứng viên...', 'open_in_new', '#500088');
-}
+window.closeDanhGiaOverlay = function(e) {
+  if (e && e.target && e.target.id !== 'danhGiaOverlay') {
+    if (e.target !== document.getElementById('danhGiaOverlay')) return;
+  }
+  document.getElementById('danhGiaOverlay').classList.remove('active');
+};
 
-/* ══ LOAD DATA FROM PARENT ══ */
-window.addEventListener('message', e => {
-  if (e.data?.type === 'loadCandidate') {
-    const d = e.data;
-    if (d.name)   document.getElementById('modal-name').textContent  = d.name;
-    if (d.role)   document.getElementById('modal-role').textContent  = d.role;
-    if (d.avatar) document.getElementById('modal-avatar').src        = d.avatar;
-    if (d.cv)     document.getElementById('modal-cv-name').textContent = d.cv;
-    if (d.skills) {
-      document.getElementById('modal-skills').innerHTML = d.skills.map(s => `<span class="skill-tag">${s}</span>`).join('');
+window.submitDanhGia = function() {
+  var keys = Object.keys(dgScores);
+  var allFilled = true;
+  for (var i = 0; i < keys.length; i++) {
+    if (dgScores[keys[i]] <= 0) {
+      allFilled = false;
+      break;
     }
   }
-});
+  if (!allFilled) {
+    document.getElementById('dg-error').style.display = 'block';
+    return;
+  }
+  document.getElementById('dg-error').style.display = 'none';
+  
+  var vals = [];
+  for (var key in dgScores) {
+    if (dgScores.hasOwnProperty(key)) {
+      vals.push(dgScores[key]);
+    }
+  }
+  var sum = 0;
+  for (var i = 0; i < vals.length; i++) {
+    sum += vals[i];
+  }
+  var avg = (sum / vals.length).toFixed(2);
+  
+  var result = {
+    candidateId: dgCandData ? dgCandData.id : null,
+    candidateName: dgCandData ? dgCandData.name : null,
+    scores: dgScores,
+    avgScore: parseFloat(avg),
+    comment: document.getElementById('dg-comment').value.trim(),
+    evaluatedAt: new Date().toISOString(),
+    evaluatedBy: 'current_admin'
+  };
+  
+  try {
+    var all = JSON.parse(localStorage.getItem('evaluations') || '{}');
+    all[dgCandData ? dgCandData.id : null] = result;
+    localStorage.setItem('evaluations', JSON.stringify(all));
+  } catch(e) {}
+  
+  window.dispatchEvent(new CustomEvent('danhGiaSaved', { detail: result }));
+  document.getElementById('danhGiaOverlay').classList.remove('active');
+  
+  if (typeof window.showToast === 'function') {
+    window.showToast('Đã lưu đánh giá: ' + (dgCandData ? dgCandData.name : '') + ' (' + avg + '/5)', 'check_circle', '#16a34a');
+  }
+};
 
-/* ══ TOAST ══ */
-function showToast(msg, icon='check_circle', color='#4ade80') {
-  const t = document.getElementById('toast');
-  document.getElementById('toast-icon').textContent = icon;
-  document.getElementById('toast-icon').style.color = color;
-  document.getElementById('toast-msg').textContent = msg;
-  t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)';
-  clearTimeout(t._t);
-  t._t = setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(16px)'; }, 2800);
-}
+window.viewCVFromModal = function() {
+  var url = dgCandData ? dgCandData.cvUrl : null;
+  if (url) window.open(url, '_blank');
+  else if (typeof window.showToast === 'function') window.showToast('Mở hồ sơ ứng viên...', 'open_in_new', '#1a56db');
+};
 
-/* ══ INIT ══ */
-buildRatings();
-document.getElementById('modal').style.transition = 'all 0.25s ease';
+window.reqMoreDocs = function() {
+  if (typeof window.showToast === 'function') {
+    window.showToast('Đã gửi yêu cầu bổ sung hồ sơ cho ' + (dgCandData ? dgCandData.name : ''), 'folder_open', '#b45309');
+  }
+};
+
+window.dgSetScore = dgSetScore;
+
+// KHỞI TẠO NGAY
+dgRender();
+console.log('✅ ModalDanhGia đã sẵn sàng!');
 </script>
-</body>
-</html>

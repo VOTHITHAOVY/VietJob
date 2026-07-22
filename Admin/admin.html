@@ -55,11 +55,19 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);font
 .sb-link.active{background:var(--violet-bg);color:var(--violet);font-weight:500;}
 .sb-link svg{width:16px;height:16px;flex-shrink:0;stroke-width:1.8;opacity:.7;}
 .sb-link.active svg{opacity:1;}
-.sb-bottom{margin-top:auto;border-top:1px solid var(--rule);padding:14px 16px;}
-.sb-user{display:flex;align-items:center;gap:10px;}
-.sb-avatar{width:30px;height:30px;border-radius:50%;background:var(--violet);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0;}
-.sb-user-name{font-size:var(--fs-sm);font-weight:500;color:var(--ink);}
-.sb-user-role{font-size:10px;color:var(--ink-3);}
+.sb-bottom{margin-top:auto;border-top:1px solid var(--rule);padding:10px 8px;}
+
+/* NÚT ĐĂNG XUẤT (thay cho khối trang cá nhân cũ — đã có nút hồ sơ ở topbar) */
+.logout-link{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border-radius:var(--r);
+  font-size:var(--fs-sm);font-weight:500;color:var(--red);
+  cursor:pointer;border:none;background:transparent;
+  width:100%;text-align:left;font-family:inherit;
+  transition:background .12s;
+}
+.logout-link:hover{background:var(--red-bg);}
+.logout-link svg{width:16px;height:16px;flex-shrink:0;stroke-width:1.8;}
 
 /* Main */
 .main{margin-left:220px;flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
@@ -174,14 +182,12 @@ iframe{width:100%;height:100%;border:none;background:transparent;}
     </a></li>
   </ul>
 
+  <!-- Footer: chỉ còn Đăng xuất (khối trang cá nhân đã bỏ vì đã có nút hồ sơ ở topbar) -->
   <div class="sb-bottom">
-    <div class="sb-user">
-      <div class="sb-avatar">A</div>
-      <div>
-        <div class="sb-user-name">Admin</div>
-        <div class="sb-user-role">Super admin</div>
-      </div>
-    </div>
+    <button class="logout-link" id="logoutBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Đăng xuất
+    </button>
   </div>
 </nav>
 
@@ -221,10 +227,27 @@ iframe{width:100%;height:100%;border:none;background:transparent;}
     'Phantich.html': 'Phân tích'
   };
 
-  function loadPage(page) {
-    titleSpan.innerText = menuTitles[page] || 'Quản trị';
+  function loadPage(page, customTitle) {
+    const baseName = page.split('?')[0]; // menuTitles tra theo tên file, bỏ qua query string
+    titleSpan.innerText = customTitle || menuTitles[baseName] || 'Quản trị';
     frame.src = page;
   }
+
+  // ══════════════════════════════════════════
+  // NHẬN ĐIỀU HƯỚNG TỪ IFRAME CON (postMessage)
+  // Cho phép các trang nội dung (VD: Tongquan.html) tự
+  // yêu cầu admin.html chuyển sang trang khác, giống cơ
+  // chế đã dùng ở NhaTuyenDung.html
+  // ══════════════════════════════════════════
+  window.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'navigate' && event.data.url) {
+      const baseName = event.data.url.split('?')[0];
+      loadPage(event.data.url, event.data.title);
+      document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+      const btn = [...document.querySelectorAll('.sb-link')].find(el => el.getAttribute('data-page') === baseName);
+      if (btn) btn.classList.add('active');
+    }
+  });
 
   // Gắn sự kiện click cho sidebar (trừ Cài đặt)
   document.querySelectorAll('.sb-link').forEach(link => {
@@ -249,6 +272,17 @@ iframe{width:100%;height:100%;border:none;background:transparent;}
   if (profileBtn) {
     profileBtn.addEventListener('click', function() {
       window.location.href = 'Trangcanhan.html';
+    });
+  }
+
+  // NÚT ĐĂNG XUẤT
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', function() {
+      if (confirm('Bạn có chắc muốn đăng xuất không?')) {
+        localStorage.clear();
+        window.location.href = 'DangNhap.html';
+      }
     });
   }
 

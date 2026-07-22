@@ -10,6 +10,9 @@
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap"
     rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     *,
     *::before,
@@ -61,13 +64,17 @@
       margin: 0;
     }
 
-    /* Nội dung chính */
     .content {
       padding: 28px 24px;
     }
 
     .page-head {
       margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
     }
 
     .page-title {
@@ -82,6 +89,74 @@
       font-size: var(--fs-sm);
       color: var(--ink-3);
       margin-top: 4px;
+    }
+
+    /* Bộ lọc thời gian */
+    .period-filter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .period-select {
+      padding: 8px 32px 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+      font-family: inherit;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239898a6' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color .12s;
+    }
+
+    .period-select:focus {
+      border-color: var(--violet-mid);
+    }
+
+    .custom-days-wrap {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .custom-days-input {
+      width: 84px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--rule);
+      font-size: var(--fs-sm);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .custom-days-input:focus {
+      border-color: var(--violet-mid);
+    }
+
+    .btn-apply-days {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--violet);
+      color: #fff;
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-apply-days:hover {
+      background: var(--violet-2);
     }
 
     /* KPI grid */
@@ -362,6 +437,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .list-icon {
@@ -373,6 +449,7 @@
       justify-content: center;
       background: var(--bg);
       border: 1px solid var(--rule);
+      flex-shrink: 0;
     }
 
     .list-icon svg {
@@ -387,12 +464,18 @@
       font-size: var(--fs-sm);
       font-weight: 500;
       color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .list-meta {
       font-size: 10.5px;
       color: var(--ink-3);
       margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .btn-xs {
@@ -404,11 +487,21 @@
       background: var(--surface);
       color: var(--violet);
       cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
     }
 
     .btn-xs:hover {
       background: var(--violet-bg);
       border-color: var(--violet-mid);
+    }
+
+    .panel-link {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
     }
 
     .severity {
@@ -426,6 +519,13 @@
     .severity-label {
       font-size: 12px;
       color: var(--ink-2);
+    }
+
+    .empty-state {
+      padding: 40px 16px;
+      text-align: center;
+      color: var(--ink-3);
+      font-size: var(--fs-sm);
     }
 
     /* Bottom row */
@@ -472,6 +572,7 @@
     .metric-mini-fill {
       height: 100%;
       border-radius: 99px;
+      transition: width .3s ease;
     }
 
     .co-table {
@@ -525,6 +626,11 @@
       color: var(--green);
     }
 
+    .tag-red {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
     .tag-gray {
       background: var(--bg);
       color: var(--ink-2);
@@ -540,6 +646,12 @@
       gap: 10px;
       position: relative;
       padding-bottom: 14px;
+      animation: tlFadeIn 0.3s ease;
+    }
+
+    @keyframes tlFadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .tl-left {
@@ -589,26 +701,105 @@
       font-weight: 700;
       color: var(--ink-2);
     }
+
+    /* Modal xem xét tin */
+    .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(3px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all 0.2s;padding:16px;}
+    .modal-overlay.active{opacity:1;visibility:visible;}
+    .modal-container{background:white;border-radius:24px;width:600px;max-width:100%;max-height:85vh;overflow-y:auto;}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--rule);}
+    .modal-header h3{font-size:18px;font-weight:700;}
+    .modal-close{cursor:pointer;color:var(--ink-3);}
+    .modal-body{padding:24px;}
+    .modal-body .info-item{margin-bottom:16px;}
+    .modal-body .info-label{font-size:10px;font-weight:600;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px;display:block;}
+    .modal-body .info-value{font-size:14px;font-weight:500;color:var(--ink);}
+    .modal-footer{display:flex;gap:12px;justify-content:flex-end;padding:16px 24px;border-top:1px solid var(--rule);}
+    .btn-outline{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);font-size:var(--fs-sm);cursor:pointer;font-family:inherit;}
+    .btn-outline:hover{background:var(--bg);}
+    .btn-approve{padding:8px 16px;border-radius:var(--r);font-size:var(--fs-sm);font-weight:500;cursor:pointer;border:none;font-family:inherit;background:var(--green-bg);color:var(--green);}
+    .btn-approve:hover{background:var(--green);color:white;}
+    .btn-reject{padding:8px 16px;border-radius:var(--r);font-size:var(--fs-sm);font-weight:500;cursor:pointer;border:none;font-family:inherit;background:var(--red-bg);color:var(--red);}
+    .btn-reject:hover{background:var(--red);color:white;}
+
+    /* Modal chọn nội dung báo cáo */
+    #reportOptionsModal .modal-container { width: 520px; }
+    .report-section-item {
+      display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px;
+      border: 1px solid var(--rule); border-radius: 12px; margin-bottom: 10px; cursor: pointer;
+      transition: all .15s;
+    }
+    .report-section-item:hover { border-color: var(--violet-mid); background: var(--violet-bg); }
+    .report-section-item input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--violet); cursor: pointer; flex-shrink: 0; }
+    .report-section-item .rs-title { font-size: 13.5px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+    .report-section-item .rs-desc { font-size: 11.5px; color: var(--ink-3); line-height: 1.5; }
+    .report-select-all {
+      display: flex; align-items: center; justify-content: space-between; padding: 0 2px 14px;
+      border-bottom: 1px solid var(--rule); margin-bottom: 14px;
+    }
+    .report-select-all label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .report-select-all input { width: 16px; height: 16px; accent-color: var(--violet); cursor: pointer; }
+    #reportGenerating { display: none; align-items: center; gap: 8px; font-size: 12.5px; color: var(--violet); }
+    #reportGenerating.show { display: flex; }
+    .spinner { width: 14px; height: 14px; border: 2px solid var(--violet-bg); border-top-color: var(--violet); border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;z-index:999;opacity:0;transition:all .3s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap;font-family:'DM Sans',sans-serif;}
+
+    /* Vùng render báo cáo để chụp thành PDF — luôn nằm ngoài màn hình, không hiển thị cho người dùng */
+    #reportRenderZone {
+      position: fixed; left: -9999px; top: 0; width: 780px; background: #ffffff;
+      font-family: 'DM Sans', Arial, sans-serif; color: #0e0e10; padding: 36px;
+    }
+    #reportRenderZone h2 { font-size: 22px; font-weight: 700; margin-bottom: 4px; color: #5b21f5; }
+    #reportRenderZone .rz-meta { font-size: 12px; color: #6b6b76; margin-bottom: 22px; }
+    #reportRenderZone .rz-section-title { font-size: 15px; font-weight: 700; margin: 22px 0 10px; padding-top: 16px; border-top: 1px solid #ebebf0; color: #0e0e10; }
+    #reportRenderZone .rz-section-title:first-of-type { border-top: none; padding-top: 0; }
+    #reportRenderZone table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 4px; }
+    #reportRenderZone th { text-align: left; background: #5b21f5; color: #fff; font-weight: 600; padding: 8px 10px; }
+    #reportRenderZone td { padding: 7px 10px; border-bottom: 1px solid #ebebf0; }
+    #reportRenderZone tr:nth-child(even) td { background: #f7f7f9; }
+    #reportRenderZone .rz-num { text-align: right; font-variant-numeric: tabular-nums; }
+    #reportRenderZone .rz-kpi-row { display: flex; gap: 10px; margin-bottom: 6px; }
+    #reportRenderZone .rz-kpi-box { flex: 1; background: #f7f7f9; border-radius: 10px; padding: 12px 14px; }
+    #reportRenderZone .rz-kpi-box .rz-kpi-val { font-size: 19px; font-weight: 700; color: #5b21f5; }
+    #reportRenderZone .rz-kpi-box .rz-kpi-lbl { font-size: 10.5px; color: #6b6b76; margin-top: 2px; }
+    #reportRenderZone .rz-note { font-size: 10.5px; color: #9898a6; font-style: italic; margin-top: 4px; }
   </style>
 </head>
 
 <body>
   <div class="content">
     <div class="page-head">
-      <h1 class="page-title">Tổng quan</h1>
+      <div>
+        <h1 class="page-title">Tổng quan</h1>
+        <p class="page-sub" id="page-period-sub">Đang xem: Hôm nay</p>
+      </div>
+      <div class="period-filter">
+        <select class="period-select" id="periodSelect">
+          <option value="1" selected>Trong ngày</option>
+          <option value="7">7 ngày qua</option>
+          <option value="30">30 ngày qua</option>
+          <option value="custom">Tự chọn...</option>
+        </select>
+        <div class="custom-days-wrap" id="customDaysWrap">
+          <input type="number" class="custom-days-input" id="customDaysInput" min="1" max="365" placeholder="Số ngày">
+          <button class="btn-apply-days" id="applyCustomDaysBtn">Áp dụng</button>
+        </div>
+      </div>
     </div>
 
     <!-- KPI -->
     <div class="kpi-grid">
       <div class="kpi">
-        <div class="kpi-label">Tổng người dùng<div class="kpi-label-icon"><svg viewBox="0 0 24 24"
+        <div class="kpi-label">Người dùng mới<div class="kpi-label-icon"><svg viewBox="0 0 24 24"
               stroke="var(--violet)" fill="none">
               <path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" />
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
               <path d="M16 3.13a4 4 0 0 1 0 7.75" />
             </svg></div>
         </div>
-        <div class="kpi-val" style="color:var(--violet);">6.24M</div>
+        <div class="kpi-val" style="color:var(--violet);" id="kpi-users-val">6.24M</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Tin đang chạy<div class="kpi-label-icon"><svg viewBox="0 0 24 24" stroke="#EF4444"
@@ -617,7 +808,7 @@
               <circle cx="12" cy="12" r="2" />
             </svg></div>
         </div>
-        <div class="kpi-val">18,450</div>
+        <div class="kpi-val" id="kpi-activejobs-val">18,450</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">CV đã tạo<div class="kpi-label-icon"><svg viewBox="0 0 24 24" stroke="#78350F"
@@ -630,7 +821,7 @@
               <path d="M20 21v2" />
             </svg></div>
         </div>
-        <div class="kpi-val">3,812</div>
+        <div class="kpi-val" id="kpi-cv-val">3,812</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Chờ phê duyệt<div class="kpi-label-icon"><svg viewBox="0 0 24 24" stroke="#2563EB"
@@ -639,7 +830,7 @@
               <circle cx="12" cy="12" r="10" />
             </svg></div>
         </div>
-        <div class="kpi-val" style="color:var(--amber);">124</div>
+        <div class="kpi-val" style="color:var(--amber);" id="kpi-pending-count">124</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Doanh thu<div class="kpi-label-icon"><svg viewBox="0 0 24 24" stroke="#10B981"
@@ -648,7 +839,7 @@
               <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
             </svg></div>
         </div>
-        <div class="kpi-val">$52,400</div>
+        <div class="kpi-val" id="kpi-revenue-val">$52,400</div>
       </div>
     </div>
 
@@ -658,7 +849,7 @@
         <div class="panel-head">
           <div>
             <div class="panel-title">Lượt đăng ký mới</div>
-            <div class="panel-sub">7 ngày gần nhất</div>
+            <div class="panel-sub" id="reg-period-label">7 ngày gần nhất</div>
           </div>
           <div class="legend">
             <div class="legend-item">
@@ -784,114 +975,19 @@
         <div class="list-head">
           <div>
             <div class="panel-title">Chờ phê duyệt</div>
-            <div class="panel-sub">124 tin đang chờ</div>
-          </div><a href="#" class="panel-link" style="font-size:var(--fs-xs);color:var(--violet);">Xem tất cả →</a>
+            <div class="panel-sub" id="pending-sub">124 tin đang chờ</div>
+          </div><a href="#" class="panel-link" style="font-size:var(--fs-xs);color:var(--violet);" onclick="goToKiemDuyet(event)">Xem tất cả →</a>
         </div>
-        <div class="list-body">
-          <div class="list-row">
-            <div class="list-row-left">
-              <div class="list-icon"><svg viewBox="0 0 24 24" fill="none">
-                  <polyline points="16 18 22 12 16 6" />
-                  <polyline points="8 6 2 12 8 18" />
-                </svg></div>
-              <div>
-                <div class="list-title">Senior React Developer</div>
-                <div class="list-meta">TechCorp Inc. · 2 giờ trước</div>
-              </div>
-            </div><button class="btn-xs">Xem xét</button>
-          </div>
-          <div class="list-row">
-            <div class="list-row-left">
-              <div class="list-icon"><svg viewBox="0 0 24 24" fill="none">
-                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-                </svg></div>
-              <div>
-                <div class="list-title">Marketing Manager</div>
-                <div class="list-meta">Global Solutions · 3 giờ trước</div>
-              </div>
-            </div><button class="btn-xs">Xem xét</button>
-          </div>
-          <div class="list-row">
-            <div class="list-row-left">
-              <div class="list-icon"><svg viewBox="0 0 24 24" fill="none">
-                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-                </svg></div>
-              <div>
-                <div class="list-title">Financial Analyst</div>
-                <div class="list-meta">Capital Group · 4 giờ trước</div>
-              </div>
-            </div><button class="btn-xs">Xem xét</button>
-          </div>
-          <div class="list-row">
-            <div class="list-row-left">
-              <div class="list-icon"><svg viewBox="0 0 24 24" fill="none">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                </svg></div>
-              <div>
-                <div class="list-title">HR Coordinator</div>
-                <div class="list-meta">People First Ltd. · 5 giờ trước</div>
-              </div>
-            </div><button class="btn-xs">Xem xét</button>
-          </div>
-        </div>
+        <div class="list-body" id="pendingList"></div>
       </div>
       <div class="list-panel">
         <div class="list-head">
           <div>
             <div class="panel-title">Vi phạm chưa xử lý</div>
             <div class="panel-sub">5 vi phạm cần xem xét</div>
-          </div><a href="#" class="panel-link" style="font-size:var(--fs-xs);color:var(--violet);">Xem tất cả →</a>
+          </div><button class="panel-link" id="btnViolationsToggle" style="font-size:var(--fs-xs);color:var(--violet);">Xem tất cả →</button>
         </div>
-        <div class="list-body">
-          <div class="list-row">
-            <div class="list-row-left">
-              <div class="list-icon"><svg viewBox="0 0 24 24" fill="none">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                  <polyline points="22,6 12,13 2,6" />
-                </svg></div>
-              <div>
-                <div class="list-title">Spam / Misleading Job</div>
-                <div class="list-meta">Báo cáo bởi User #4892</div>
-              </div>
-            </div>
-            <div class="severity">
-              <div class="severity-dot" style="background:#dc2626;"></div><span class="severity-label">Cao</span>
-            </div>
-          </div>
-          <div class="list-row">
-            <div class="list-row-left">
-              <div class="list-icon"><svg viewBox="0 0 24 24" fill="none">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                  <line x1="17" y1="11" x2="23" y2="11" />
-                </svg></div>
-              <div>
-                <div class="list-title">Inappropriate Profile</div>
-                <div class="list-meta">Báo cáo bởi Employer #112</div>
-              </div>
-            </div>
-            <div class="severity">
-              <div class="severity-dot" style="background:#b45309;"></div><span class="severity-label">Trung bình</span>
-            </div>
-          </div>
-          <div class="list-row">
-            <div class="list-row-left">
-              <div class="list-icon"><svg viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-                </svg></div>
-              <div>
-                <div class="list-title">Discriminatory Content</div>
-                <div class="list-meta">Báo cáo bởi User #9931</div>
-              </div>
-            </div>
-            <div class="severity">
-              <div class="severity-dot" style="background:#dc2626;"></div><span class="severity-label">Cao</span>
-            </div>
-          </div>
-        </div>
+        <div class="list-body" id="violationsList"></div>
       </div>
     </div>
 
@@ -902,35 +998,35 @@
           <div>
             <div class="panel-title">Hiệu suất nền tảng</div>
             <div class="panel-sub">Chỉ số vận hành</div>
-          </div><button class="btn-xs">Xuất báo cáo</button>
+          </div><button class="btn-xs" id="btnExportReport"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:-2px;">picture_as_pdf</span> Xuất báo cáo</button>
         </div>
         <div class="metric-grid">
           <div class="metric-mini">
-            <div class="metric-mini-val" style="color:var(--violet);">68%</div>
+            <div class="metric-mini-val" style="color:var(--violet);" id="metric-apply-val">68%</div>
             <div class="metric-mini-lbl">Tỷ lệ ứng tuyển</div>
             <div class="metric-mini-bar">
-              <div class="metric-mini-fill" style="width:68%;background:var(--violet);"></div>
+              <div class="metric-mini-fill" id="metric-apply-bar" style="width:68%;background:var(--violet);"></div>
             </div>
           </div>
           <div class="metric-mini">
-            <div class="metric-mini-val" style="color:var(--green);">42%</div>
+            <div class="metric-mini-val" style="color:var(--green);" id="metric-match-val">42%</div>
             <div class="metric-mini-lbl">Tỷ lệ match</div>
             <div class="metric-mini-bar">
-              <div class="metric-mini-fill" style="width:42%;background:var(--green);"></div>
+              <div class="metric-mini-fill" id="metric-match-bar" style="width:42%;background:var(--green);"></div>
             </div>
           </div>
           <div class="metric-mini">
-            <div class="metric-mini-val" style="color:var(--blue);">89%</div>
+            <div class="metric-mini-val" style="color:var(--blue);" id="metric-employer-val">89%</div>
             <div class="metric-mini-lbl">NTD active</div>
             <div class="metric-mini-bar">
-              <div class="metric-mini-fill" style="width:89%;background:var(--blue);"></div>
+              <div class="metric-mini-fill" id="metric-employer-bar" style="width:89%;background:var(--blue);"></div>
             </div>
           </div>
           <div class="metric-mini">
-            <div class="metric-mini-val" style="color:var(--amber);">312</div>
+            <div class="metric-mini-val" style="color:var(--amber);" id="metric-expired-val">312</div>
             <div class="metric-mini-lbl">Tin hết hạn</div>
             <div class="metric-mini-bar">
-              <div class="metric-mini-fill" style="width:30%;background:var(--amber);"></div>
+              <div class="metric-mini-fill" id="metric-expired-bar" style="width:30%;background:var(--amber);"></div>
             </div>
           </div>
         </div>
@@ -946,32 +1042,7 @@
               <th style="text-align:right;">Tăng trưởng</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td class="co-num">1</td>
-              <td><span class="co-name">TechCorp Vietnam</span></td>
-              <td class="co-count" style="text-align:right;">248</td>
-              <td class="co-growth"><span class="tag tag-green"><svg width="10" height="10" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2.5">
-                    <polyline points="18 15 12 9 6 15" />
-                  </svg>12%</span></td>
-            </tr>
-            <tr>
-              <td class="co-num">2</td>
-              <td><span class="co-name">FPT Software</span></td>
-              <td class="co-count" style="text-align:right;">196</td>
-              <td class="co-growth"><span class="tag tag-green"><svg width="10" height="10" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2.5">
-                    <polyline points="18 15 12 9 6 15" />
-                  </svg>8%</span></td>
-            </tr>
-            <tr>
-              <td class="co-num">3</td>
-              <td><span class="co-name">Viettel Digital</span></td>
-              <td class="co-count" style="text-align:right;">174</td>
-              <td class="co-growth"><span class="tag tag-gray">—</span></td>
-            </tr>
-          </tbody>
+          <tbody id="co-tbody"></tbody>
         </table>
       </div>
       <div class="panel">
@@ -981,7 +1052,7 @@
             <div class="panel-sub">Nhật ký hệ thống</div>
           </div>
         </div>
-        <div class="timeline">
+        <div class="timeline" id="timeline">
           <div class="tl-item">
             <div class="tl-left">
               <div class="tl-dot" style="background:var(--violet);"></div>
@@ -1047,6 +1118,708 @@
     </div>
     <div style="height:28px;"></div>
   </div>
+
+  <!-- MODAL: Xem xét tin chờ phê duyệt -->
+  <div id="previewModal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="modalTitle">Xem trước nội dung</h3>
+        <span class="modal-close" onclick="closeModal()"><span class="material-symbols-outlined">close</span></span>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeModal()">Đóng</button>
+        <button class="btn-approve" id="modalApproveBtn">Duyệt</button>
+        <button class="btn-reject" id="modalRejectBtn">Từ chối</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Chọn nội dung báo cáo -->
+  <div id="reportOptionsModal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Xuất báo cáo</h3>
+        <span class="modal-close" onclick="closeReportOptionsModal()"><span class="material-symbols-outlined">close</span></span>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px;color:var(--ink-3);margin-bottom:16px;">Chọn nội dung muốn đưa vào báo cáo PDF. Dữ liệu lấy theo khung thời gian đang chọn: <strong id="report-period-preview">Hôm nay</strong>.</p>
+
+        <div class="report-select-all">
+          <label><input type="checkbox" id="rs-select-all" checked> Chọn tất cả</label>
+          <span style="font-size:11px;color:var(--ink-3);">4 mục</span>
+        </div>
+
+        <label class="report-section-item">
+          <input type="checkbox" class="rs-check" id="rs-revenue" checked>
+          <div>
+            <div class="rs-title">💰 Doanh thu &amp; gói dịch vụ</div>
+            <div class="rs-desc">Tổng doanh thu theo Nhà tuyển dụng / Ứng viên · % từng gói đang được dùng · gói được quan tâm nhất · doanh thu mới vs. gia hạn · tỷ lệ rời gói (churn)</div>
+          </div>
+        </label>
+
+        <label class="report-section-item">
+          <input type="checkbox" class="rs-check" id="rs-jobs" checked>
+          <div>
+            <div class="rs-title">📋 Tuyển dụng theo công ty</div>
+            <div class="rs-desc">Top công ty đăng tin nhiều nhất · tỷ lệ duyệt / từ chối tin · thời gian duyệt trung bình · ngành nghề đăng tin nhiều nhất</div>
+          </div>
+        </label>
+
+        <label class="report-section-item">
+          <input type="checkbox" class="rs-check" id="rs-candidates" checked>
+          <div>
+            <div class="rs-title">🧑‍💼 Thống kê ứng viên</div>
+            <div class="rs-desc">Số CV mới tạo · tỷ lệ ứng tuyển thành công · ngành nghề ứng viên quan tâm nhiều nhất</div>
+          </div>
+        </label>
+
+        <label class="report-section-item">
+          <input type="checkbox" class="rs-check" id="rs-moderation" checked>
+          <div>
+            <div class="rs-title">🛡️ Vận hành &amp; kiểm duyệt</div>
+            <div class="rs-desc">Số vi phạm theo loại &amp; mức độ · thời gian xử lý kiểm duyệt trung bình · số tin chờ / đã duyệt / từ chối</div>
+          </div>
+        </label>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;align-items:center;">
+        <div id="reportGenerating"><span class="spinner"></span> Đang tạo báo cáo PDF...</div>
+        <div style="display:flex;gap:12px;">
+          <button class="btn-outline" onclick="closeReportOptionsModal()">Hủy</button>
+          <button class="btn-approve" style="background:var(--violet);color:#fff;" id="btnGenerateReport" onclick="generateSelectedReport()">
+            <span class="material-symbols-outlined" style="font-size:15px;vertical-align:-3px;">download</span> Xuất PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast">
+    <span class="material-symbols-outlined" style="font-size:16px;" id="toast-icon">check_circle</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Vùng render nội dung báo cáo để chụp thành PDF (ẩn khỏi màn hình) -->
+  <div id="reportRenderZone"></div>
+
+  <script>
+    /* ═══════════════════════════════════════════════
+       DỮ LIỆU "CHỜ PHÊ DUYỆT"
+    ═══════════════════════════════════════════════ */
+    var pendingJobs = [
+      {
+        id: 101, title: "Senior React Developer", objectName: "TechCorp Inc.",
+        salary: "2500 - 3500 USD", location: "TP. Hồ Chí Minh", deadline: "2024-07-15",
+        description: "TechCorp Inc. đang tìm kiếm Senior React Developer có kinh nghiệm 4+ năm xây dựng ứng dụng web quy mô lớn, thành thạo ReactJS, TypeScript, Redux và có khả năng làm việc với hệ thống microservices.",
+        submitDate: "2024-05-23T08:30:00", status: "pending", requestType: "TIN TUYỂN DỤNG",
+        icon: 'exchange'
+      },
+      {
+        id: 102, title: "Marketing Manager", objectName: "Global Solutions",
+        salary: "1800 - 2500 USD", location: "Hà Nội", deadline: "2024-07-10",
+        description: "Global Solutions cần tuyển Marketing Manager có kinh nghiệm quản lý chiến dịch đa kênh, xây dựng thương hiệu và phối hợp với đội ngũ sales để đạt mục tiêu doanh số hàng quý.",
+        submitDate: "2024-05-23T07:15:00", status: "pending", requestType: "TIN TUYỂN DỤNG",
+        icon: 'activity'
+      },
+      {
+        id: 103, title: "Financial Analyst", objectName: "Capital Group",
+        salary: "1500 - 2200 USD", location: "TP. Hồ Chí Minh", deadline: "2024-07-20",
+        description: "Capital Group tuyển Financial Analyst hỗ trợ phân tích báo cáo tài chính, xây dựng mô hình dự báo và tham mưu chiến lược đầu tư cho ban lãnh đạo.",
+        submitDate: "2024-05-23T06:40:00", status: "pending", requestType: "TIN TUYỂN DỤNG",
+        icon: 'activity2'
+      },
+      {
+        id: 104, title: "HR Coordinator", objectName: "People First Ltd.",
+        salary: "1000 - 1500 USD", location: "Đà Nẵng", deadline: "2024-07-05",
+        description: "People First Ltd. cần tuyển HR Coordinator hỗ trợ tuyển dụng, onboarding nhân sự mới và quản lý hồ sơ nhân viên hàng ngày.",
+        submitDate: "2024-05-23T05:50:00", status: "pending", requestType: "TIN TUYỂN DỤNG",
+        icon: 'users'
+      }
+    ];
+
+    var ICONS = {
+      exchange: '<polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />',
+      activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2" />',
+      activity2: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />',
+      users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" />'
+    };
+
+    var currentReq = null;
+
+    function timeAgo(dateStr) {
+      var diffMin = Math.round((Date.now() - new Date(dateStr).getTime()) / 60000);
+      if (diffMin < 60) return diffMin + ' phút trước';
+      var diffH = Math.round(diffMin / 60);
+      if (diffH < 24) return diffH + ' giờ trước';
+      return Math.round(diffH / 24) + ' ngày trước';
+    }
+
+    function renderPendingList() {
+      var wrap = document.getElementById('pendingList');
+      var list = pendingJobs.filter(function (j) { return j.status === 'pending'; });
+
+      document.getElementById('kpi-pending-count').textContent = list.length;
+      document.getElementById('pending-sub').textContent = list.length + ' tin đang chờ';
+
+      if (list.length === 0) {
+        wrap.innerHTML = '<div class="empty-state">✅ Không còn tin nào chờ phê duyệt</div>';
+        return;
+      }
+
+      wrap.innerHTML = list.map(function (j) {
+        return '<div class="list-row">' +
+          '<div class="list-row-left">' +
+            '<div class="list-icon"><svg viewBox="0 0 24 24" fill="none">' + ICONS[j.icon] + '</svg></div>' +
+            '<div style="min-width:0;">' +
+              '<div class="list-title">' + j.title + '</div>' +
+              '<div class="list-meta">' + j.objectName + ' · ' + timeAgo(j.submitDate) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<button class="btn-xs" onclick="viewRequest(' + j.id + ')">Xem xét</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    function viewRequest(id) {
+      currentReq = pendingJobs.find(function (j) { return j.id === id; });
+      if (!currentReq) return;
+
+      document.getElementById('modalTitle').innerText = 'Xem trước - ' + currentReq.requestType;
+      document.getElementById('modalBody').innerHTML =
+        '<div style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--rule);">' +
+          '<div class="info-item"><span class="info-label">VỊ TRÍ TUYỂN DỤNG</span><div class="info-value" style="font-size:18px;font-weight:600;">' + currentReq.title + '</div></div>' +
+          '<div class="info-item"><span class="info-label">NGÀY GỬI</span><div class="info-value">' + formatDate(currentReq.submitDate) + '</div></div>' +
+        '</div>' +
+        '<div class="info-item"><span class="info-label">Công ty</span><div class="info-value">' + currentReq.objectName + '</div></div>' +
+        '<div class="info-item"><span class="info-label">Mức lương</span><div class="info-value">' + currentReq.salary + '</div></div>' +
+        '<div class="info-item"><span class="info-label">Địa điểm</span><div class="info-value">' + currentReq.location + '</div></div>' +
+        '<div class="info-item"><span class="info-label">Hạn nộp</span><div class="info-value">' + currentReq.deadline + '</div></div>' +
+        '<div class="info-item"><span class="info-label">Mô tả chi tiết</span><div class="info-value">' + currentReq.description + '</div></div>';
+
+      document.getElementById('previewModal').classList.add('active');
+    }
+
+    function formatDate(dateStr) {
+      var d = new Date(dateStr);
+      function pad(n) { return n.toString().padStart(2, '0'); }
+      return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    function closeModal() {
+      document.getElementById('previewModal').classList.remove('active');
+      currentReq = null;
+    }
+    document.getElementById('previewModal').addEventListener('click', function (e) {
+      if (e.target === document.getElementById('previewModal')) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeModal(); closeReportOptionsModal(); }
+    });
+
+    function addTimelineEntry(title, meta, color) {
+      var tl = document.getElementById('timeline');
+      var item = document.createElement('div');
+      item.className = 'tl-item';
+      item.innerHTML =
+        '<div class="tl-left"><div class="tl-dot" style="background:' + color + ';"></div><div class="tl-line"></div></div>' +
+        '<div class="tl-content"><div class="tl-title">' + title + '</div><div class="tl-time">' + meta + '</div></div>';
+      tl.insertBefore(item, tl.firstChild);
+    }
+
+    function approveRequest(id) {
+      var req = pendingJobs.find(function (j) { return j.id === id; });
+      if (!req || req.status !== 'pending') return;
+      req.status = 'approved';
+      renderPendingList();
+      addTimelineEntry('Tin tuyển dụng được duyệt', req.title + ' — ' + req.objectName + ' · vừa xong', 'var(--green)');
+      showToast('Đã duyệt "' + req.title + '"', 'check_circle', '#16a34a');
+      closeModal();
+    }
+
+    function rejectRequest(id) {
+      var req = pendingJobs.find(function (j) { return j.id === id; });
+      if (!req || req.status !== 'pending') return;
+      req.status = 'rejected';
+      renderPendingList();
+      addTimelineEntry('Tin tuyển dụng bị từ chối', req.title + ' — ' + req.objectName + ' · vừa xong', 'var(--red)');
+      showToast('Đã từ chối "' + req.title + '"', 'cancel', '#dc2626');
+      closeModal();
+    }
+
+    document.getElementById('modalApproveBtn').addEventListener('click', function () {
+      if (currentReq) approveRequest(currentReq.id);
+    });
+    document.getElementById('modalRejectBtn').addEventListener('click', function () {
+      if (currentReq) rejectRequest(currentReq.id);
+    });
+
+    function goToKiemDuyet(e) {
+      e.preventDefault();
+      window.parent?.postMessage({ type: 'navigate', url: 'KiemDuyet.html', title: 'Kiểm duyệt nội dung' }, '*');
+    }
+
+    function showToast(msg, icon, color) {
+      icon = icon || 'check_circle'; color = color || '#16a34a';
+      var t = document.getElementById('toast');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-icon').style.color = color;
+      document.getElementById('toast-msg').textContent = msg;
+      t.style.opacity = '1';
+      t.style.transform = 'translateX(-50%) translateY(0)';
+      clearTimeout(t._t);
+      t._t = setTimeout(function () {
+        t.style.opacity = '0';
+        t.style.transform = 'translateX(-50%) translateY(16px)';
+      }, 2800);
+    }
+
+    /* ═══════════════════════════════════════════════
+       VI PHẠM CHƯA XỬ LÝ
+    ═══════════════════════════════════════════════ */
+    var violations = [
+      { icon: 'mail',    title: 'Spam / Misleading Job',      meta: 'Báo cáo bởi User #4892',     severity: 'high' },
+      { icon: 'profile', title: 'Inappropriate Profile',      meta: 'Báo cáo bởi Employer #112',  severity: 'medium' },
+      { icon: 'block',   title: 'Discriminatory Content',     meta: 'Báo cáo bởi User #9931',     severity: 'high' },
+      { icon: 'flag',    title: 'Fake Company Registration',  meta: 'Báo cáo bởi User #7743',     severity: 'medium' },
+      { icon: 'warn',    title: 'Duplicate Job Posting',      meta: 'Báo cáo bởi User #2210',     severity: 'low' }
+    ];
+    var VIOLATION_ICONS = {
+      mail: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" />',
+      profile: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /><line x1="17" y1="11" x2="23" y2="11" />',
+      block: '<circle cx="12" cy="12" r="10" /><line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />',
+      flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+      warn: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
+    };
+    var SEVERITY_META = {
+      high:   { color: '#dc2626', label: 'Cao' },
+      medium: { color: '#b45309', label: 'Trung bình' },
+      low:    { color: '#2563eb', label: 'Thấp' }
+    };
+    var violationsExpanded = false;
+
+    function renderViolations() {
+      var wrap = document.getElementById('violationsList');
+      var list = violationsExpanded ? violations : violations.slice(0, 3);
+      wrap.innerHTML = list.map(function (v) {
+        var sev = SEVERITY_META[v.severity];
+        return '<div class="list-row">' +
+          '<div class="list-row-left">' +
+            '<div class="list-icon"><svg viewBox="0 0 24 24" fill="none">' + VIOLATION_ICONS[v.icon] + '</svg></div>' +
+            '<div style="min-width:0;">' +
+              '<div class="list-title">' + v.title + '</div>' +
+              '<div class="list-meta">' + v.meta + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="severity"><div class="severity-dot" style="background:' + sev.color + ';"></div><span class="severity-label">' + sev.label + '</span></div>' +
+        '</div>';
+      }).join('');
+      document.getElementById('btnViolationsToggle').textContent = violationsExpanded ? 'Thu gọn ↑' : 'Xem tất cả →';
+    }
+    document.getElementById('btnViolationsToggle').addEventListener('click', function () {
+      violationsExpanded = !violationsExpanded;
+      renderViolations();
+    });
+
+    /* ═══════════════════════════════════════════════
+       BỘ LỌC THỜI GIAN: Trong ngày / 7 ngày / 30 ngày / Tự chọn
+       Số liệu demo được sinh có chủ đích (seeded random) theo số
+       ngày đã chọn — cùng số ngày sẽ luôn ra cùng bộ số liệu.
+    ═══════════════════════════════════════════════ */
+    var currentPeriodDays = 1;
+
+    function seededRandom(seed) {
+      var s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function () {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    function fmtNum(n) { return Math.round(n).toLocaleString('en-US'); }
+    function fmtCompact(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(2) + 'M';
+      if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+      return String(Math.round(n));
+    }
+    function fmtUSD(n) { return '$' + fmtNum(n); }
+
+    function generatePeriodData(days) {
+      var rand = seededRandom(days * 733 + 17);
+      var users = Math.round((3800 + rand() * 900) * days);
+      var activeJobs = Math.round((2400 + rand() * 500) * Math.min(days, 30) / 7);
+      var cvCreated = Math.round((140 + rand() * 70) * days);
+      var revenue = Math.round((1450 + rand() * 650) * days);
+
+      var applyRate = Math.round(55 + rand() * 20);
+      var matchRate = Math.round(30 + rand() * 20);
+      var employerActive = Math.round(72 + rand() * 22);
+      var expiredJobs = Math.round(180 + rand() * 260);
+
+      var companies = [
+        { name: 'TechCorp Vietnam', jobs: Math.round(150 + rand() * 150), growth: Math.round(rand() * 22 - 4) },
+        { name: 'FPT Software', jobs: Math.round(120 + rand() * 130), growth: Math.round(rand() * 18 - 4) },
+        { name: 'Viettel Digital', jobs: Math.round(90 + rand() * 110), growth: Math.round(rand() * 16 - 6) },
+        { name: 'Grab Vietnam', jobs: Math.round(60 + rand() * 90), growth: Math.round(rand() * 20 - 5) },
+        { name: 'Vinamilk', jobs: Math.round(40 + rand() * 70), growth: Math.round(rand() * 14 - 5) }
+      ].sort(function (a, b) { return b.jobs - a.jobs; }).slice(0, 3);
+
+      /* ── Dữ liệu mở rộng cho báo cáo PDF ── */
+      // Doanh thu & gói dịch vụ
+      var employerShare = 0.72 + rand() * 0.1; // ~72-82%
+      var candidateShare = 1 - employerShare;
+      var employerRevenue = Math.round(revenue * employerShare);
+      var candidateRevenue = revenue - employerRevenue;
+      var pkgEmployer = [
+        { name: 'Gói Cao cấp', pct: Math.round(48 + rand() * 12) },
+        { name: 'Gói Cơ bản', pct: 0 },
+        { name: 'Gói Dùng thử', pct: 0 }
+      ];
+      pkgEmployer[2].pct = Math.round(10 + rand() * 10);
+      pkgEmployer[1].pct = 100 - pkgEmployer[0].pct - pkgEmployer[2].pct;
+      var pkgCandidate = [
+        { name: 'Gói CV nổi bật', pct: Math.round(40 + rand() * 15) },
+        { name: 'Gói Ưu tiên hồ sơ', pct: 0 },
+        { name: 'Không dùng gói (miễn phí)', pct: 0 }
+      ];
+      pkgCandidate[2].pct = Math.round(15 + rand() * 12);
+      pkgCandidate[1].pct = 100 - pkgCandidate[0].pct - pkgCandidate[2].pct;
+      var newRevenuePct = Math.round(32 + rand() * 14);
+      var renewalRevenuePct = 100 - newRevenuePct;
+      var churnRate = (4 + rand() * 7).toFixed(1);
+
+      // Tuyển dụng theo công ty
+      var totalReviewed = Math.round(activeJobs * (1.15 + rand() * 0.15));
+      var approvalRate = Math.round(76 + rand() * 14);
+      var rejectionRate = 100 - approvalRate;
+      var avgReviewMinutes = Math.round(9 + rand() * 12);
+      var jobCategories = [
+        { name: 'Công nghệ', pct: Math.round(28 + rand() * 8) },
+        { name: 'Marketing', pct: Math.round(16 + rand() * 6) },
+        { name: 'Bán hàng', pct: Math.round(13 + rand() * 6) },
+        { name: 'Tài chính', pct: Math.round(10 + rand() * 5) },
+        { name: 'Nhân sự (HR)', pct: Math.round(7 + rand() * 4) }
+      ];
+      var jobCatSum = jobCategories.reduce(function (s, c) { return s + c.pct; }, 0);
+      jobCategories.push({ name: 'Khác', pct: Math.max(4, 100 - jobCatSum) });
+
+      // Ứng viên
+      var candidateInterestCategories = [
+        { name: 'Công nghệ', pct: Math.round(32 + rand() * 8) },
+        { name: 'Marketing', pct: Math.round(18 + rand() * 6) },
+        { name: 'Tài chính', pct: Math.round(14 + rand() * 5) },
+        { name: 'Bán hàng', pct: Math.round(10 + rand() * 5) },
+        { name: 'Nhân sự (HR)', pct: Math.round(8 + rand() * 4) }
+      ];
+      var candCatSum = candidateInterestCategories.reduce(function (s, c) { return s + c.pct; }, 0);
+      candidateInterestCategories.push({ name: 'Khác', pct: Math.max(4, 100 - candCatSum) });
+
+      // Vận hành & kiểm duyệt
+      var violationsByType = [
+        { name: 'Spam / lừa đảo', count: Math.round(6 + rand() * 10) },
+        { name: 'Nội dung phân biệt / phản cảm', count: Math.round(3 + rand() * 6) },
+        { name: 'Hồ sơ / công ty giả mạo', count: Math.round(2 + rand() * 5) },
+        { name: 'Tin đăng trùng lặp', count: Math.round(2 + rand() * 4) }
+      ];
+      var avgModerationMinutes = Math.round(10 + rand() * 14);
+
+      return {
+        label: days === 1 ? 'Hôm nay' : (days + ' ngày qua'),
+        days: days,
+        users: users, activeJobs: activeJobs, cvCreated: cvCreated, revenue: revenue,
+        applyRate: applyRate, matchRate: matchRate, employerActive: employerActive, expiredJobs: expiredJobs,
+        companies: companies,
+        employerRevenue: employerRevenue, candidateRevenue: candidateRevenue,
+        employerSharePct: Math.round(employerShare * 100), candidateSharePct: Math.round(candidateShare * 100),
+        pkgEmployer: pkgEmployer, pkgCandidate: pkgCandidate,
+        newRevenuePct: newRevenuePct, renewalRevenuePct: renewalRevenuePct, churnRate: churnRate,
+        totalReviewed: totalReviewed, approvalRate: approvalRate, rejectionRate: rejectionRate, avgReviewMinutes: avgReviewMinutes,
+        jobCategories: jobCategories,
+        candidateInterestCategories: candidateInterestCategories,
+        violationsByType: violationsByType, avgModerationMinutes: avgModerationMinutes
+      };
+    }
+
+    function renderCompanies(companies) {
+      var tbody = document.getElementById('co-tbody');
+      tbody.innerHTML = companies.map(function (c, i) {
+        var growthHtml;
+        if (c.growth === 0) {
+          growthHtml = '<span class="tag tag-gray">—</span>';
+        } else if (c.growth > 0) {
+          growthHtml = '<span class="tag tag-green"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>' + c.growth + '%</span>';
+        } else {
+          growthHtml = '<span class="tag tag-red"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>' + Math.abs(c.growth) + '%</span>';
+        }
+        return '<tr><td class="co-num">' + (i + 1) + '</td><td><span class="co-name">' + c.name + '</span></td>' +
+          '<td class="co-count" style="text-align:right;">' + c.jobs + '</td>' +
+          '<td class="co-growth" style="text-align:right;">' + growthHtml + '</td></tr>';
+      }).join('');
+    }
+
+    var lastPeriodData = null;
+
+    function applyPeriod(days) {
+      currentPeriodDays = days;
+      var d = generatePeriodData(days);
+      lastPeriodData = d;
+
+      document.getElementById('kpi-users-val').textContent = fmtCompact(d.users);
+      document.getElementById('kpi-activejobs-val').textContent = fmtNum(d.activeJobs);
+      document.getElementById('kpi-cv-val').textContent = fmtNum(d.cvCreated);
+      document.getElementById('kpi-revenue-val').textContent = fmtUSD(d.revenue);
+
+      document.getElementById('page-period-sub').textContent = 'Đang xem: ' + d.label;
+      document.getElementById('reg-period-label').textContent = d.label;
+      document.getElementById('report-period-preview').textContent = d.label;
+
+      document.getElementById('metric-apply-val').textContent = d.applyRate + '%';
+      document.getElementById('metric-apply-bar').style.width = d.applyRate + '%';
+      document.getElementById('metric-match-val').textContent = d.matchRate + '%';
+      document.getElementById('metric-match-bar').style.width = d.matchRate + '%';
+      document.getElementById('metric-employer-val').textContent = d.employerActive + '%';
+      document.getElementById('metric-employer-bar').style.width = d.employerActive + '%';
+      document.getElementById('metric-expired-val').textContent = d.expiredJobs;
+      document.getElementById('metric-expired-bar').style.width = Math.min(100, Math.round(d.expiredJobs / 5)) + '%';
+
+      renderCompanies(d.companies);
+    }
+
+    var periodSelect = document.getElementById('periodSelect');
+    var customDaysWrap = document.getElementById('customDaysWrap');
+
+    periodSelect.addEventListener('change', function () {
+      var val = periodSelect.value;
+      if (val === 'custom') {
+        customDaysWrap.style.display = 'flex';
+        return;
+      }
+      customDaysWrap.style.display = 'none';
+      applyPeriod(parseInt(val, 10));
+    });
+    document.getElementById('applyCustomDaysBtn').addEventListener('click', function () {
+      var v = parseInt(document.getElementById('customDaysInput').value, 10);
+      if (!v || v < 1) { showToast('Vui lòng nhập số ngày hợp lệ (≥ 1)', 'error', '#dc2626'); return; }
+      applyPeriod(Math.min(v, 365));
+    });
+
+    /* ═══════════════════════════════════════════════
+       MODAL CHỌN NỘI DUNG BÁO CÁO
+    ═══════════════════════════════════════════════ */
+    function openReportOptionsModal() {
+      document.getElementById('report-period-preview').textContent = lastPeriodData ? lastPeriodData.label : 'Hôm nay';
+      document.getElementById('reportOptionsModal').classList.add('active');
+    }
+    function closeReportOptionsModal() {
+      document.getElementById('reportOptionsModal').classList.remove('active');
+    }
+    document.getElementById('reportOptionsModal').addEventListener('click', function (e) {
+      if (e.target === document.getElementById('reportOptionsModal')) closeReportOptionsModal();
+    });
+    document.getElementById('btnExportReport').addEventListener('click', openReportOptionsModal);
+
+    var rsChecks = document.querySelectorAll('.rs-check');
+    var rsSelectAll = document.getElementById('rs-select-all');
+    rsSelectAll.addEventListener('change', function () {
+      rsChecks.forEach(function (c) { c.checked = rsSelectAll.checked; });
+    });
+    rsChecks.forEach(function (c) {
+      c.addEventListener('change', function () {
+        var allChecked = Array.prototype.every.call(rsChecks, function (x) { return x.checked; });
+        rsSelectAll.checked = allChecked;
+      });
+    });
+
+    /* ═══════════════════════════════════════════════
+       DỰNG HTML BÁO CÁO + CHỤP THÀNH PDF (html2canvas + jsPDF)
+       → Dùng chính font hiển thị của trình duyệt nên tiếng Việt
+         có dấu hiển thị đúng 100%, không bị lỗi như font nhúng cứng.
+    ═══════════════════════════════════════════════ */
+    function pctBarHtml(label, pct, color) {
+      color = color || '#5b21f5';
+      return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:7px;">' +
+        '<span style="width:170px;font-size:11.5px;color:#4a4a52;flex-shrink:0;">' + label + '</span>' +
+        '<div style="flex:1;height:8px;background:#ebebf0;border-radius:99px;overflow:hidden;">' +
+          '<div style="width:' + pct + '%;height:100%;background:' + color + ';border-radius:99px;"></div>' +
+        '</div>' +
+        '<span style="width:38px;text-align:right;font-size:11.5px;font-weight:700;color:#0e0e10;">' + pct + '%</span>' +
+      '</div>';
+    }
+
+    function buildReportHTML(sections, d) {
+      var html = '';
+      html += '<h2>Báo cáo tổng quan hệ thống — ViecJob</h2>';
+      html += '<div class="rz-meta">Kỳ báo cáo: <strong>' + d.label + '</strong> &nbsp;·&nbsp; Ngày xuất: ' + new Date().toLocaleDateString('vi-VN') + ' ' + new Date().toLocaleTimeString('vi-VN') + '</div>';
+
+      html += '<div class="rz-kpi-row">' +
+        '<div class="rz-kpi-box"><div class="rz-kpi-val">' + fmtCompact(d.users) + '</div><div class="rz-kpi-lbl">Người dùng mới</div></div>' +
+        '<div class="rz-kpi-box"><div class="rz-kpi-val">' + fmtNum(d.activeJobs) + '</div><div class="rz-kpi-lbl">Tin đang chạy</div></div>' +
+        '<div class="rz-kpi-box"><div class="rz-kpi-val">' + fmtNum(d.cvCreated) + '</div><div class="rz-kpi-lbl">CV được tạo</div></div>' +
+        '<div class="rz-kpi-box"><div class="rz-kpi-val">' + fmtUSD(d.revenue) + '</div><div class="rz-kpi-lbl">Tổng doanh thu</div></div>' +
+      '</div>';
+
+      if (sections.revenue) {
+        html += '<div class="rz-section-title">💰 Doanh thu &amp; gói dịch vụ</div>';
+        html += '<table><thead><tr><th>Nguồn doanh thu</th><th style="text-align:right;">Tỷ trọng</th><th style="text-align:right;">Doanh thu</th></tr></thead><tbody>' +
+          '<tr><td>Gói dịch vụ Nhà tuyển dụng</td><td class="rz-num">' + d.employerSharePct + '%</td><td class="rz-num">' + fmtUSD(d.employerRevenue) + '</td></tr>' +
+          '<tr><td>Gói dịch vụ Ứng viên (CV nổi bật, ưu tiên hồ sơ...)</td><td class="rz-num">' + d.candidateSharePct + '%</td><td class="rz-num">' + fmtUSD(d.candidateRevenue) + '</td></tr>' +
+          '<tr><td><strong>Tổng cộng</strong></td><td class="rz-num"><strong>100%</strong></td><td class="rz-num"><strong>' + fmtUSD(d.revenue) + '</strong></td></tr>' +
+        '</tbody></table>';
+
+        html += '<div style="display:flex;gap:24px;margin-top:14px;">';
+        html += '<div style="flex:1;"><p style="font-size:12px;font-weight:600;margin-bottom:8px;">% gói đang dùng — Nhà tuyển dụng</p>' +
+          d.pkgEmployer.map(function (p, i) { return pctBarHtml(p.name, p.pct, ['#5b21f5', '#7c4dff', '#c4b0fa'][i]); }).join('') + '</div>';
+        html += '<div style="flex:1;"><p style="font-size:12px;font-weight:600;margin-bottom:8px;">% gói đang dùng — Ứng viên</p>' +
+          d.pkgCandidate.map(function (p, i) { return pctBarHtml(p.name, p.pct, ['#16a34a', '#4ade80', '#bbf7d0'][i]); }).join('') + '</div>';
+        html += '</div>';
+
+        html += '<table style="margin-top:14px;"><thead><tr><th>Chỉ số bổ sung</th><th style="text-align:right;">Giá trị</th></tr></thead><tbody>' +
+          '<tr><td>Gói được quan tâm nhất — Nhà tuyển dụng</td><td class="rz-num">' + d.pkgEmployer[0].name + ' (' + d.pkgEmployer[0].pct + '%)</td></tr>' +
+          '<tr><td>Gói được quan tâm nhất — Ứng viên</td><td class="rz-num">' + d.pkgCandidate[0].name + ' (' + d.pkgCandidate[0].pct + '%)</td></tr>' +
+          '<tr><td>Doanh thu từ khách mới</td><td class="rz-num">' + d.newRevenuePct + '%</td></tr>' +
+          '<tr><td>Doanh thu từ gia hạn</td><td class="rz-num">' + d.renewalRevenuePct + '%</td></tr>' +
+          '<tr><td>Tỷ lệ rời gói (churn rate)</td><td class="rz-num">' + d.churnRate + '%</td></tr>' +
+        '</tbody></table>';
+        html += '<p class="rz-note">* Số liệu minh họa dựa trên dữ liệu mẫu (demo), sẽ được thay bằng số liệu thật khi có database.</p>';
+      }
+
+      if (sections.jobs) {
+        html += '<div class="rz-section-title">📋 Tuyển dụng theo công ty</div>';
+        html += '<table><thead><tr><th>#</th><th>Công ty</th><th style="text-align:right;">Số tin đăng</th><th style="text-align:right;">Tăng trưởng</th></tr></thead><tbody>' +
+          d.companies.map(function (c, i) {
+            return '<tr><td>' + (i + 1) + '</td><td>' + c.name + '</td><td class="rz-num">' + c.jobs + '</td><td class="rz-num">' + (c.growth >= 0 ? '+' : '') + c.growth + '%</td></tr>';
+          }).join('') +
+        '</tbody></table>';
+
+        html += '<table style="margin-top:14px;"><thead><tr><th>Chỉ số kiểm duyệt tin đăng</th><th style="text-align:right;">Giá trị</th></tr></thead><tbody>' +
+          '<tr><td>Tổng số tin đã xử lý</td><td class="rz-num">' + fmtNum(d.totalReviewed) + '</td></tr>' +
+          '<tr><td>Tỷ lệ duyệt</td><td class="rz-num">' + d.approvalRate + '%</td></tr>' +
+          '<tr><td>Tỷ lệ từ chối</td><td class="rz-num">' + d.rejectionRate + '%</td></tr>' +
+          '<tr><td>Thời gian duyệt trung bình</td><td class="rz-num">' + d.avgReviewMinutes + ' phút</td></tr>' +
+        '</tbody></table>';
+
+        html += '<p style="font-size:12px;font-weight:600;margin:14px 0 8px;">Ngành nghề đăng tin nhiều nhất</p>' +
+          d.jobCategories.map(function (c, i) { return pctBarHtml(c.name, c.pct, ['#5b21f5','#7c4dff','#c4b0fa','#dbeafe','#dcfce7','#ebebf0'][i % 6]); }).join('');
+      }
+
+      if (sections.candidates) {
+        html += '<div class="rz-section-title">🧑‍💼 Thống kê ứng viên</div>';
+        html += '<table><thead><tr><th>Chỉ số ứng viên</th><th style="text-align:right;">Giá trị trong kỳ</th></tr></thead><tbody>' +
+          '<tr><td>CV mới được tạo</td><td class="rz-num">' + fmtNum(d.cvCreated) + '</td></tr>' +
+          '<tr><td>Tỷ lệ ứng tuyển thành công</td><td class="rz-num">' + d.applyRate + '%</td></tr>' +
+          '<tr><td>Tỷ lệ AI match phù hợp</td><td class="rz-num">' + d.matchRate + '%</td></tr>' +
+        '</tbody></table>';
+
+        html += '<p style="font-size:12px;font-weight:600;margin:14px 0 8px;">Ngành nghề ứng viên quan tâm nhiều nhất</p>' +
+          d.candidateInterestCategories.map(function (c, i) { return pctBarHtml(c.name, c.pct, ['#16a34a','#4ade80','#86efac','#dbeafe','#c4b0fa','#ebebf0'][i % 6]); }).join('');
+      }
+
+      if (sections.moderation) {
+        html += '<div class="rz-section-title">🛡️ Vận hành &amp; kiểm duyệt</div>';
+        var counts = { pending: 0, approved: 0, rejected: 0 };
+        pendingJobs.forEach(function (j) { counts[j.status] = (counts[j.status] || 0) + 1; });
+        html += '<table><thead><tr><th>Trạng thái tin (hiện tại)</th><th style="text-align:right;">Số lượng</th></tr></thead><tbody>' +
+          '<tr><td>Chờ duyệt</td><td class="rz-num">' + counts.pending + '</td></tr>' +
+          '<tr><td>Đã duyệt</td><td class="rz-num">' + counts.approved + '</td></tr>' +
+          '<tr><td>Từ chối</td><td class="rz-num">' + counts.rejected + '</td></tr>' +
+        '</tbody></table>';
+
+        html += '<table style="margin-top:14px;"><thead><tr><th>Vi phạm theo loại</th><th style="text-align:right;">Số lượng</th></tr></thead><tbody>' +
+          d.violationsByType.map(function (v) { return '<tr><td>' + v.name + '</td><td class="rz-num">' + v.count + '</td></tr>'; }).join('') +
+        '</tbody></table>';
+        html += '<p class="rz-note" style="margin-top:8px;">Thời gian xử lý vi phạm trung bình: <strong style="color:#0e0e10;">' + d.avgModerationMinutes + ' phút</strong> / yêu cầu.</p>';
+      }
+
+      return html;
+    }
+
+    function generateSelectedReport() {
+      var sections = {
+        revenue: document.getElementById('rs-revenue').checked,
+        jobs: document.getElementById('rs-jobs').checked,
+        candidates: document.getElementById('rs-candidates').checked,
+        moderation: document.getElementById('rs-moderation').checked
+      };
+      if (!sections.revenue && !sections.jobs && !sections.candidates && !sections.moderation) {
+        showToast('Vui lòng chọn ít nhất 1 nội dung để xuất báo cáo', 'error', '#dc2626');
+        return;
+      }
+
+      var genEl = document.getElementById('reportGenerating');
+      var btnEl = document.getElementById('btnGenerateReport');
+      genEl.classList.add('show');
+      btnEl.disabled = true;
+      btnEl.style.opacity = '0.6';
+
+      var d = lastPeriodData || generatePeriodData(currentPeriodDays);
+      var zone = document.getElementById('reportRenderZone');
+      zone.innerHTML = buildReportHTML(sections, d);
+
+      // Chờ 1 khung hình để trình duyệt render xong DOM rồi mới chụp
+      requestAnimationFrame(function () {
+        setTimeout(function () {
+          renderReportZoneToPDF(d.days);
+        }, 60);
+      });
+    }
+
+    function renderReportZoneToPDF(days) {
+      if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+        showToast('Thư viện xuất PDF chưa tải xong, vui lòng thử lại', 'error', '#dc2626');
+        resetGenerateButton();
+        return;
+      }
+      var zone = document.getElementById('reportRenderZone');
+
+      html2canvas(zone, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(function (canvas) {
+        var jsPDF = window.jspdf.jsPDF;
+        var doc = new jsPDF({ unit: 'pt', format: 'a4' });
+        var pageWidth = doc.internal.pageSize.getWidth();
+        var pageHeight = doc.internal.pageSize.getHeight();
+
+        var imgWidth = pageWidth;
+        var imgHeight = (canvas.height * imgWidth) / canvas.width;
+        var imgData = canvas.toDataURL('image/jpeg', 0.95);
+
+        var heightLeft = imgHeight;
+        var position = 0;
+
+        doc.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight;
+          doc.addPage();
+          doc.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+
+        doc.save('bao-cao-tong-quan-' + days + 'ngay.pdf');
+        showToast('Đã xuất báo cáo PDF thành công', 'check_circle', '#16a34a');
+        closeReportOptionsModal();
+        resetGenerateButton();
+      }).catch(function (err) {
+        console.error('Lỗi khi chụp báo cáo:', err);
+        showToast('Xuất báo cáo thất bại, vui lòng thử lại', 'error', '#dc2626');
+        resetGenerateButton();
+      });
+    }
+
+    function resetGenerateButton() {
+      document.getElementById('reportGenerating').classList.remove('show');
+      var btnEl = document.getElementById('btnGenerateReport');
+      btnEl.disabled = false;
+      btnEl.style.opacity = '1';
+    }
+
+    /* ═══════════════════════════════════════════════
+       INIT
+    ═══════════════════════════════════════════════ */
+    renderPendingList();
+    renderViolations();
+    applyPeriod(1);
+  </script>
 </body>
 
 </html>

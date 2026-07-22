@@ -1,0 +1,362 @@
+<!-- TrangCaNhanCore.html -->
+<!-- Component dùng chung cho trang cá nhân của Admin, Nhà tuyển dụng (và sau này là Ứng viên).
+     Viết bằng CSS thuần (không phụ thuộc tailwind.config của trang cha) để render đồng nhất
+     dù được nhúng vào trang nào.
+
+     Cách dùng:
+       1. loadComponent('tcn-root', '../Component/TrangCaNhanCore.html', function() {
+            window.initTrangCaNhan(CONFIG);
+          });
+       2. CONFIG = {
+            avatar, name, roleLabel, email, phone, joinDate,
+            extraLabel, extraValue,             // VD: "Bộ phận" / "Công ty" / "Ngành nghề mong muốn"
+            stats: [{value, label}, {value, label}],
+            statusSince,                        // VD: "Từ 15/01/2023"
+            twoFaDesc,                           // mô tả câu 2FA (tùy biến theo vai trò)
+            activities: [{ html, time }, ...]    // html: chuỗi HTML mô tả hoạt động, KHÔNG kèm icon
+          }
+-->
+<style>
+  .tcn-wrap { font-family: 'Manrope', sans-serif; color: #1e1a22; }
+  .tcn-wrap * { box-sizing: border-box; }
+  .tcn-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+  @media (min-width: 1024px) { .tcn-grid { grid-template-columns: 340px 1fr; } }
+
+  .tcn-card { background: #fff; border: 1px solid #e9dfeb; border-radius: 16px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .tcn-card + .tcn-card { margin-top: 20px; }
+
+  .tcn-avatar { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 4px solid #f1dbff; }
+  .tcn-name { font-size: 22px; font-weight: 800; margin-top: 14px; }
+  .tcn-role { color: #500088; font-size: 13.5px; font-weight: 700; margin-top: 3px; margin-bottom: 20px; }
+
+  .tcn-btn-primary {
+    width: 100%; background: #500088; color: #fff; border: none; padding: 11px 0;
+    border-radius: 999px; font-weight: 700; font-size: 14px; font-family: 'Manrope', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: background .15s;
+  }
+  .tcn-btn-primary:hover { background: #3d0068; }
+  .tcn-btn-secondary {
+    width: 100%; background: #fff; border: 1.5px solid #cfc2d4; color: #1e1a22; padding: 11px 0;
+    border-radius: 999px; font-weight: 700; font-size: 14px; font-family: 'Manrope', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; margin-top: 10px; transition: background .15s;
+  }
+  .tcn-btn-secondary:hover { background: #f5ebf6; }
+
+  .tcn-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; padding-top: 20px; border-top: 1px solid #f0ebf5; text-align: center; }
+  .tcn-stat-val { font-size: 28px; font-weight: 800; color: #500088; line-height: 1; }
+  .tcn-stat-label { font-size: 12px; color: #7e7383; margin-top: 4px; }
+
+  .tcn-status-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .tcn-status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 800; }
+  .tcn-card-title { font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+
+  .tcn-section-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; margin-bottom: 16px; }
+  .tcn-info-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 640px) { .tcn-info-grid { grid-template-columns: 1fr 1fr; } }
+  .tcn-info-label { font-size: 11px; color: #7e7383; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+  .tcn-info-value { font-size: 14px; font-weight: 600; margin-top: 3px; }
+
+  .tcn-security-row { display: flex; justify-content: space-between; align-items: center; background: #f5ebf6; border-radius: 12px; padding: 16px; gap: 12px; flex-wrap: wrap; }
+  .tcn-toggle { position: relative; width: 44px; height: 24px; border-radius: 999px; border: none; cursor: pointer; background: #500088; flex-shrink: 0; }
+  .tcn-toggle .dot { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: transform .15s; }
+
+  .tcn-activity-item { padding: 12px 8px; border-radius: 10px; transition: background .12s; }
+  .tcn-activity-item:hover { background: #f5ebf6; }
+  .tcn-activity-text { font-size: 13.5px; line-height: 1.5; }
+  .tcn-activity-time { font-size: 11px; color: #b0a8b8; margin-top: 3px; }
+  .tcn-muted { color: #7e7383; }
+
+  .tcn-modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(3px);
+    z-index: 400; display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .tcn-modal-overlay.active { display: flex; }
+  .tcn-modal { background: #fff; border-radius: 20px; width: 560px; max-width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 60px rgba(0,0,0,.2); animation: tcnFade .2s ease-out; }
+  @keyframes tcnFade { from { opacity: 0; transform: scale(.96) translateY(-8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .tcn-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid #f0ebf5; }
+  .tcn-modal-header h3 { font-size: 19px; font-weight: 800; margin: 0; }
+  .tcn-modal-close { cursor: pointer; color: #7e7383; background: none; border: none; display: flex; padding: 4px; border-radius: 6px; }
+  .tcn-modal-close:hover { color: #1e1a22; background: #f5ebf6; }
+  .tcn-modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .tcn-field label { display: block; font-size: 12.5px; font-weight: 700; color: #4c4452; margin-bottom: 6px; }
+  .tcn-field input {
+    width: 100%; border: 1px solid #cfc2d4; border-radius: 10px; padding: 10px 12px;
+    font-family: 'Manrope', sans-serif; font-size: 14px; outline: none; color: #1e1a22; transition: border-color .15s;
+  }
+  .tcn-field input:focus { border-color: #500088; box-shadow: 0 0 0 3px rgba(80,0,136,.08); }
+  .tcn-field input:disabled { background: #f0ebf5; color: #7e7383; cursor: not-allowed; }
+  .tcn-avatar-upload { position: relative; cursor: pointer; width: 80px; height: 80px; flex-shrink: 0; }
+  .tcn-avatar-upload img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid #e9dfeb; }
+  .tcn-avatar-upload .overlay {
+    position: absolute; inset: 0; background: rgba(0,0,0,.4); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s; color: #fff;
+  }
+  .tcn-avatar-upload:hover .overlay { opacity: 1; }
+  .tcn-modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid #f0ebf5; }
+  .tcn-btn-cancel { padding: 10px 20px; border-radius: 999px; border: 1.5px solid #cfc2d4; background: transparent; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: 'Manrope', sans-serif; color: #4c4452; }
+  .tcn-btn-cancel:hover { background: #f5ebf6; }
+  .tcn-btn-save { padding: 10px 22px; border-radius: 999px; border: none; background: #500088; color: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: 'Manrope', sans-serif; }
+  .tcn-btn-save:hover { background: #3d0068; }
+
+  .tcn-toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: #1e1a22; color: #fff; padding: 11px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+    z-index: 9999; opacity: 0; transition: all .3s; pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2); white-space: nowrap; font-family: 'Manrope', sans-serif;
+  }
+</style>
+
+<div class="tcn-wrap">
+  <div class="tcn-grid">
+
+    <!-- CỘT TRÁI -->
+    <div>
+      <div class="tcn-card" style="text-align:center;">
+        <img id="tcn-avatar-large" class="tcn-avatar" src="" alt="Avatar">
+        <p class="tcn-name" id="tcn-name"></p>
+        <p class="tcn-role" id="tcn-role"></p>
+        <button class="tcn-btn-primary" id="tcn-edit-btn">
+          <span class="material-symbols-outlined" style="font-size:18px;">edit</span>Chỉnh sửa hồ sơ
+        </button>
+        <button class="tcn-btn-secondary" id="tcn-pwd-btn">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#7e7383;">lock_reset</span>Đổi mật khẩu
+        </button>
+        <div class="tcn-stats">
+          <div><p class="tcn-stat-val" id="tcn-stat1-val"></p><p class="tcn-stat-label" id="tcn-stat1-label"></p></div>
+          <div><p class="tcn-stat-val" id="tcn-stat2-val"></p><p class="tcn-stat-label" id="tcn-stat2-label"></p></div>
+        </div>
+      </div>
+      <div class="tcn-card">
+        <p class="tcn-card-title">Trạng thái tài khoản</p>
+        <div class="tcn-status-row">
+          <span class="tcn-status-badge"><span class="material-symbols-outlined" style="font-size:13px;">check_circle</span>Đang hoạt động</span>
+          <span style="font-size:12px;color:#7e7383;" id="tcn-status-since"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CỘT PHẢI -->
+    <div>
+      <div class="tcn-card">
+        <p class="tcn-section-title"><span class="material-symbols-outlined" style="color:#500088;">person</span>Thông tin cá nhân</p>
+        <div class="tcn-info-grid">
+          <div><p class="tcn-info-label">Email</p><p class="tcn-info-value" id="tcn-email"></p></div>
+          <div><p class="tcn-info-label">Số điện thoại</p><p class="tcn-info-value" id="tcn-phone"></p></div>
+          <div><p class="tcn-info-label">Ngày tham gia</p><p class="tcn-info-value" id="tcn-joindate"></p></div>
+          <div><p class="tcn-info-label" id="tcn-extra-label"></p><p class="tcn-info-value" id="tcn-extra-value"></p></div>
+        </div>
+      </div>
+      <div class="tcn-card">
+        <p class="tcn-section-title"><span class="material-symbols-outlined" style="color:#500088;">security</span>Bảo mật</p>
+        <div class="tcn-security-row">
+          <div>
+            <p style="font-weight:700;font-size:14px;margin:0;">Xác thực 2 lớp (2FA)</p>
+            <p style="font-size:13px;color:#7e7383;margin:3px 0 0;" id="tcn-2fa-desc"></p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:13px;color:#4c4452;" id="tcn-2fa-label">Bật</span>
+            <button class="tcn-toggle" id="tcn-2fa-toggle"><span class="dot"></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="tcn-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <p class="tcn-section-title" style="margin-bottom:0;"><span class="material-symbols-outlined" style="color:#500088;">history</span>Hoạt động gần đây</p>
+          <button style="color:#500088;font-size:13px;font-weight:700;background:none;border:none;cursor:pointer;font-family:'Manrope',sans-serif;">Xem tất cả</button>
+        </div>
+        <div id="tcn-activity-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CHỈNH SỬA HỒ SƠ -->
+<div class="tcn-modal-overlay" id="tcn-edit-modal">
+  <div class="tcn-modal">
+    <div class="tcn-modal-header"><h3>Chỉnh sửa hồ sơ</h3><button class="tcn-modal-close" id="tcn-edit-close"><span class="material-symbols-outlined">close</span></button></div>
+    <div class="tcn-modal-body">
+      <div>
+        <label style="display:block;font-size:12px;font-weight:700;color:#4c4452;margin-bottom:8px;">Ảnh đại diện</label>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div class="tcn-avatar-upload" id="tcn-avatar-upload-area">
+            <img id="tcn-modal-avatar" src="" alt="Avatar">
+            <div class="overlay"><span class="material-symbols-outlined" style="font-size:18px;">photo_camera</span></div>
+          </div>
+          <div style="font-size:12px;color:#7e7383;">Dung lượng tối đa 2MB. Định dạng: JPG, PNG.
+            <input type="file" id="tcn-avatar-file" accept="image/jpeg,image/png" style="display:none;">
+          </div>
+        </div>
+      </div>
+      <div class="tcn-field"><label>Họ và tên</label><input type="text" id="tcn-edit-name"></div>
+      <div class="tcn-field"><label>Email <span style="color:#ba1a1a;font-size:11px;">(Không thể thay đổi)</span></label><input type="email" id="tcn-edit-email" disabled></div>
+      <div class="tcn-field"><label>Số điện thoại</label><input type="text" id="tcn-edit-phone"></div>
+      <div class="tcn-field"><label id="tcn-edit-extra-label">Phòng ban</label><input type="text" id="tcn-edit-extra"></div>
+    </div>
+    <div class="tcn-modal-footer">
+      <button class="tcn-btn-cancel" id="tcn-edit-cancel">Hủy bỏ</button>
+      <button class="tcn-btn-save" id="tcn-edit-save">Lưu thay đổi</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ĐỔI MẬT KHẨU -->
+<div class="tcn-modal-overlay" id="tcn-pwd-modal">
+  <div class="tcn-modal" style="width:460px;">
+    <div class="tcn-modal-header"><h3>Đổi mật khẩu</h3><button class="tcn-modal-close" id="tcn-pwd-close"><span class="material-symbols-outlined">close</span></button></div>
+    <div class="tcn-modal-body">
+      <div class="tcn-field"><label>Mật khẩu hiện tại</label><input type="password" id="tcn-current-pass"></div>
+      <div class="tcn-field"><label>Mật khẩu mới</label><input type="password" id="tcn-new-pass"></div>
+      <div class="tcn-field"><label>Xác nhận mật khẩu mới</label><input type="password" id="tcn-confirm-pass"></div>
+      <p style="font-size:11px;color:#7e7383;margin:0;">* Ít nhất 6 ký tự, 1 ký tự đặc biệt (!@#$%^&amp;*)</p>
+    </div>
+    <div class="tcn-modal-footer">
+      <button class="tcn-btn-cancel" id="tcn-pwd-cancel">Hủy bỏ</button>
+      <button class="tcn-btn-save" id="tcn-pwd-save">Cập nhật mật khẩu</button>
+    </div>
+  </div>
+</div>
+
+<div class="tcn-toast" id="tcn-toast">
+  <span class="material-symbols-outlined" style="font-size:16px;" id="tcn-toast-icon">check_circle</span>
+  <span id="tcn-toast-msg"></span>
+</div>
+
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+
+  function showToast(msg, icon, color) {
+    icon = icon || 'check_circle';
+    color = color || '#16a34a';
+    var t = $('tcn-toast');
+    $('tcn-toast-icon').textContent = icon;
+    $('tcn-toast-icon').style.color = color;
+    $('tcn-toast-msg').textContent = msg;
+    t.style.opacity = '1';
+    t.style.transform = 'translateX(-50%) translateY(0)';
+    clearTimeout(t._t);
+    t._t = setTimeout(function () {
+      t.style.opacity = '0';
+      t.style.transform = 'translateX(-50%) translateY(16px)';
+    }, 3000);
+  }
+
+  function openOverlay(id) { $(id).classList.add('active'); document.body.style.overflow = 'hidden'; }
+  function closeOverlay(id) { $(id).classList.remove('active'); document.body.style.overflow = ''; }
+
+  window.initTrangCaNhan = function (config) {
+    var currentAvatar = config.avatar;
+
+    $('tcn-avatar-large').src = config.avatar;
+    $('tcn-name').textContent = config.name;
+    $('tcn-role').textContent = config.roleLabel;
+    $('tcn-stat1-val').textContent = config.stats[0].value;
+    $('tcn-stat1-label').textContent = config.stats[0].label;
+    $('tcn-stat2-val').textContent = config.stats[1].value;
+    $('tcn-stat2-label').textContent = config.stats[1].label;
+    $('tcn-status-since').textContent = config.statusSince;
+
+    $('tcn-email').textContent = config.email;
+    $('tcn-phone').textContent = config.phone;
+    $('tcn-joindate').textContent = config.joinDate;
+    $('tcn-extra-label').textContent = config.extraLabel;
+    $('tcn-extra-value').textContent = config.extraValue;
+    $('tcn-edit-extra-label').textContent = config.extraLabel;
+
+    $('tcn-2fa-desc').textContent = config.twoFaDesc || 'Tăng cường bảo mật cho tài khoản của bạn.';
+
+    var actHtml = '';
+    (config.activities || []).forEach(function (a) {
+      actHtml += '<div class="tcn-activity-item"><p class="tcn-activity-text">' + a.html + '</p><p class="tcn-activity-time">' + a.time + '</p></div>';
+    });
+    $('tcn-activity-list').innerHTML = actHtml;
+
+    /* ── Modal Chỉnh sửa hồ sơ ── */
+    $('tcn-edit-btn').onclick = function () {
+      $('tcn-edit-name').value = config.name;
+      $('tcn-edit-email').value = config.email;
+      $('tcn-edit-phone').value = config.phone;
+      $('tcn-edit-extra').value = config.extraValue;
+      $('tcn-modal-avatar').src = currentAvatar;
+      openOverlay('tcn-edit-modal');
+    };
+    $('tcn-pwd-btn').onclick = function () { openOverlay('tcn-pwd-modal'); };
+    $('tcn-edit-close').onclick = function () { closeOverlay('tcn-edit-modal'); };
+    $('tcn-edit-cancel').onclick = function () { closeOverlay('tcn-edit-modal'); };
+    $('tcn-pwd-close').onclick = function () { closeOverlay('tcn-pwd-modal'); };
+    $('tcn-pwd-cancel').onclick = function () { closeOverlay('tcn-pwd-modal'); };
+
+    ['tcn-edit-modal', 'tcn-pwd-modal'].forEach(function (id) {
+      $(id).addEventListener('click', function (e) { if (e.target === this) closeOverlay(id); });
+    });
+
+    $('tcn-avatar-upload-area').onclick = function () { $('tcn-avatar-file').click(); };
+    $('tcn-avatar-file').onchange = function (e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) { showToast('Dung lượng ảnh tối đa 2MB', 'error', '#ba1a1a'); return; }
+      if (!file.type.match('image/jpeg') && !file.type.match('image/png')) { showToast('Chỉ chấp nhận định dạng JPG hoặc PNG', 'error', '#ba1a1a'); return; }
+      var reader = new FileReader();
+      reader.onload = function (ev) { $('tcn-modal-avatar').src = ev.target.result; };
+      reader.readAsDataURL(file);
+    };
+
+    $('tcn-edit-save').onclick = function () {
+      var newName = $('tcn-edit-name').value.trim();
+      if (!newName) { showToast('Vui lòng nhập họ tên', 'error', '#ba1a1a'); return; }
+      config.name = newName;
+      config.phone = $('tcn-edit-phone').value.trim();
+      config.extraValue = $('tcn-edit-extra').value.trim();
+      currentAvatar = $('tcn-modal-avatar').src;
+      config.avatar = currentAvatar;
+
+      $('tcn-name').textContent = config.name;
+      $('tcn-phone').textContent = config.phone;
+      $('tcn-extra-value').textContent = config.extraValue;
+      $('tcn-avatar-large').src = currentAvatar;
+
+      closeOverlay('tcn-edit-modal');
+      showToast('Đã cập nhật hồ sơ thành công', 'check_circle', '#16a34a');
+      if (typeof config.onSave === 'function') config.onSave(config);
+    };
+
+    /* ── Modal Đổi mật khẩu ── */
+    $('tcn-pwd-save').onclick = function () {
+      var current = $('tcn-current-pass').value;
+      var newP = $('tcn-new-pass').value;
+      var confirmP = $('tcn-confirm-pass').value;
+      if (!current) { showToast('Vui lòng nhập mật khẩu hiện tại', 'error', '#ba1a1a'); return; }
+      if (newP.length < 6 || !/[!@#$%^&*(),.?":{}|<>]/.test(newP)) {
+        showToast('Mật khẩu mới cần ít nhất 6 ký tự và 1 ký tự đặc biệt', 'error', '#ba1a1a'); return;
+      }
+      if (newP !== confirmP) { showToast('Xác nhận mật khẩu không khớp', 'error', '#ba1a1a'); return; }
+      showToast('Mật khẩu đã được thay đổi thành công', 'lock_reset', '#16a34a');
+      closeOverlay('tcn-pwd-modal');
+      $('tcn-current-pass').value = '';
+      $('tcn-new-pass').value = '';
+      $('tcn-confirm-pass').value = '';
+    };
+
+    /* ── 2FA toggle ── */
+    var twoFaEnabled = true;
+    var toggleBtn = $('tcn-2fa-toggle');
+    var dot = toggleBtn.querySelector('.dot');
+    var label = $('tcn-2fa-label');
+    function renderToggle() {
+      if (twoFaEnabled) { toggleBtn.style.background = '#500088'; dot.style.transform = 'translateX(24px)'; label.textContent = 'Bật'; }
+      else { toggleBtn.style.background = '#cfc2d4'; dot.style.transform = 'translateX(0)'; label.textContent = 'Tắt'; }
+    }
+    toggleBtn.onclick = function () {
+      twoFaEnabled = !twoFaEnabled;
+      renderToggle();
+      showToast(twoFaEnabled ? 'Xác thực 2 lớp đã được bật' : 'Xác thực 2 lớp đã được tắt', twoFaEnabled ? 'lock' : 'lock_open', twoFaEnabled ? '#16a34a' : '#b45309');
+    };
+    renderToggle();
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeOverlay('tcn-edit-modal'); closeOverlay('tcn-pwd-modal'); }
+    });
+  };
+})();
+</script>

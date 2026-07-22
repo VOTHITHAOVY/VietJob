@@ -13,6 +13,12 @@
     1. Copy toàn bộ #modal-phong-van vào trang cần dùng
     2. Gọi openModalPhongVan(ngay) để mở modal, ngay là string "DD/MM/YYYY"
     3. Lắng nghe event "lichPhongVanAdded" trên window để nhận dữ liệu mới
+
+  FIX (so với bản cũ):
+    - #mpv-card giờ có max-h-[90vh] + flex flex-col
+    - Header và Actions (footer) là 2 khối "shrink-0" cố định, không bị cuộn mất
+    - Phần giữa (form) bọc trong 1 div overflow-y-auto riêng -> cuộn được,
+      không còn bị tràn/che nút phía dưới khi nội dung dài hơn màn hình
   ═══════════════════════════════════════════════════════
 -->
 
@@ -28,11 +34,11 @@
 
   <!-- Card -->
   <div id="mpv-card"
-       class="relative w-full max-w-lg bg-surface-container-lowest rounded-2xl elevation-1 p-6 flex flex-col gap-5
-              transition-all duration-300 scale-95 opacity-0">
+       class="relative w-full max-w-lg max-h-[90vh] bg-surface-container-lowest rounded-2xl elevation-1
+              flex flex-col transition-all duration-300 scale-95 opacity-0 overflow-hidden">
 
-    <!-- Header -->
-    <div class="flex items-center justify-between">
+    <!-- Header (cố định, không bị cuộn) -->
+    <div class="flex items-center justify-between px-6 pt-6 pb-4 shrink-0">
       <h3 id="mpv-title"
           class="font-headline-sm text-headline-sm text-on-surface font-bold flex items-center gap-2">
         <span class="material-symbols-outlined text-primary">event_available</span>
@@ -45,144 +51,148 @@
       </button>
     </div>
 
-    <!-- Ngày được chọn (badge) -->
-    <div id="mpv-date-badge"
-         class="flex items-center gap-2 bg-primary-container/20 text-primary px-3 py-2 rounded-lg w-fit">
-      <span class="material-symbols-outlined text-[16px]">calendar_month</span>
-      <span id="mpv-date-label" class="font-label-sm text-label-sm font-bold"></span>
-    </div>
+    <!-- Vùng giữa: cuộn được (scroll riêng, header/footer luôn hiện) -->
+    <div class="flex-1 min-h-0 overflow-y-auto px-6">
 
-    <!-- Form body -->
-    <div class="space-y-4">
-
-      <!-- Ứng viên -->
-      <div>
-        <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ứng viên <span class="text-error">*</span></label>
-        <div class="relative">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
-          <input id="mpv-ungvien"
-                 class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4
-                        font-body-sm text-body-sm text-on-surface placeholder:text-outline
-                        focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
-                 placeholder="Tìm tên hoặc email ứng viên" type="text">
-        </div>
+      <!-- Ngày được chọn (badge) -->
+      <div id="mpv-date-badge"
+           class="flex items-center gap-2 bg-primary-container/20 text-primary px-3 py-2 rounded-lg w-fit mb-4">
+        <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+        <span id="mpv-date-label" class="font-label-sm text-label-sm font-bold"></span>
       </div>
 
-      <!-- Ngày + Giờ -->
-      <div class="grid grid-cols-2 gap-4">
+      <!-- Form body -->
+      <div class="space-y-4 pb-2">
+
+        <!-- Ứng viên -->
         <div>
-          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ngày <span class="text-error">*</span></label>
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ứng viên <span class="text-error">*</span></label>
           <div class="relative">
-            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">calendar_today</span>
-            <input id="mpv-ngay"
-                   class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3
-                          font-body-sm text-body-sm text-on-surface
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+            <input id="mpv-ungvien"
+                   class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4
+                          font-body-sm text-body-sm text-on-surface placeholder:text-outline
                           focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
-                   type="text" placeholder="DD/MM/YYYY">
+                   placeholder="Tìm tên hoặc email ứng viên" type="text">
           </div>
         </div>
-        <div>
-          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Giờ <span class="text-error">*</span></label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">schedule</span>
-            <input id="mpv-gio"
-                   class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3
-                          font-body-sm text-body-sm text-on-surface
-                          focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
-                   type="text" placeholder="09:00">
+
+        <!-- Ngày + Giờ -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ngày <span class="text-error">*</span></label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">calendar_today</span>
+              <input id="mpv-ngay"
+                     class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3
+                            font-body-sm text-body-sm text-on-surface
+                            focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+                     type="text" placeholder="DD/MM/YYYY">
+            </div>
+          </div>
+          <div>
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Giờ <span class="text-error">*</span></label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">schedule</span>
+              <input id="mpv-gio"
+                     class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3
+                            font-body-sm text-body-sm text-on-surface
+                            focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+                     type="text" placeholder="09:00">
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Hình thức -->
-      <div>
-        <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Hình thức</label>
-        <div class="flex bg-surface-variant rounded-lg p-1" id="mpv-hinhthuc">
-          <button type="button" data-val="tructep"
-                  class="mpv-tab flex-1 py-1.5 rounded-md font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors"
-                  onclick="selectTab(this)">Trực tiếp</button>
-          <button type="button" data-val="videocall"
-                  class="mpv-tab flex-1 py-1.5 rounded-md font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors"
-                  onclick="selectTab(this)">Video call</button>
+        <!-- Hình thức -->
+        <div>
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Hình thức</label>
+          <div class="flex bg-surface-variant rounded-lg p-1" id="mpv-hinhthuc">
+            <button type="button" data-val="tructep"
+                    class="mpv-tab flex-1 py-1.5 rounded-md font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                    onclick="selectTab(this)">Trực tiếp</button>
+            <button type="button" data-val="videocall"
+                    class="mpv-tab flex-1 py-1.5 rounded-md font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors"
+                    onclick="selectTab(this)">Video call</button>
+          </div>
+          <input type="hidden" id="mpv-hinhthuc-val" value="">
         </div>
-        <input type="hidden" id="mpv-hinhthuc-val" value="">
-      </div>
 
-      <!-- Link phòng họp (hiện khi chọn video call) -->
-      <div id="mpv-link-wrap">
-        <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Link phòng họp</label>
-        <div class="relative">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">link</span>
-          <input id="mpv-link"
-                 class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4
-                        font-body-sm text-body-sm text-on-surface placeholder:text-outline
-                        focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
-                 placeholder="https://meet.google.com/..." type="url">
+        <!-- Link phòng họp (hiện khi chọn video call) -->
+        <div id="mpv-link-wrap">
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Link phòng họp</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">link</span>
+            <input id="mpv-link"
+                   class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4
+                          font-body-sm text-body-sm text-on-surface placeholder:text-outline
+                          focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+                   placeholder="https://meet.google.com/..." type="url">
+          </div>
         </div>
-      </div>
 
-      <!-- Phòng họp (hiện khi chọn trực tiếp) -->
-      <div id="mpv-phong-wrap" class="hidden">
-        <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Phòng họp</label>
-        <div class="relative">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">apartment</span>
-          <input id="mpv-phong"
-                 class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4
-                        font-body-sm text-body-sm text-on-surface placeholder:text-outline
-                        focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
-                 placeholder="Phòng họp 1..." type="text">
+        <!-- Phòng họp (hiện khi chọn trực tiếp) -->
+        <div id="mpv-phong-wrap" class="hidden">
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Phòng họp</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">apartment</span>
+            <input id="mpv-phong"
+                   class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4
+                          font-body-sm text-body-sm text-on-surface placeholder:text-outline
+                          focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+                   placeholder="Phòng họp 1..." type="text">
+          </div>
         </div>
-      </div>
 
-      <!-- Vòng phỏng vấn -->
-      <div>
-        <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Vòng phỏng vấn</label>
-        <div class="relative">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">filter_list</span>
-          <select id="mpv-vong"
-                  class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4
-                         font-body-sm text-body-sm text-on-surface appearance-none
-                         focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
-            <option value="1">Vòng 1 – Sơ loại</option>
-            <option value="2">Vòng 2 – Kỹ thuật</option>
-            <option value="3">Vòng 3 – Giám đốc</option>
-          </select>
-          <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
+        <!-- Vòng phỏng vấn -->
+        <div>
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Vòng phỏng vấn</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">filter_list</span>
+            <select id="mpv-vong"
+                    class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4
+                           font-body-sm text-body-sm text-on-surface appearance-none
+                           focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+              <option value="1">Vòng 1 – Sơ loại</option>
+              <option value="2">Vòng 2 – Kỹ thuật</option>
+              <option value="3">Vòng 3 – Giám đốc</option>
+            </select>
+            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
+          </div>
         </div>
-      </div>
 
-      <!-- Thời lượng -->
-      <div>
-        <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Thời lượng (phút)</label>
-        <div class="flex gap-2">
-          <button type="button" onclick="setDuration(30)"
-                  class="mpv-dur flex-1 py-1.5 rounded-lg border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">30 ph</button>
-          <button type="button" onclick="setDuration(45)"
-                  class="mpv-dur flex-1 py-1.5 rounded-lg border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">45 ph</button>
-          <button type="button" onclick="setDuration(60)"
-                  class="mpv-dur flex-1 py-1.5 rounded-lg border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">60 ph</button>
-          <button type="button" onclick="setDuration(90)"
-                  class="mpv-dur flex-1 py-1.5 rounded-lg border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">90 ph</button>
+        <!-- Thời lượng -->
+        <div>
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Thời lượng (phút)</label>
+          <div class="flex gap-2">
+            <button type="button" onclick="setDuration(30)"
+                    class="mpv-dur flex-1 py-1.5 rounded-lg border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">30 ph</button>
+            <button type="button" onclick="setDuration(45)"
+                    class="mpv-dur flex-1 py-1.5 rounded-lg border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">45 ph</button>
+            <button type="button" onclick="setDuration(60)"
+                    class="mpv-dur flex-1 py-1.5 rounded-lg border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">60 ph</button>
+            <button type="button" onclick="setDuration(90)"
+                    class="mpv-dur flex-1 py-1.5 rounded-lg border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:border-primary hover:text-primary transition-colors">90 ph</button>
+          </div>
+          <input type="hidden" id="mpv-duration" value="45">
         </div>
-        <input type="hidden" id="mpv-duration" value="45">
-      </div>
 
-      <!-- Ghi chú -->
-      <div>
-        <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ghi chú cho ứng viên</label>
-        <textarea id="mpv-ghichu"
-                  class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3
-                         font-body-sm text-body-sm text-on-surface placeholder:text-outline
-                         focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none"
-                  placeholder="Nội dung cần chuẩn bị..." rows="2"></textarea>
+        <!-- Ghi chú -->
+        <div>
+          <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Ghi chú cho ứng viên</label>
+          <textarea id="mpv-ghichu"
+                    class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3
+                           font-body-sm text-body-sm text-on-surface placeholder:text-outline
+                           focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none"
+                    placeholder="Nội dung cần chuẩn bị..." rows="2"></textarea>
+        </div>
+
+        <!-- Error msg -->
+        <p id="mpv-error" class="text-error font-label-sm text-label-sm hidden">Vui lòng điền đầy đủ thông tin bắt buộc.</p>
       </div>
     </div>
 
-    <!-- Error msg -->
-    <p id="mpv-error" class="text-error font-label-sm text-label-sm hidden">Vui lòng điền đầy đủ thông tin bắt buộc.</p>
-
-    <!-- Actions -->
-    <div class="flex gap-3 pt-1">
+    <!-- Actions (cố định, luôn thấy được, không bị cuộn) -->
+    <div class="flex gap-3 px-6 pt-4 pb-6 shrink-0 border-t border-outline-variant/60">
       <button type="button" onclick="closeModalPhongVan()"
               class="flex-1 py-3 rounded-full border border-outline-variant text-on-surface-variant
                      font-label-md text-label-md hover:bg-surface-variant transition-all">

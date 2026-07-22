@@ -53,8 +53,11 @@
     flex: 1; padding: 9px 0; border-radius: 999px; background: #500088; color: white;
     font-weight: 700; font-size: 13px; border: none; cursor: pointer;
     font-family: 'Manrope', sans-serif; transition: background 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
   }
   .btn-invite:hover { background: #6b21a8; }
+  .btn-invite:disabled { background: #e9dfeb; color: #7e7383; cursor: default; }
+  .btn-invite:disabled:hover { background: #e9dfeb; }
 
   .btn-message {
     flex: 1; padding: 9px 0; border-radius: 999px; background: transparent; color: #500088;
@@ -73,16 +76,26 @@
   .search-input {
     padding: 9px 14px 9px 38px; border: 1.5px solid #e9dfeb; border-radius: 999px;
     font-size: 13.5px; font-family: 'Manrope', sans-serif; outline: none;
-    background: white; color: #1e1a22; width: 220px; transition: border-color 0.15s;
+    background: white; color: #1e1a22; width: 100%; transition: border-color 0.15s;
   }
   .search-input:focus { border-color: #c4b0fa; }
 
   .filter-select {
     padding: 9px 32px 9px 14px; border: 1.5px solid #e9dfeb; border-radius: 999px;
     font-size: 13.5px; font-family: 'Manrope', sans-serif; outline: none;
-    background: white; color: #1e1a22; appearance: none; cursor: pointer; transition: border-color 0.15s;
+    background: white; color: #1e1a22; appearance: none;
+    -webkit-appearance: none; -moz-appearance: none;
+    cursor: pointer; transition: border-color 0.15s; white-space: nowrap;
   }
   .filter-select:focus { border-color: #c4b0fa; }
+
+  .btn-reset {
+    padding: 9px 16px; border-radius: 999px; border: 1.5px solid #e9dfeb;
+    background: transparent; color: #7e7383; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'Manrope', sans-serif;
+    display: flex; align-items: center; gap: 5px; white-space: nowrap; transition: background .15s;
+  }
+  .btn-reset:hover { background: #f5ebf6; }
 
   .page-btn {
     width: 34px; height: 34px; border-radius: 999px; border: 1.5px solid #e9dfeb;
@@ -115,6 +128,20 @@
   }
 
   #syncIndicator { transition: opacity 0.3s; }
+
+  /* Modal mời ứng tuyển */
+  .inv-overlay {
+    position: fixed; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .inv-overlay.active { display: flex; }
+  .inv-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.42); backdrop-filter: blur(3px); opacity: 0; transition: opacity 0.25s; }
+  .inv-overlay.active .inv-backdrop { opacity: 1; }
+  .inv-card {
+    position: relative; width: 100%; max-width: 440px; background: #fff7fe;
+    border-radius: 18px; overflow: hidden; transform: scale(0.95); opacity: 0; transition: all 0.25s;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.2);
+  }
+  .inv-overlay.active .inv-card { transform: scale(1); opacity: 1; }
 </style>
 </head>
 <body>
@@ -132,30 +159,36 @@
     </span>
   </div>
 
-  <!-- Filter bar -->
-  <div class="bg-white border border-outline-variant/40 rounded-2xl px-5 py-4 flex flex-wrap gap-3 items-center mb-6">
-    <div class="relative">
-      <input class="search-input" id="searchInput" placeholder="Tìm ứng viên..." type="text">
+  <!-- Filter bar: search chiếm phần lớn, filter + reset gọn bên phải, không còn khoảng trắng thừa -->
+  <div class="bg-white border border-outline-variant/40 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
+    <div class="relative flex-1 min-w-[200px]">
+      <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-outline pointer-events-none">search</span>
+      <input class="search-input" id="searchInput" placeholder="Tìm theo tên hoặc vị trí..." type="text">
     </div>
-    <div class="relative">
-      <select class="filter-select" id="positionFilter">
-        <option value="">Vị trí công việc</option>
-        <option value="designer">Designer</option>
-        <option value="developer">Developer</option>
-        <option value="manager">Manager</option>
-        <option value="analyst">Analyst</option>
-        <option value="engineer">Engineer</option>
-      </select>
-      <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[16px] text-outline pointer-events-none">expand_more</span>
-    </div>
-    <div class="relative">
-      <select class="filter-select" id="timeFilter">
-        <option value="">Thời gian</option>
-        <option value="7">7 ngày qua</option>
-        <option value="30">30 ngày qua</option>
-        <option value="90">3 tháng qua</option>
-      </select>
-      <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[16px] text-outline pointer-events-none">expand_more</span>
+    <div class="flex flex-wrap gap-3 sm:shrink-0">
+      <div class="relative">
+        <select class="filter-select" id="positionFilter">
+          <option value="">Vị trí công việc</option>
+          <option value="designer">Designer</option>
+          <option value="developer">Developer</option>
+          <option value="manager">Manager</option>
+          <option value="analyst">Analyst</option>
+          <option value="engineer">Engineer</option>
+        </select>
+        <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[16px] text-outline pointer-events-none">expand_more</span>
+      </div>
+      <div class="relative">
+        <select class="filter-select" id="timeFilter">
+          <option value="">Thời gian</option>
+          <option value="7">7 ngày qua</option>
+          <option value="30">30 ngày qua</option>
+          <option value="90">3 tháng qua</option>
+        </select>
+        <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[16px] text-outline pointer-events-none">expand_more</span>
+      </div>
+      <button class="btn-reset" onclick="resetFilters()">
+        <span class="material-symbols-outlined text-[16px]">filter_alt_off</span>Xóa lọc
+      </button>
     </div>
   </div>
 
@@ -171,6 +204,50 @@
 
   <!-- Pagination -->
   <div class="flex justify-center items-center gap-2 mt-8" id="pagination"></div>
+</div>
+
+<!-- MODAL: MỜI ỨNG TUYỂN -->
+<div class="inv-overlay" id="modal-invite" onclick="if(event.target===this) closeInviteModal()">
+  <div class="inv-backdrop"></div>
+  <div class="inv-card">
+    <div class="flex items-center justify-between px-6 pt-6 pb-4 border-b border-outline-variant/40">
+      <h3 class="text-[17px] font-extrabold text-on-surface flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary">send</span>Mời ứng tuyển
+      </h3>
+      <button onclick="closeInviteModal()" class="w-9 h-9 rounded-full flex items-center justify-center text-outline hover:bg-surface-container transition-colors">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+    <div class="px-6 py-5 space-y-4">
+      <div class="flex items-center gap-3 bg-surface-container/60 rounded-xl px-3 py-2.5">
+        <div id="inv-avatar-wrap"></div>
+        <div class="min-w-0">
+          <p id="inv-name" class="font-bold text-[13.5px] text-on-surface truncate"></p>
+          <p id="inv-role" class="text-[12px] text-on-surface-variant truncate"></p>
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11.5px] font-bold uppercase tracking-wide text-on-surface-variant mb-1.5">Mời ứng tuyển vào vị trí</label>
+        <div class="relative">
+          <select id="inv-position"
+                  class="w-full border border-outline-variant rounded-lg py-2.5 pl-3 pr-9 text-[13.5px] text-on-surface appearance-none focus:outline-none focus:border-primary transition-colors"
+                  style="-webkit-appearance:none;-moz-appearance:none;"></select>
+          <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11.5px] font-bold uppercase tracking-wide text-on-surface-variant mb-1.5">Lời nhắn</label>
+        <textarea id="inv-message" rows="3"
+                  class="w-full border border-outline-variant rounded-lg py-2.5 px-3 text-[13.5px] text-on-surface focus:outline-none focus:border-primary transition-colors resize-none"></textarea>
+      </div>
+    </div>
+    <div class="px-6 py-4 border-t border-outline-variant/40 flex justify-end gap-3">
+      <button onclick="closeInviteModal()" class="px-5 py-2.5 rounded-full border border-outline-variant text-on-surface-variant text-[13.5px] font-bold hover:bg-surface-container transition-colors">Hủy</button>
+      <button onclick="submitInvite()" class="px-6 py-2.5 rounded-full bg-primary text-white text-[13.5px] font-bold hover:bg-primary-light transition-colors flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">send</span>Gửi lời mời
+      </button>
+    </div>
+  </div>
 </div>
 
 <!-- Toast -->
@@ -207,6 +284,14 @@
     localStorage.setItem(LS_IDS_KEY, JSON.stringify(ids));
   }
 
+  function updateCandidate(id, patch) {
+    const list = getSavedCandidates();
+    const idx = list.findIndex(c => c.id === id);
+    if (idx === -1) return;
+    list[idx] = Object.assign({}, list[idx], patch);
+    localStorage.setItem(LS_KEY, JSON.stringify(list));
+  }
+
   /* ══════════════════════════════════════════
      RENDER
   ══════════════════════════════════════════ */
@@ -239,11 +324,26 @@
     });
   }
 
+  function resetFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('positionFilter').value = '';
+    document.getElementById('timeFilter').value = '';
+    currentPage = 1;
+    renderCards();
+  }
+
   function avatarHtml(c) {
     if (c.avatar) {
       return `<img src="${c.avatar}" alt="${c.name}" class="w-14 h-14 rounded-full object-cover border-2 border-outline-variant shrink-0">`;
     }
     return `<div class="avatar-fallback">${c.name.charAt(0)}</div>`;
+  }
+
+  function avatarHtmlSmall(c) {
+    if (c.avatar) {
+      return `<img src="${c.avatar}" alt="${c.name}" class="w-10 h-10 rounded-full object-cover border-2 border-outline-variant shrink-0">`;
+    }
+    return `<div class="w-10 h-10 rounded-full flex items-center justify-center text-[15px] font-extrabold shrink-0" style="background:#e9def5;color:#500088;border:2px solid #cfc2d4;">${c.name.charAt(0)}</div>`;
   }
 
   function esc(str) {
@@ -294,9 +394,16 @@
           ${(!c.skills || c.skills.length === 0) ? '<span class="text-[11px] text-outline italic">Chưa có kỹ năng</span>' : ''}
         </div>
 
+        ${c.invited ? `<div class="flex items-center gap-1.5 text-[11.5px] font-bold text-primary bg-[#f1dbff] rounded-lg px-3 py-1.5 -mt-1">
+          <span class="material-symbols-outlined text-[15px]">check_circle</span>Đã mời vào vị trí: ${esc(c.inviteInfo && c.inviteInfo.position || '')}
+        </div>` : ''}
+
         <div class="flex items-center gap-2 mt-auto">
-          <button class="btn-invite" onclick="showToast('Đã gửi lời mời tới ${esc(c.name)}', 'send')">Mời ứng tuyển</button>
-          <button class="btn-message" onclick="showToast('Mở chat với ${esc(c.name)}', 'chat')">Nhắn tin</button>
+          ${c.invited
+            ? `<button class="btn-invite" disabled><span class="material-symbols-outlined text-[15px]">check_circle</span>Đã mời</button>`
+            : `<button class="btn-invite" onclick="openInviteModal(${c.id})">Mời ứng tuyển</button>`
+          }
+          <button class="btn-message" onclick="openChatWith(${c.id}, '${esc(c.name)}')">Nhắn tin</button>
           <button class="btn-delete" title="Bỏ lưu" onclick="unsaveCandidate(${c.id}, '${esc(c.name)}')">
             <span class="material-symbols-outlined fill text-[18px]">delete</span>
           </button>
@@ -330,7 +437,7 @@
   }
 
   /* ══════════════════════════════════════════
-     ACTIONS
+     ACTIONS: bỏ lưu
   ══════════════════════════════════════════ */
   function unsaveCandidate(id, name) {
     const card = document.getElementById('card-' + id);
@@ -341,6 +448,81 @@
       setTimeout(() => { removeSaved(id); renderCards(); showToast(`Đã bỏ lưu ${name}`, 'bookmark_remove'); }, 200);
     }
   }
+
+  /* ══════════════════════════════════════════
+     ACTIONS: nhắn tin — điều hướng sang trang chat thật
+     (giống hệt cơ chế openChat() trong TongQuan.html)
+  ══════════════════════════════════════════ */
+  function openChatWith(id, name) {
+    try {
+      const LS_MSGS = 'chat_messages';
+      const all = JSON.parse(localStorage.getItem(LS_MSGS) || '{}');
+      if (!all[id]) { all[id] = []; localStorage.setItem(LS_MSGS, JSON.stringify(all)); }
+    } catch (e) {}
+    window.parent.postMessage({ type: 'navigate', url: 'TinNhan.html?contactId=' + id, title: 'Tin nhắn' }, '*');
+    showToast(`Đang mở cuộc trò chuyện với ${name}`, 'chat');
+  }
+
+  /* ══════════════════════════════════════════
+     ACTIONS: mời ứng tuyển — modal chọn vị trí + lời nhắn
+  ══════════════════════════════════════════ */
+  const JOB_POSTINGS = [
+    { id: 'p1', title: 'Senior UX Designer' },
+    { id: 'p2', title: 'Senior UI/UX Designer' },
+    { id: 'p3', title: 'Frontend Developer (ReactJS)' },
+    { id: 'p4', title: 'Backend Developer (NodeJS)' },
+    { id: 'p5', title: 'Data Analyst' },
+    { id: 'p6', title: 'Product Manager' }
+  ];
+  let _inviteCandidateId = null;
+
+  function openInviteModal(id) {
+    const c = getSavedCandidates().find(x => x.id === id);
+    if (!c) return;
+    _inviteCandidateId = id;
+
+    document.getElementById('inv-avatar-wrap').innerHTML = avatarHtmlSmall(c);
+    document.getElementById('inv-name').textContent = c.name;
+    document.getElementById('inv-role').textContent = c.role || '';
+
+    const sel = document.getElementById('inv-position');
+    sel.innerHTML = JOB_POSTINGS.map(j => `<option value="${j.id}">${j.title}</option>`).join('');
+    const firstWord = (c.role || '').split(' ')[0].toLowerCase();
+    const matchJob = firstWord ? JOB_POSTINGS.find(j => j.title.toLowerCase().includes(firstWord)) : null;
+    if (matchJob) sel.value = matchJob.id;
+
+    document.getElementById('inv-message').value =
+      `Chào ${c.name}, chúng tôi rất ấn tượng với hồ sơ của bạn và muốn mời bạn ứng tuyển vào vị trí này. Bạn có quan tâm trao đổi thêm không?`;
+
+    const modal = document.getElementById('modal-invite');
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeInviteModal() {
+    document.getElementById('modal-invite').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function submitInvite() {
+    if (_inviteCandidateId == null) return;
+    const posId = document.getElementById('inv-position').value;
+    const job = JOB_POSTINGS.find(j => j.id === posId);
+    const message = document.getElementById('inv-message').value.trim();
+
+    updateCandidate(_inviteCandidateId, {
+      invited: true,
+      inviteInfo: { position: job ? job.title : '', message, invitedAt: new Date().toISOString() }
+    });
+
+    const c = getSavedCandidates().find(x => x.id === _inviteCandidateId);
+    closeInviteModal();
+    renderCards();
+    showToast(`Đã gửi lời mời ứng tuyển tới ${c ? c.name : ''}`, 'check_circle');
+    _inviteCandidateId = null;
+  }
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInviteModal(); });
 
   function showToast(msg, icon = 'check_circle') {
     const t = document.getElementById('toast');

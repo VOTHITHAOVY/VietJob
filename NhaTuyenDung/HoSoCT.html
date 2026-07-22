@@ -62,6 +62,29 @@
   ::-webkit-scrollbar-track { background: #fff7fe; }
   ::-webkit-scrollbar-thumb { background: #cfc2d4; border-radius: 9999px; }
   ::-webkit-scrollbar-thumb:hover { background: #7e7383; }
+
+  /* Chip tag cho "Lĩnh vực hoạt động" */
+  .tag-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 8px 5px 12px; border-radius: 999px;
+    background: #f1dbff; color: #500088; font-size: 12.5px; font-weight: 700;
+    font-family: 'Manrope', sans-serif; white-space: nowrap;
+  }
+  .tag-chip button {
+    width: 16px; height: 16px; border-radius: 50%; border: none;
+    background: rgba(80,0,136,0.15); color: #500088; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; padding: 0;
+  }
+  .tag-chip button:hover { background: rgba(80,0,136,0.3); }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: #1e1a22; color: white; padding: 11px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px;
+    z-index: 9999; opacity: 0; transition: all .3s; pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2); white-space: nowrap; font-family: 'Manrope', sans-serif;
+  }
 </style>
 </head>
 <body class="bg-surface text-on-surface font-body-md">
@@ -86,9 +109,19 @@
         <div class="flex flex-col sm:flex-row gap-8 items-start">
           <!-- Logo Upload -->
           <div class="flex flex-col items-center gap-3 shrink-0">
-            <div class="w-[120px] h-[120px] rounded-full bg-surface-variant border-2 border-dashed border-outline-variant flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-primary-container/5 transition-all group">
-              <span class="material-symbols-outlined text-[32px] text-outline group-hover:text-primary mb-1">add_photo_alternate</span>
-              <span class="font-label-sm text-label-sm text-outline group-hover:text-primary">Tải logo</span>
+            <input type="file" id="logoInput" accept="image/*" class="hidden" onchange="handleLogoChange(event)">
+            <div id="logoDropzone"
+                 class="w-[120px] h-[120px] rounded-full bg-surface-variant border-2 border-dashed border-outline-variant flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-primary-container/5 transition-all group relative overflow-hidden"
+                 onclick="document.getElementById('logoInput').click()">
+              <span class="material-symbols-outlined text-[32px] text-outline group-hover:text-primary mb-1" id="logoPlaceholderIcon">add_photo_alternate</span>
+              <span class="font-label-sm text-label-sm text-outline group-hover:text-primary" id="logoPlaceholderText">Tải logo</span>
+              <!-- overlay khi đã có ảnh -->
+              <div id="logoRemoveBtn" class="hidden absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center">
+                <button type="button" onclick="event.stopPropagation(); removeLogo()"
+                        class="w-9 h-9 rounded-full bg-error text-white flex items-center justify-center hover:bg-error/90">
+                  <span class="material-symbols-outlined text-[18px]">delete</span>
+                </button>
+              </div>
             </div>
             <span class="font-body-sm text-body-sm text-on-surface-variant text-center max-w-[120px]">JPG, PNG<br>Tối đa 2MB</span>
           </div>
@@ -98,22 +131,34 @@
               <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Tên công ty *</label>
               <input class="w-full h-11 px-4 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-on-surface transition-colors" placeholder="Nhập tên công ty" type="text" value="TechNova Solutions">
             </div>
-            <div>
+
+            <!-- Lĩnh vực hoạt động: đổi sang dạng tag/chip để không bị che chữ khi dài -->
+            <div class="col-span-1 md:col-span-2">
               <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Lĩnh vực hoạt động</label>
-              <input class="w-full h-11 px-4 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-on-surface transition-colors" placeholder="VD: Bán lẻ, IT..." type="text" value="Công nghệ thông tin / Phần mềm">
+              <div class="w-full min-h-11 px-3 py-2 bg-surface rounded-lg border border-outline-variant focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-colors flex flex-wrap items-center gap-2">
+                <div id="industryTagsWrap" class="flex flex-wrap gap-2"></div>
+                <input id="industryInput" type="text" placeholder="Nhập lĩnh vực rồi nhấn Enter..."
+                       class="flex-1 min-w-[140px] h-7 border-none outline-none bg-transparent font-body-sm text-body-sm text-on-surface placeholder:text-outline"
+                       onkeydown="handleIndustryKeydown(event)">
+              </div>
+              <p class="font-body-sm text-[11px] text-on-surface-variant mt-1">Nhập từng lĩnh vực và nhấn Enter để thêm, có thể thêm nhiều lĩnh vực.</p>
             </div>
+
+            <!-- Quy mô công ty: đã sửa thứ tự option + lỗi mũi tên đúp -->
             <div>
               <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Quy mô công ty</label>
               <div class="relative">
-                <select class="w-full h-11 px-4 pr-10 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-on-surface appearance-none transition-colors">
-                  <option>100 - 499 nhân viên</option>
+                <select class="w-full h-11 px-4 pr-10 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-on-surface appearance-none transition-colors"
+                        style="-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:none;">
                   <option>10 - 99 nhân viên</option>
+                  <option selected>100 - 499 nhân viên</option>
                   <option>500 - 999 nhân viên</option>
                   <option>1000+ nhân viên</option>
                 </select>
                 <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none">expand_more</span>
               </div>
             </div>
+
             <div>
               <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Website</label>
               <div class="relative">
@@ -149,28 +194,8 @@
           </div>
           <div>
             <label class="block font-label-sm text-label-sm text-on-surface-variant mb-3">Hình ảnh văn phòng / Hoạt động (Tối đa 3 ảnh)</label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div class="aspect-video bg-surface-variant rounded-lg relative overflow-hidden group border border-outline-variant/50">
-                <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=600')] bg-cover bg-center"></div>
-                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <button class="w-8 h-8 rounded-full bg-error text-white flex items-center justify-center hover:bg-error/90">
-                    <span class="material-symbols-outlined text-[18px]">delete</span>
-                  </button>
-                </div>
-              </div>
-              <div class="aspect-video bg-surface-variant rounded-lg relative overflow-hidden group border border-outline-variant/50">
-                <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=600')] bg-cover bg-center"></div>
-                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <button class="w-8 h-8 rounded-full bg-error text-white flex items-center justify-center hover:bg-error/90">
-                    <span class="material-symbols-outlined text-[18px]">delete</span>
-                  </button>
-                </div>
-              </div>
-              <div class="aspect-video bg-surface rounded-lg border-2 border-dashed border-outline-variant flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-primary-container/5 transition-all text-outline hover:text-primary">
-                <span class="material-symbols-outlined text-[28px] mb-1">add_circle</span>
-                <span class="font-label-sm text-label-sm">Thêm ảnh</span>
-              </div>
-            </div>
+            <input type="file" id="officePhotoInput" accept="image/*" class="hidden" onchange="handleOfficePhotoChange(event)">
+            <div id="officePhotosGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
           </div>
         </div>
       </section>
@@ -217,7 +242,7 @@
             <span class="material-symbols-outlined text-primary">manage_accounts</span>
             Quản lý tài khoản
           </h3>
-          <button class="text-primary hover:bg-primary-container/20 p-1.5 rounded-full transition-colors">
+          <button onclick="openAddMemberModal()" class="text-primary hover:bg-primary-container/20 p-1.5 rounded-full transition-colors">
             <span class="material-symbols-outlined text-[20px]">add</span>
           </button>
         </div>
@@ -230,38 +255,11 @@
                 <th class="py-3 px-5 font-label-sm text-label-sm text-on-surface-variant w-12 text-center"></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-outline-variant/20 font-body-sm text-body-sm">
-              <tr class="hover:bg-surface-container-lowest transition-colors">
-                <td class="py-3 px-5">
-                  <div class="font-label-md text-label-md text-on-surface truncate max-w-[120px]">Nguyễn Văn A</div>
-                  <div class="text-on-surface-variant truncate max-w-[120px] text-[12px]">a.nguyen@tec...</div>
-                </td>
-                <td class="py-3 px-5">
-                  <span class="inline-flex items-center px-2 py-1 rounded-full bg-primary-container/20 text-primary font-label-sm text-[11px]">Admin</span>
-                </td>
-                <td class="py-3 px-5 text-center"></td>
-              </tr>
-              <tr class="hover:bg-surface-container-lowest transition-colors">
-                <td class="py-3 px-5">
-                  <div class="font-label-md text-label-md text-on-surface truncate max-w-[120px]">Trần Thị B</div>
-                  <div class="text-on-surface-variant truncate max-w-[120px] text-[12px]">b.tran@techn...</div>
-                </td>
-                <td class="py-3 px-5">
-                  <span class="flex items-center justify-between text-on-surface">
-                    Editor <span class="material-symbols-outlined text-[16px] text-outline">arrow_drop_down</span>
-                  </span>
-                </td>
-                <td class="py-3 px-5 text-center">
-                  <button class="text-outline hover:text-error transition-colors p-1 rounded-full hover:bg-error-container/20">
-                    <span class="material-symbols-outlined text-[18px]">delete</span>
-                  </button>
-                </td>
-              </tr>
-            </tbody>
+            <tbody id="membersTbody" class="divide-y divide-outline-variant/20 font-body-sm text-body-sm"></tbody>
           </table>
         </div>
         <div class="p-4 border-t border-outline-variant/30 bg-surface-container-lowest/50 mt-auto">
-          <button class="w-full py-2.5 px-4 rounded-full border border-outline text-on-surface font-label-md text-label-md hover:border-primary hover:text-primary hover:bg-primary-container/5 transition-all flex items-center justify-center gap-2">
+          <button onclick="openAddMemberModal()" class="w-full py-2.5 px-4 rounded-full border border-outline text-on-surface font-label-md text-label-md hover:border-primary hover:text-primary hover:bg-primary-container/5 transition-all flex items-center justify-center gap-2">
             <span class="material-symbols-outlined text-[18px]">person_add</span>
             Thêm thành viên
           </button>
@@ -274,11 +272,309 @@
 <!-- Action bar cố định dưới cùng -->
 <div class="fixed bottom-0 left-0 right-0 bg-surface border-t border-outline-variant/20 p-4 px-8 flex justify-end gap-3 z-10 shadow-[0_-4px_16px_rgba(0,0,0,0.02)]">
   <button class="py-2.5 px-6 rounded-full font-label-md text-label-md text-on-surface hover:bg-surface-variant transition-colors">Hủy</button>
-  <button class="py-2.5 px-6 rounded-full font-label-md text-label-md bg-primary text-on-primary hover:bg-primary/90 transition-colors shadow-sm flex items-center gap-2">
+  <button onclick="saveCompanyProfile()" class="py-2.5 px-6 rounded-full font-label-md text-label-md bg-primary text-on-primary hover:bg-primary/90 transition-colors shadow-sm flex items-center gap-2">
     <span class="material-symbols-outlined text-[18px]">save</span>
     Lưu thay đổi
   </button>
 </div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- MODAL: THÊM THÀNH VIÊN (Email + Vai trò)           -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div id="modal-add-member" class="fixed inset-0 z-[300] flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true">
+  <div id="am-backdrop" class="absolute inset-0 bg-on-surface/30 backdrop-blur-sm transition-opacity duration-300 opacity-0" onclick="closeAddMemberModal()"></div>
+  <div id="am-card" class="relative w-full max-w-md bg-surface-container-lowest rounded-2xl elevation-1 flex flex-col transition-all duration-300 scale-95 opacity-0 overflow-hidden">
+    <div class="flex items-center justify-between px-6 pt-6 pb-4 border-b border-outline-variant/60">
+      <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary">person_add</span>Thêm thành viên
+      </h3>
+      <button onclick="closeAddMemberModal()" class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-surface-variant transition-colors">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+    <div class="px-6 py-5 space-y-4">
+      <div>
+        <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Họ tên</label>
+        <input id="am-name" type="text" placeholder="Nguyễn Văn C"
+               class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+      </div>
+      <div>
+        <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Email <span class="text-error">*</span></label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">mail</span>
+          <input id="am-email" type="email" placeholder="ten@congty.vn"
+                 class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-10 pr-4 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+        </div>
+      </div>
+      <div>
+        <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Vai trò <span class="text-error">*</span></label>
+        <div class="relative">
+          <select id="am-role" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 pl-3 pr-10 font-body-sm text-body-sm text-on-surface appearance-none focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+                  style="-webkit-appearance:none;-moz-appearance:none;appearance:none;">
+            <option value="Editor">Editor — chỉnh sửa tin, ứng viên</option>
+            <option value="Viewer">Viewer — chỉ xem</option>
+            <option value="Admin">Admin — toàn quyền</option>
+          </select>
+          <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
+        </div>
+      </div>
+      <p id="am-error" class="text-error font-label-sm text-label-sm hidden">Vui lòng nhập email hợp lệ.</p>
+    </div>
+    <div class="px-6 py-4 border-t border-outline-variant/60 flex justify-end gap-3">
+      <button onclick="closeAddMemberModal()" class="px-5 py-2.5 rounded-full border border-outline-variant text-on-surface-variant font-label-md text-label-md hover:bg-surface-variant transition-all">Hủy</button>
+      <button onclick="submitAddMember()" class="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98]">Thêm thành viên</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <span class="material-symbols-outlined" style="font-size:16px;" id="toast-icon">check_circle</span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+function showToast(msg, icon, color) {
+  icon = icon || 'check_circle';
+  color = color || '#4ade80';
+  var t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-icon').style.color = color;
+  document.getElementById('toast-msg').textContent = msg;
+  t.style.opacity = '1';
+  t.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(t._t);
+  t._t = setTimeout(function () {
+    t.style.opacity = '0';
+    t.style.transform = 'translateX(-50%) translateY(16px)';
+  }, 3000);
+}
+
+/* ═══════════════════════════════════════════════
+   1) LOGO CÔNG TY — upload thật, xem trước ảnh
+═══════════════════════════════════════════════ */
+function handleLogoChange(e) {
+  var file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('Vui lòng chọn file ảnh (JPG, PNG)', 'error', '#ba1a1a'); return; }
+  if (file.size > 2 * 1024 * 1024) { showToast('Ảnh vượt quá 2MB', 'error', '#ba1a1a'); return; }
+  var reader = new FileReader();
+  reader.onload = function (ev) {
+    var dz = document.getElementById('logoDropzone');
+    dz.style.backgroundImage = 'url(' + ev.target.result + ')';
+    dz.style.backgroundSize = 'cover';
+    dz.style.backgroundPosition = 'center';
+    document.getElementById('logoPlaceholderIcon').classList.add('hidden');
+    document.getElementById('logoPlaceholderText').classList.add('hidden');
+    var rmBtn = document.getElementById('logoRemoveBtn');
+    rmBtn.classList.remove('hidden');
+    rmBtn.classList.add('flex');
+    showToast('Đã cập nhật logo công ty', 'check_circle', '#16a34a');
+  };
+  reader.readAsDataURL(file);
+}
+function removeLogo() {
+  var dz = document.getElementById('logoDropzone');
+  dz.style.backgroundImage = '';
+  document.getElementById('logoPlaceholderIcon').classList.remove('hidden');
+  document.getElementById('logoPlaceholderText').classList.remove('hidden');
+  var rmBtn = document.getElementById('logoRemoveBtn');
+  rmBtn.classList.add('hidden');
+  rmBtn.classList.remove('flex');
+  document.getElementById('logoInput').value = '';
+  showToast('Đã xóa logo', 'delete', '#ba1a1a');
+}
+
+/* ═══════════════════════════════════════════════
+   2) ẢNH VĂN PHÒNG / HOẠT ĐỘNG — thêm/xóa thật, tối đa 3 ảnh
+═══════════════════════════════════════════════ */
+var officePhotos = [
+  { id: 1, url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=600' },
+  { id: 2, url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=600' }
+];
+
+function renderOfficePhotos() {
+  var grid = document.getElementById('officePhotosGrid');
+  var html = '';
+  officePhotos.forEach(function (p) {
+    html += '<div class="aspect-video bg-surface-variant rounded-lg relative overflow-hidden group border border-outline-variant/50">' +
+            '<div class="absolute inset-0 bg-cover bg-center" style="background-image:url(\'' + p.url + '\')"></div>' +
+            '<div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">' +
+            '<button onclick="removeOfficePhoto(' + p.id + ')" class="w-8 h-8 rounded-full bg-error text-white flex items-center justify-center hover:bg-error/90">' +
+            '<span class="material-symbols-outlined text-[18px]">delete</span></button></div></div>';
+  });
+  if (officePhotos.length < 3) {
+    html += '<div class="aspect-video bg-surface rounded-lg border-2 border-dashed border-outline-variant flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-primary-container/5 transition-all text-outline hover:text-primary" ' +
+            'onclick="document.getElementById(\'officePhotoInput\').click()">' +
+            '<span class="material-symbols-outlined text-[28px] mb-1">add_circle</span>' +
+            '<span class="font-label-sm text-label-sm">Thêm ảnh</span></div>';
+  }
+  grid.innerHTML = html;
+}
+
+function handleOfficePhotoChange(e) {
+  var file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('Vui lòng chọn file ảnh (JPG, PNG)', 'error', '#ba1a1a'); return; }
+  if (officePhotos.length >= 3) { showToast('Tối đa 3 ảnh', 'error', '#ba1a1a'); return; }
+  var reader = new FileReader();
+  reader.onload = function (ev) {
+    officePhotos.push({ id: Date.now(), url: ev.target.result });
+    renderOfficePhotos();
+    showToast('Đã thêm ảnh văn phòng', 'check_circle', '#16a34a');
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function removeOfficePhoto(id) {
+  officePhotos = officePhotos.filter(function (p) { return p.id !== id; });
+  renderOfficePhotos();
+  showToast('Đã xóa ảnh', 'delete', '#ba1a1a');
+}
+
+/* ═══════════════════════════════════════════════
+   3) LĨNH VỰC HOẠT ĐỘNG — dạng tag/chip
+═══════════════════════════════════════════════ */
+var industryTags = ['Công nghệ thông tin', 'Phần mềm'];
+
+function renderIndustryTags() {
+  var wrap = document.getElementById('industryTagsWrap');
+  var html = '';
+  industryTags.forEach(function (tag, i) {
+    html += '<span class="tag-chip">' + tag + '<button type="button" onclick="removeIndustryTag(' + i + ')">&times;</button></span>';
+  });
+  wrap.innerHTML = html;
+}
+function handleIndustryKeydown(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    var input = document.getElementById('industryInput');
+    var val = input.value.trim().replace(/,$/, '');
+    if (val && industryTags.indexOf(val) === -1) {
+      industryTags.push(val);
+      renderIndustryTags();
+    }
+    input.value = '';
+  } else if (e.key === 'Backspace' && e.target.value === '' && industryTags.length > 0) {
+    industryTags.pop();
+    renderIndustryTags();
+  }
+}
+function removeIndustryTag(i) {
+  industryTags.splice(i, 1);
+  renderIndustryTags();
+}
+
+/* ═══════════════════════════════════════════════
+   5) QUẢN LÝ TÀI KHOẢN — modal thêm thành viên (Email + Vai trò)
+═══════════════════════════════════════════════ */
+var members = [
+  { id: 1, name: 'Nguyễn Văn A', email: 'a.nguyen@technova.vn', role: 'Admin', isOwner: true },
+  { id: 2, name: 'Trần Thị B',   email: 'b.tran@technova.vn',   role: 'Editor', isOwner: false }
+];
+var ROLE_LABEL = { Admin: 'Admin', Editor: 'Editor', Viewer: 'Viewer' };
+
+function truncateEmailForCell(email) {
+  return email.length > 16 ? email.slice(0, 14) + '...' : email;
+}
+
+function renderMembers() {
+  var tbody = document.getElementById('membersTbody');
+  var html = '';
+  members.forEach(function (m) {
+    html += '<tr class="hover:bg-surface-container-lowest transition-colors">';
+    html += '<td class="py-3 px-5"><div class="font-label-md text-label-md text-on-surface truncate max-w-[120px]">' + m.name + '</div>' +
+            '<div class="text-on-surface-variant truncate max-w-[120px] text-[12px]" title="' + m.email + '">' + truncateEmailForCell(m.email) + '</div></td>';
+
+    if (m.isOwner) {
+      html += '<td class="py-3 px-5"><span class="inline-flex items-center px-2 py-1 rounded-full bg-primary-container/20 text-primary font-label-sm text-[11px]">Admin</span></td>';
+      html += '<td class="py-3 px-5 text-center"></td>';
+    } else {
+      html += '<td class="py-3 px-5">' +
+              '<select onchange="changeMemberRole(' + m.id + ',this.value)" class="bg-transparent text-on-surface font-body-sm text-body-sm border-none outline-none cursor-pointer" style="-webkit-appearance:none;-moz-appearance:none;appearance:none;">' +
+              ['Editor', 'Viewer', 'Admin'].map(function (r) {
+                return '<option value="' + r + '"' + (m.role === r ? ' selected' : '') + '>' + ROLE_LABEL[r] + '</option>';
+              }).join('') +
+              '</select></td>';
+      html += '<td class="py-3 px-5 text-center"><button onclick="removeMember(' + m.id + ')" class="text-outline hover:text-error transition-colors p-1 rounded-full hover:bg-error-container/20"><span class="material-symbols-outlined text-[18px]">delete</span></button></td>';
+    }
+    html += '</tr>';
+  });
+  tbody.innerHTML = html;
+}
+
+function changeMemberRole(id, role) {
+  var m = members.find(function (x) { return x.id === id; });
+  if (!m) return;
+  m.role = role;
+  showToast('Đã đổi vai trò của ' + m.name + ' thành ' + ROLE_LABEL[role], 'check_circle', '#16a34a');
+}
+function removeMember(id) {
+  var m = members.find(function (x) { return x.id === id; });
+  members = members.filter(function (x) { return x.id !== id; });
+  renderMembers();
+  if (m) showToast('Đã xóa ' + m.name + ' khỏi danh sách thành viên', 'delete', '#ba1a1a');
+}
+
+function openAddMemberModal() {
+  document.getElementById('am-name').value = '';
+  document.getElementById('am-email').value = '';
+  document.getElementById('am-role').value = 'Editor';
+  document.getElementById('am-error').classList.add('hidden');
+  var modal = document.getElementById('modal-add-member');
+  var backdrop = document.getElementById('am-backdrop');
+  var card = document.getElementById('am-card');
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(function () {
+    backdrop.classList.add('opacity-100'); backdrop.classList.remove('opacity-0');
+    card.classList.add('scale-100', 'opacity-100'); card.classList.remove('scale-95', 'opacity-0');
+  });
+}
+function closeAddMemberModal() {
+  var modal = document.getElementById('modal-add-member');
+  var backdrop = document.getElementById('am-backdrop');
+  var card = document.getElementById('am-card');
+  backdrop.classList.remove('opacity-100'); backdrop.classList.add('opacity-0');
+  card.classList.remove('scale-100', 'opacity-100'); card.classList.add('scale-95', 'opacity-0');
+  setTimeout(function () { modal.classList.add('hidden'); document.body.style.overflow = ''; }, 300);
+}
+function submitAddMember() {
+  var name = document.getElementById('am-name').value.trim();
+  var email = document.getElementById('am-email').value.trim();
+  var role = document.getElementById('am-role').value;
+  var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if (!emailOk) {
+    document.getElementById('am-error').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('am-error').classList.add('hidden');
+  if (!name) name = email.split('@')[0];
+  members.push({ id: Date.now(), name: name, email: email, role: role, isOwner: false });
+  renderMembers();
+  closeAddMemberModal();
+  showToast('Đã thêm ' + name + ' (' + ROLE_LABEL[role] + ')', 'check_circle', '#16a34a');
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAddMemberModal(); });
+
+/* ═══════════════════════════════════════════════
+   LƯU THAY ĐỔI (demo)
+═══════════════════════════════════════════════ */
+function saveCompanyProfile() {
+  showToast('Đã lưu thay đổi hồ sơ công ty', 'check_circle', '#16a34a');
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+renderOfficePhotos();
+renderIndustryTags();
+renderMembers();
+</script>
 
 </body>
 </html>

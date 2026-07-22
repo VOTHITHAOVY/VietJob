@@ -365,6 +365,30 @@
       padding: 48px;
       color: var(--ink-3);
     }
+
+    /* Toast — đồng bộ với các trang admin khác trong hệ thống */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 999;
+      opacity: 0;
+      transition: all .3s;
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+      white-space: nowrap;
+      font-family: 'DM Sans', sans-serif;
+    }
   </style>
 </head>
 
@@ -449,9 +473,22 @@
     </div>
   </div>
 
+  <!-- Toast -->
+  <div id="toast">
+    <span class="material-symbols-outlined" style="font-size:16px;" id="toast-icon">check_circle</span>
+    <span id="toast-msg"></span>
+  </div>
+
   <script>
     // =============================================
     // DATA — sau này sẽ replace bằng API call
+    // QUAN TRỌNG: phải expose ra window.usersData để
+    // component ModalThongTinCaNhan.html (được load
+    // động qua fetch) có thể truy cập và tìm đúng user.
+    // Nếu chỉ khai báo `const usersData = [...]` thì nó
+    // KHÔNG tự động gắn vào window (khác với `var`),
+    // nên modal luôn thấy window.usersData rỗng và
+    // không mở lên được — đây chính là lỗi cần sửa.
     // =============================================
     const usersData = [
       { id: 1, name: "Trần Lê Anh Khoa", role: "Senior Product Designer", email: "anh.khoa.tran@viecjob.vn", phone: "0983 221 456", joinDate: "24/10/2023", status: "active", lastLogin: "2 giờ trước", location: "TP. Hồ Chí Minh", industry: "Thiết kế / UI-UX", avatar: "https://i.pinimg.com/736x/88/b0/4d/88b04d4c2246982c40e277fb357a45c2.jpg", cv: [{ name: "Sarah_Jenkins_CV_2024.pdf", date: "15/01/2024", url: "#" }], applied: 5 },
@@ -464,20 +501,44 @@
       { id: 8, name: "Lý Hoàng", role: "DevOps Engineer", email: "hoang.ly@viecjob.vn", phone: "0903 112 334", joinDate: "01/10/2023", status: "active", lastLogin: "1 giờ trước", location: "Hà Nội", industry: "Công nghệ thông tin", avatar: "https://i.pinimg.com/736x/62/e9/52/62e952aa883ee81755bef433b4b6a018.jpg", cv: [{ name: "DevOps_CV.pdf", date: "28/09/2023", url: "#" }], applied: 5 }
     ];
 
+    // ★ FIX QUAN TRỌNG: gắn usersData vào window để modal component dùng chung 1 tham chiếu
+    window.usersData = usersData;
+
+    // =============================================
+    // TOAST
+    // =============================================
+    function showToast(msg, icon, color) {
+      icon = icon || 'check_circle';
+      color = color || '#16a34a';
+      var t = document.getElementById('toast');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-icon').style.color = color;
+      document.getElementById('toast-msg').textContent = msg;
+      t.style.opacity = '1';
+      t.style.transform = 'translateX(-50%) translateY(0)';
+      clearTimeout(t._t);
+      t._t = setTimeout(function () {
+        t.style.opacity = '0';
+        t.style.transform = 'translateX(-50%) translateY(16px)';
+      }, 2800);
+    }
+    window.showToast = showToast;
+
     // =============================================
     // LOAD MODAL COMPONENT
     // Đường dẫn tương đối từ file này tới Component/
     // =============================================
     async function loadModal() {
       try {
-        const res = await fetch('../Component/ModalThongTinCaNhan.html');
+        const res = await fetch('../Component/ModalChiTietUV.html');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const html = await res.text();
 
         // Tạo wrapper để parse HTML
         const temp = document.createElement('div');
         temp.innerHTML = html;
 
-        // Append tất cả nodes (trừ script)
+        // Append tất cả nodes top-level (trừ script)
         temp.querySelectorAll(':not(script)').forEach(el => {
           if (el.parentNode === temp) document.body.appendChild(el);
         });
@@ -491,6 +552,7 @@
 
       } catch (err) {
         console.error('[Modal] Load thất bại:', err);
+        showToast('Không tải được modal chi tiết ứng viên', 'error', '#dc2626');
       }
     }
 
@@ -522,6 +584,7 @@
     function renderTable() {
       const filtered = getFilteredUsers();
       const totalPages = Math.ceil(filtered.length / itemsPerPage);
+      if (currentPage > totalPages) currentPage = Math.max(1, totalPages);
       const start = (currentPage - 1) * itemsPerPage;
       const paginatedUsers = filtered.slice(start, start + itemsPerPage);
       const tbody = document.getElementById('userTableBody');
@@ -571,6 +634,9 @@
       pagHtml += `<button class="pagination-btn" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages || totalPages === 0 ? 'disabled' : ''}>›</button>`;
       document.getElementById('paginationControls').innerHTML = pagHtml;
     }
+    // ★ FIX: expose renderTable ra window để modal có thể gọi refresh lại bảng
+    // sau khi khóa/mở khóa tài khoản ngay từ trong modal.
+    window.renderTable = renderTable;
 
     function changePage(page) {
       const totalPages = Math.ceil(getFilteredUsers().length / itemsPerPage);
@@ -585,7 +651,7 @@
         u.status = 'suspended';
         u.lastLogin = 'Đã khóa';
         renderTable();
-        alert(`🔒 Đã khóa ${u.name}`);
+        showToast(`Đã khóa tài khoản ${u.name}`, 'block', '#dc2626');
       }
     }
 
@@ -595,7 +661,7 @@
         u.status = 'active';
         u.lastLogin = 'Vừa khôi phục';
         renderTable();
-        alert(`✅ Đã khôi phục ${u.name}`);
+        showToast(`Đã khôi phục tài khoản ${u.name}`, 'check_circle', '#16a34a');
       }
     }
 
@@ -611,12 +677,13 @@
       document.getElementById('dateTo').value = '';
       currentPage = 1;
       renderTable();
+      showToast('Đã xóa bộ lọc', 'filter_alt_off', '#5b21f5');
     });
 
     // Export Excel
     document.getElementById('exportExcelBtn').addEventListener('click', () => {
       const filtered = getFilteredUsers();
-      if (filtered.length === 0) { alert('Không có dữ liệu để xuất!'); return; }
+      if (filtered.length === 0) { showToast('Không có dữ liệu để xuất', 'error', '#dc2626'); return; }
       const exportData = filtered.map(user => ({
         'Họ tên': user.name, 'Vai trò': user.role, 'Email': user.email,
         'Số điện thoại': user.phone, 'Ngày đăng ký': user.joinDate,
@@ -629,6 +696,7 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Danh sách ứng viên');
       XLSX.writeFile(wb, `danh_sach_ung_vien_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`);
+      showToast('Đã xuất file Excel thành công', 'check_circle', '#16a34a');
     });
 
     // =============================================

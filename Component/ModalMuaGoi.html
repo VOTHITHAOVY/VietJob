@@ -1,0 +1,283 @@
+<!-- ModalMuaGoi.html -->
+<!-- Cách dùng:
+     1. loadComponent('modalMuaGoiContainer', '../Component/ModalMuaGoi.html', onReady)
+     2. window.openModalMuaGoi(planData) để mở modal
+     3. Lắng nghe event "muaGoiThanhCong" trên window để nhận dữ liệu đơn hàng
+
+     planData = {
+       id, badge, name, price (số, đơn giá/tháng), features: string[],
+       durations: [{ months, label, price, originalPrice, discountLabel }]  // ít nhất 1 phần tử
+     }
+-->
+
+<div id="modal-mua-goi"
+     class="fixed inset-0 z-[300] flex items-center justify-center p-4 hidden"
+     role="dialog" aria-modal="true" aria-labelledby="mmg-title">
+
+  <div id="mmg-backdrop"
+       class="absolute inset-0 bg-on-surface/30 backdrop-blur-sm transition-opacity duration-300 opacity-0"
+       onclick="closeModalMuaGoi()"></div>
+
+  <div id="mmg-card"
+       class="relative w-full max-w-3xl max-h-[90vh] bg-surface-container-lowest rounded-2xl elevation-1
+              flex flex-col transition-all duration-300 scale-95 opacity-0 overflow-hidden">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between px-6 pt-6 pb-4 shrink-0 border-b border-outline-variant/60">
+      <h3 id="mmg-title" class="font-headline-sm text-headline-sm text-on-surface font-bold">Mua gói dịch vụ mới</h3>
+      <button onclick="closeModalMuaGoi()"
+              class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center
+                     text-on-surface-variant hover:bg-surface-variant transition-colors">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+
+    <!-- Body scrollable -->
+    <div class="flex-1 min-h-0 overflow-y-auto px-6 py-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Cột trái: thông tin gói -->
+        <div>
+          <div class="rounded-2xl p-5" style="background:linear-gradient(135deg,#500088,#7c3aed);">
+            <span id="mmg-badge" class="inline-block bg-white/20 text-white font-label-sm text-label-sm px-3 py-1 rounded-full mb-3"></span>
+            <h4 id="mmg-plan-name" class="text-white text-[20px] font-extrabold mb-1"></h4>
+            <div class="flex items-end gap-1 mb-4">
+              <span id="mmg-plan-price" class="text-white text-[28px] font-extrabold leading-none"></span>
+              <span class="text-white/80 font-body-sm text-body-sm">/ tháng</span>
+            </div>
+            <div id="mmg-features" class="flex flex-col gap-2"></div>
+          </div>
+
+          <div class="mt-5">
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1">Mã giảm giá (nếu có)</label>
+            <div class="flex gap-2">
+              <input id="mmg-voucher" type="text" placeholder="Nhập mã ưu đãi..."
+                     class="flex-1 bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3
+                            font-body-sm text-body-sm text-on-surface placeholder:text-outline
+                            focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+              <button onclick="applyVoucherMuaGoi()"
+                      class="px-4 rounded-lg bg-surface-variant text-on-surface-variant font-label-md text-label-md
+                             hover:bg-surface-container-high transition-colors shrink-0">Áp dụng</button>
+            </div>
+            <p id="mmg-voucher-msg" class="font-label-sm text-label-sm mt-1 hidden"></p>
+          </div>
+        </div>
+
+        <!-- Cột phải: thời hạn + thanh toán + tóm tắt -->
+        <div>
+          <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wide mb-2">Chọn thời hạn thanh toán</p>
+          <div id="mmg-durations" class="grid grid-cols-2 gap-2 mb-5"></div>
+
+          <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wide mb-2">Phương thức thanh toán</p>
+          <div id="mmg-payments" class="flex flex-col gap-2 mb-5"></div>
+
+          <div class="rounded-xl border border-outline-variant/60 p-4 bg-surface-container/40">
+            <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wide mb-3">Tóm tắt đơn hàng</p>
+            <div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant mb-1.5">
+              <span>Giá gốc</span><span id="mmg-sum-original" class="text-on-surface"></span>
+            </div>
+            <div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant mb-1.5">
+              <span>Thời hạn</span><span id="mmg-sum-duration" class="text-on-surface"></span>
+            </div>
+            <div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant mb-3">
+              <span>Giảm giá</span><span id="mmg-sum-discount" class="text-primary font-bold">- 0đ</span>
+            </div>
+            <div class="flex justify-between items-end pt-3 border-t border-outline-variant/60">
+              <span class="font-label-md text-label-md text-on-surface font-bold">Tổng thanh toán</span>
+              <span id="mmg-sum-total" class="text-[22px] font-extrabold text-primary leading-none"></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <p id="mmg-error" class="text-error font-label-sm text-label-sm hidden mt-3">Vui lòng chọn thời hạn và phương thức thanh toán.</p>
+    </div>
+
+    <!-- Footer -->
+    <div class="px-6 py-4 shrink-0 border-t border-outline-variant/60 flex items-center justify-between gap-3">
+      <p class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">verified_user</span>
+        Giao dịch an toàn &amp; bảo mật theo tiêu chuẩn quốc tế
+      </p>
+      <div class="flex gap-3 shrink-0">
+        <button type="button" onclick="closeModalMuaGoi()"
+                class="px-5 py-2.5 rounded-full border border-outline-variant text-on-surface-variant
+                       font-label-md text-label-md hover:bg-surface-variant transition-all">Hủy</button>
+        <button type="button" onclick="submitModalMuaGoi()"
+                class="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-md text-label-md
+                       hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98] flex items-center gap-1.5">
+          Xác nhận thanh toán <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var _plan = null;
+  var _selectedDurationIdx = 0;
+  var _selectedPayment = 'bank';
+  var _voucherPercent = 0;
+
+  var PAYMENTS = [
+    { val: 'bank',   icon: 'account_balance', label: 'Chuyển khoản ngân hàng', desc: 'Xác nhận nhanh trong 15 phút' },
+    { val: 'card',   icon: 'credit_card',     label: 'Thẻ tín dụng / Ghi nợ',   desc: 'Visa, Mastercard, JCB' },
+    { val: 'wallet', icon: 'account_balance_wallet', label: 'Ví điện tử', desc: 'Momo, ZaloPay, ShopeePay' }
+  ];
+
+  function fmt(n) {
+    return Number(n || 0).toLocaleString('vi-VN') + 'đ';
+  }
+
+  function currentDuration() {
+    return _plan && _plan.durations ? _plan.durations[_selectedDurationIdx] : null;
+  }
+
+  function renderFeatures() {
+    var html = '';
+    (_plan.features || []).forEach(function (f) {
+      html += '<div class="flex items-center gap-2 text-white font-body-sm text-body-sm">' +
+              '<span class="material-symbols-outlined text-[16px]">check_circle</span>' + f + '</div>';
+    });
+    document.getElementById('mmg-features').innerHTML = html;
+  }
+
+  function renderDurations() {
+    var html = '';
+    (_plan.durations || []).forEach(function (d, i) {
+      var active = i === _selectedDurationIdx;
+      html += '<button type="button" onclick="selectMuaGoiDuration(' + i + ')" ' +
+              'class="mmg-dur-btn relative text-left rounded-xl border-2 px-3 py-2.5 transition-colors ' +
+              (active ? 'border-primary bg-primary/5' : 'border-outline-variant hover:border-primary/50') + '">';
+      if (d.discountLabel) {
+        html += '<span class="absolute -top-2 right-2 bg-tertiary-fixed text-[10px] font-bold px-2 py-0.5 rounded-full" style="color:#4e2d00;">' + d.discountLabel + '</span>';
+      }
+      html += '<p class="font-label-md text-label-md text-on-surface font-bold">' + d.label + '</p>';
+      if (d.originalPrice && d.originalPrice > d.price) {
+        html += '<p class="font-label-sm text-label-sm text-outline line-through">' + fmt(d.originalPrice) + '</p>';
+      }
+      html += '<p class="font-body-sm text-body-sm text-primary font-bold">' + fmt(d.price) + '</p>';
+      html += '</button>';
+    });
+    document.getElementById('mmg-durations').innerHTML = html;
+  }
+
+  function renderPayments() {
+    var html = '';
+    PAYMENTS.forEach(function (p) {
+      var active = p.val === _selectedPayment;
+      html += '<button type="button" onclick="selectMuaGoiPayment(\'' + p.val + '\')" ' +
+              'class="flex items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left transition-colors ' +
+              (active ? 'border-primary bg-primary/5' : 'border-outline-variant hover:border-primary/50') + '">' +
+              '<span class="material-symbols-outlined text-primary text-[20px]">' + p.icon + '</span>' +
+              '<span class="flex-1 min-w-0"><span class="block font-label-md text-label-md text-on-surface font-bold">' + p.label + '</span>' +
+              '<span class="block font-label-sm text-label-sm text-on-surface-variant">' + p.desc + '</span></span>' +
+              '<span class="material-symbols-outlined text-[18px] ' + (active ? 'text-primary' : 'text-outline-variant') + '">' +
+              (active ? 'radio_button_checked' : 'radio_button_unchecked') + '</span></button>';
+    });
+    document.getElementById('mmg-payments').innerHTML = html;
+  }
+
+  function renderSummary() {
+    var d = currentDuration();
+    if (!d) return;
+    var discount = Math.round(d.price * _voucherPercent / 100);
+    var total = d.price - discount;
+    document.getElementById('mmg-sum-original').textContent = fmt(d.originalPrice || d.price);
+    document.getElementById('mmg-sum-duration').textContent = d.label;
+    document.getElementById('mmg-sum-discount').textContent = '- ' + fmt(discount);
+    document.getElementById('mmg-sum-total').textContent = fmt(total);
+  }
+
+  window.selectMuaGoiDuration = function (i) {
+    _selectedDurationIdx = i;
+    renderDurations();
+    renderSummary();
+  };
+  window.selectMuaGoiPayment = function (val) {
+    _selectedPayment = val;
+    renderPayments();
+  };
+  window.applyVoucherMuaGoi = function () {
+    var code = document.getElementById('mmg-voucher').value.trim().toUpperCase();
+    var msg = document.getElementById('mmg-voucher-msg');
+    if (code === 'VIECJOB30') {
+      _voucherPercent = 30;
+      msg.textContent = '✓ Áp dụng thành công: giảm 30%';
+      msg.className = 'font-label-sm text-label-sm mt-1 text-primary font-bold';
+    } else if (code === '') {
+      _voucherPercent = 0;
+      msg.classList.add('hidden');
+    } else {
+      _voucherPercent = 0;
+      msg.textContent = 'Mã giảm giá không hợp lệ';
+      msg.className = 'font-label-sm text-label-sm mt-1 text-error font-bold';
+    }
+    msg.classList.remove('hidden');
+    renderSummary();
+  };
+
+  window.openModalMuaGoi = function (planData) {
+    _plan = planData;
+    _selectedDurationIdx = 0;
+    _selectedPayment = 'bank';
+    _voucherPercent = 0;
+
+    document.getElementById('mmg-badge').textContent = planData.badge || 'Popular Choice';
+    document.getElementById('mmg-plan-name').textContent = planData.name || '';
+    document.getElementById('mmg-plan-price').textContent = fmt(planData.price);
+    document.getElementById('mmg-voucher').value = '';
+    document.getElementById('mmg-voucher-msg').classList.add('hidden');
+    document.getElementById('mmg-error').classList.add('hidden');
+
+    renderFeatures();
+    renderDurations();
+    renderPayments();
+    renderSummary();
+
+    var modal = document.getElementById('modal-mua-goi');
+    var backdrop = document.getElementById('mmg-backdrop');
+    var card = document.getElementById('mmg-card');
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function () {
+      backdrop.classList.add('opacity-100'); backdrop.classList.remove('opacity-0');
+      card.classList.add('scale-100', 'opacity-100'); card.classList.remove('scale-95', 'opacity-0');
+    });
+  };
+
+  window.closeModalMuaGoi = function () {
+    var modal = document.getElementById('modal-mua-goi');
+    var backdrop = document.getElementById('mmg-backdrop');
+    var card = document.getElementById('mmg-card');
+    backdrop.classList.remove('opacity-100'); backdrop.classList.add('opacity-0');
+    card.classList.remove('scale-100', 'opacity-100'); card.classList.add('scale-95', 'opacity-0');
+    setTimeout(function () { modal.classList.add('hidden'); document.body.style.overflow = ''; }, 300);
+  };
+
+  window.submitModalMuaGoi = function () {
+    var d = currentDuration();
+    if (!_plan || !d || !_selectedPayment) {
+      document.getElementById('mmg-error').classList.remove('hidden');
+      return;
+    }
+    document.getElementById('mmg-error').classList.add('hidden');
+    var discount = Math.round(d.price * _voucherPercent / 100);
+    var data = {
+      planId: _plan.id, planName: _plan.name,
+      durationMonths: d.months, durationLabel: d.label,
+      originalPrice: d.originalPrice || d.price,
+      discount: discount,
+      total: d.price - discount,
+      payment: _selectedPayment,
+      purchasedAt: new Date().toISOString()
+    };
+    window.dispatchEvent(new CustomEvent('muaGoiThanhCong', { detail: data }));
+    closeModalMuaGoi();
+  };
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModalMuaGoi(); });
+})();
+</script>   

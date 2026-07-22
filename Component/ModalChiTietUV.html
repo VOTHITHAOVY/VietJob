@@ -1,0 +1,718 @@
+<!-- ModalChiTietUV.html -->
+<!-- Modal chi tiết ứng viên dành cho Admin — bản thiết kế hiện đại (tabs CV / Việc đã ứng tuyển / Lịch sử) -->
+
+<style>
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.25s ease;
+    padding: 16px;
+  }
+  .modal-overlay.active { opacity: 1; visibility: visible; }
+
+  .modal-container {
+    background: #ffffff;
+    border-radius: 28px;
+    width: 520px;
+    max-width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.3);
+    animation: modalSlideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes modalSlideUp {
+    from { opacity: 0; transform: translateY(30px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #f0ebf5;
+  }
+  .modal-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e1a22;
+  }
+  .modal-close {
+    cursor: pointer;
+    color: #7e7383;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .modal-close:hover { background: #f5ebf6; color: #1e1a22; }
+  .modal-close .material-symbols-outlined { font-size: 20px; }
+
+  .modal-body { padding: 20px 24px 8px; }
+
+  /* Profile Header */
+  .profile-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .profile-avatar-wrap { position: relative; flex-shrink: 0; }
+  .profile-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #f5ebf6;
+    display: block;
+  }
+  .profile-avatar-placeholder {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #500088;
+    background: #e9def5;
+  }
+  .profile-online-dot {
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #16a34a;
+    border: 2.5px solid #fff;
+  }
+  .profile-name-block { flex: 1; min-width: 0; }
+  .profile-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .profile-name-row h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e1a22;
+  }
+  .badge-status {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #dcfce7;
+    color: #16a34a;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+  .badge-status.suspended { background: #fee2e2; color: #dc2626; }
+  .badge-status.pending { background: #fef3c7; color: #b45309; }
+  .profile-role {
+    color: #500088;
+    font-size: 13.5px;
+    font-weight: 500;
+    margin-top: 3px;
+  }
+  .profile-joined {
+    font-size: 12px;
+    color: #7e7383;
+    margin-top: 3px;
+  }
+  .profile-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border: 1.5px solid #e9def5;
+    color: #4a4456;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover { background: #f5ebf6; border-color: #c4b0fa; color: #500088; }
+  .icon-btn .material-symbols-outlined { font-size: 17px; }
+
+  /* Info Grid */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .info-item {
+    background: #f8f5fa;
+    border-radius: 14px;
+    padding: 11px 14px;
+  }
+  .info-item label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: #7e7383;
+    margin-bottom: 3px;
+  }
+  .info-item .value {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1e1a22;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .info-item .value .reveal-btn {
+    color: #500088;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+  }
+  .info-item .value .reveal-btn .material-symbols-outlined { font-size: 17px; }
+
+  /* Tabs */
+  .uv-tabs {
+    display: flex;
+    gap: 20px;
+    border-bottom: 1px solid #f0ebf5;
+    margin-bottom: 16px;
+  }
+  .uv-tab-btn {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #9898a6;
+    padding: 0 0 10px 0;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .uv-tab-btn .tab-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: inherit;
+  }
+  .uv-tab-btn.active {
+    color: #500088;
+    font-weight: 700;
+  }
+  .uv-tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #500088;
+    border-radius: 2px 2px 0 0;
+  }
+  .uv-tab-panel { display: none; padding-bottom: 12px; }
+  .uv-tab-panel.active { display: block; }
+
+  /* CV List */
+  .cv-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: #faf8fc;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    gap: 10px;
+  }
+  .cv-item:hover { background: #f5ebf6; border-color: #e9def5; }
+  .cv-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .cv-icon {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+    background: #ede4fb; color: #500088;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cv-icon .material-symbols-outlined { font-size: 18px; }
+  .cv-info { min-width: 0; }
+  .cv-info .cv-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .cv-info .cv-name {
+    font-weight: 600; font-size: 13.5px; color: #1e1a22;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px;
+  }
+  .cv-badge-new {
+    font-size: 9.5px; font-weight: 700; color: #500088; background: #e9def5;
+    padding: 1.5px 7px; border-radius: 10px; text-transform: uppercase; white-space: nowrap;
+  }
+  .cv-info .cv-date { font-size: 11px; color: #9898a6; margin-top: 2px; }
+  .cv-actions { display: flex; gap: 2px; flex-shrink: 0; }
+  .icon-only-btn {
+    width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    color: #7e7383; transition: all 0.15s; font-family: inherit;
+  }
+  .icon-only-btn .material-symbols-outlined { font-size: 18px; }
+  .icon-only-btn.view:hover { background: #e9def5; color: #500088; }
+  .icon-only-btn.download:hover { background: #dcfce7; color: #16a34a; }
+
+  .cv-empty {
+    text-align: center;
+    padding: 28px 16px;
+    color: #7e7383;
+    font-size: 13px;
+    background: #faf8fc;
+    border-radius: 14px;
+    border: 1px dashed #e9def5;
+  }
+  .cv-empty .material-symbols-outlined { font-size: 30px; color: #cfc2d4; display: block; margin-bottom: 8px; }
+  .cv-empty .cv-empty-btn {
+    margin-top: 12px; display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 16px; border-radius: 999px; border: 1px solid #fef3c7; background: #fef3c7;
+    color: #b45309; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .cv-empty .cv-empty-btn:hover { background: #fde68a; }
+
+  /* Applied jobs list */
+  .applied-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 14px; border-radius: 14px; background: #faf8fc; margin-bottom: 8px;
+  }
+  .applied-item .aj-title { font-size: 13.5px; font-weight: 600; color: #1e1a22; }
+  .applied-item .aj-meta { font-size: 11.5px; color: #9898a6; margin-top: 2px; }
+  .aj-status {
+    font-size: 10.5px; font-weight: 700; padding: 3px 10px; border-radius: 20px; white-space: nowrap;
+  }
+  .aj-status.reviewing { background: #f0ebff; color: #500088; }
+  .aj-status.interview { background: #dbeafe; color: #1d4ed8; }
+  .aj-status.offered { background: #dcfce7; color: #16a34a; }
+  .aj-status.rejected { background: #fee2e2; color: #dc2626; }
+
+  /* Activity timeline */
+  .activity-timeline { position: relative; padding-left: 4px; }
+  .activity-item {
+    display: flex; gap: 12px; position: relative; padding-bottom: 16px;
+  }
+  .activity-item:last-child { padding-bottom: 0; }
+  .activity-dot-wrap { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 10px; }
+  .activity-dot { width: 8px; height: 8px; border-radius: 50%; background: #500088; margin-top: 4px; }
+  .activity-line { flex: 1; width: 1.5px; background: #f0ebf5; margin-top: 4px; }
+  .activity-item:last-child .activity-line { display: none; }
+  .activity-title { font-size: 13px; font-weight: 600; color: #1e1a22; }
+  .activity-time { font-size: 11px; color: #9898a6; margin-top: 1px; }
+
+  /* Modal Footer */
+  .modal-footer {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px 20px;
+    border-top: 1px solid #f0ebf5;
+    flex-wrap: wrap;
+  }
+  .footer-link-btn {
+    background: none; border: none; color: #500088; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit; padding: 0; display: flex; align-items: center; gap: 4px;
+  }
+  .footer-link-btn:hover { text-decoration: underline; }
+  .footer-actions { display: flex; gap: 10px; }
+  .modal-footer .btn {
+    padding: 9px 18px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+  }
+  .modal-footer .btn .material-symbols-outlined { font-size: 17px; }
+  .modal-footer .btn-secondary {
+    background: transparent;
+    border: 1.5px solid #e9def5;
+    color: #4a4456;
+  }
+  .modal-footer .btn-secondary:hover { background: #f5ebf6; border-color: #c4b0fa; }
+  .modal-footer .btn-danger {
+    background: #fff;
+    color: #dc2626;
+    border: 1.5px solid #f5b8b8;
+  }
+  .modal-footer .btn-danger:hover { background: #fee2e2; }
+  .modal-footer .btn-success {
+    background: #dcfce7;
+    color: #16a34a;
+    border: 1.5px solid #86efac;
+  }
+  .modal-footer .btn-success:hover { background: #bbf7d0; }
+
+  /* Scrollbar */
+  .modal-container::-webkit-scrollbar { width: 5px; }
+  .modal-container::-webkit-scrollbar-track { background: transparent; }
+  .modal-container::-webkit-scrollbar-thumb { background: #cfc2d4; border-radius: 10px; }
+</style>
+
+<!-- MODAL -->
+<div id="profileModal" class="modal-overlay">
+  <div class="modal-container">
+    <!-- Header -->
+    <div class="modal-header">
+      <h3>Hồ sơ ứng viên</h3>
+      <span class="modal-close" onclick="closeModal()">
+        <span class="material-symbols-outlined">close</span>
+      </span>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body" id="modalBody">
+      <!-- Nội dung được render bằng JS -->
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer">
+      <button class="footer-link-btn" id="modalViewFullBtn" onclick="alert('🔍 Xem hồ sơ đầy đủ (Demo)')">
+        Xem hồ sơ đầy đủ →
+      </button>
+      <div class="footer-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Đóng</button>
+        <button class="btn btn-danger" id="modalBlockBtn">Khóa tài khoản</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // ============================================================
+  // BIẾN TOÀN CỤC - Trang cha phải gán window.usersData
+  // ============================================================
+  window.usersData = window.usersData || [];
+  var currentTab = 'cv';
+
+  // ============================================================
+  // HÀM HỖ TRỢ
+  // ============================================================
+  function refreshParentTable() {
+    if (typeof window.renderTable === 'function') window.renderTable();
+  }
+
+  function notify(msg, icon, color) {
+    icon = icon || 'check_circle'; color = color || '#16a34a';
+    if (typeof window.showToast === 'function') {
+      window.showToast(msg, icon, color);
+    } else {
+      alert(msg);
+    }
+  }
+
+  function maskPhone(phone) {
+    if (!phone) return '—';
+    var digits = phone.replace(/\s+/g, '');
+    if (digits.length <= 4) return phone;
+    var visibleTail = digits.slice(-2);
+    return phone.slice(0, phone.indexOf(digits.slice(-4))) + '**-**' + visibleTail;
+  }
+
+  // ============================================================
+  // KHÓA / MỞ KHÓA TÀI KHOẢN
+  // ============================================================
+  function blockUser(id) {
+    var user = window.usersData.find(function (u) { return u.id === id; });
+    if (user) {
+      user.status = 'suspended';
+      refreshParentTable();
+      notify('Đã khóa tài khoản ' + user.name, 'block', '#dc2626');
+    }
+  }
+
+  function restoreUser(id) {
+    var user = window.usersData.find(function (u) { return u.id === id; });
+    if (user) {
+      user.status = 'active';
+      refreshParentTable();
+      notify('Đã mở khóa tài khoản ' + user.name, 'check_circle', '#16a34a');
+    }
+  }
+
+  // ============================================================
+  // ĐÓNG MODAL KHI CLICK OUTSIDE HOẶC ESC
+  // ============================================================
+  document.addEventListener('click', function (e) {
+    var modal = document.getElementById('profileModal');
+    if (modal && e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // ============================================================
+  // NÚT KHÓA / MỞ KHÓA Ở FOOTER
+  // ============================================================
+  document.addEventListener('click', function (e) {
+    if (e.target && (e.target.id === 'modalBlockBtn' || e.target.closest('#modalBlockBtn'))) {
+      if (window._modalCurrentUser) {
+        var user = window._modalCurrentUser;
+        if (user.status === 'suspended') restoreUser(user.id);
+        else blockUser(user.id);
+        closeModal();
+      }
+    }
+  });
+
+  // ============================================================
+  // TAB SWITCHING
+  // ============================================================
+  window.uvSwitchTab = function (tabName) {
+    currentTab = tabName;
+    ['cv', 'applied', 'history'].forEach(function (t) {
+      var panel = document.getElementById('uv-panel-' + t);
+      var btn = document.getElementById('uv-tabbtn-' + t);
+      if (panel) panel.classList.toggle('active', t === tabName);
+      if (btn) btn.classList.toggle('active', t === tabName);
+    });
+  };
+
+  // ============================================================
+  // DỮ LIỆU MINH HỌA CHO "VIỆC ĐÃ ỨNG TUYỂN" & "LỊCH SỬ HOẠT ĐỘNG"
+  // (usersData hiện chỉ lưu số lượng `applied`, không có chi tiết
+  // từng đơn ứng tuyển — nên tổng hợp danh sách minh họa nhất quán
+  // theo ngành nghề của ứng viên để hiển thị cho admin tham khảo)
+  // ============================================================
+  var SAMPLE_COMPANIES = ['TechCorp Vietnam', 'FPT Software', 'Viettel Digital', 'Grab Vietnam', 'Vingroup', 'Shopee Vietnam', 'KMS Technology', 'NashTech'];
+  var STATUS_CYCLE = ['reviewing', 'interview', 'offered', 'rejected'];
+  var STATUS_LABEL = { reviewing: 'Đang xem xét', interview: 'Chờ phỏng vấn', offered: 'Đã nhận offer', rejected: 'Không phù hợp' };
+
+  function buildAppliedJobs(user) {
+    var count = user.applied || 0;
+    var jobs = [];
+    for (var i = 0; i < count; i++) {
+      var company = SAMPLE_COMPANIES[i % SAMPLE_COMPANIES.length];
+      var status = STATUS_CYCLE[i % STATUS_CYCLE.length];
+      jobs.push({
+        title: (user.role || 'Vị trí ứng tuyển') + ' — ' + company,
+        meta: 'Ứng tuyển ' + (i + 1) + (i === 0 ? ' ngày' : ' tuần') + ' trước',
+        status: status
+      });
+    }
+    return jobs;
+  }
+
+  function buildActivityHistory(user) {
+    var items = [];
+    items.push({ title: 'Tài khoản được tạo', time: 'Ngày đăng ký: ' + (user.joinDate || '—') });
+    if ((user.cv || []).length > 0) {
+      user.cv.forEach(function (cv) {
+        items.push({ title: 'Tải lên CV: ' + cv.name, time: cv.date });
+      });
+    }
+    if (user.applied) {
+      items.push({ title: 'Đã ứng tuyển ' + user.applied + ' vị trí', time: 'Tính đến hiện tại' });
+    }
+    items.push({ title: 'Đăng nhập gần nhất', time: user.lastLogin || '—' });
+    if (user.status === 'suspended') {
+      items.push({ title: 'Tài khoản bị khóa bởi Admin', time: 'Gần đây' });
+    }
+    return items;
+  }
+
+  function renderCvTab(user) {
+    var cvCount = (user.cv || []).length;
+    if (cvCount === 0) {
+      return '<div class="cv-empty">' +
+        '<span class="material-symbols-outlined">description</span>' +
+        'Chưa có hồ sơ' +
+        '<div style="font-size:12px;color:#9898a6;margin-top:4px;">Ứng viên chưa tải CV</div>' +
+        '<button class="cv-empty-btn" onclick="alert(\'📤 Demo: Tải lên CV cho ' + user.name + '\')">' +
+          '<span class="material-symbols-outlined" style="font-size:14px;">upload_file</span> Tải lên CV' +
+        '</button>' +
+      '</div>';
+    }
+    return user.cv.map(function (cv, idx) {
+      var badge = idx === 0 ? '<span class="cv-badge-new">Đã tải lên</span>' : '';
+      return '<div class="cv-item">' +
+        '<div class="cv-item-left">' +
+          '<div class="cv-icon"><span class="material-symbols-outlined">description</span></div>' +
+          '<div class="cv-info">' +
+            '<div class="cv-name-row"><span class="cv-name">' + cv.name + '</span>' + badge + '</div>' +
+            '<div class="cv-date">Cập nhật: ' + cv.date + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cv-actions">' +
+          '<button class="icon-only-btn view" title="Xem trước" onclick="event.stopPropagation();alert(\'👁️ Xem trước: ' + cv.name + '\')"><span class="material-symbols-outlined">visibility</span></button>' +
+          '<button class="icon-only-btn download" title="Tải về" onclick="event.stopPropagation();alert(\'📥 Tải về: ' + cv.name + '\')"><span class="material-symbols-outlined">download</span></button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderAppliedTab(user) {
+    var jobs = buildAppliedJobs(user);
+    if (jobs.length === 0) {
+      return '<div class="cv-empty"><span class="material-symbols-outlined">work_off</span>Chưa ứng tuyển vị trí nào</div>';
+    }
+    return jobs.map(function (j) {
+      return '<div class="applied-item">' +
+        '<div><div class="aj-title">' + j.title + '</div><div class="aj-meta">' + j.meta + '</div></div>' +
+        '<span class="aj-status ' + j.status + '">' + STATUS_LABEL[j.status] + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderHistoryTab(user) {
+    var items = buildActivityHistory(user);
+    return '<div class="activity-timeline">' + items.map(function (it, idx) {
+      var lineHtml = idx < items.length - 1 ? '<div class="activity-line"></div>' : '';
+      return '<div class="activity-item">' +
+        '<div class="activity-dot-wrap"><div class="activity-dot"></div>' + lineHtml + '</div>' +
+        '<div><div class="activity-title">' + it.title + '</div><div class="activity-time">' + it.time + '</div></div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  // ============================================================
+  // OPEN MODAL - GỌI TỪ TRANG CHA
+  // ============================================================
+  window.openModal = function(userId) {
+    var user = window.usersData.find(function (u) { return u.id === userId; });
+    if (!user) {
+      console.warn('[ModalChiTietUV] Không tìm thấy user với id:', userId);
+      notify('Không tìm thấy thông tin ứng viên', 'error', '#dc2626');
+      return;
+    }
+    window._modalCurrentUser = user;
+
+    var cvCount = (user.cv || []).length;
+    var appliedCount = user.applied || 0;
+
+    // Badge trạng thái cạnh tên
+    var statusBadgeHtml = '<span class="badge-status">Đang hoạt động</span>';
+    if (user.status === 'suspended') statusBadgeHtml = '<span class="badge-status suspended">Đã khóa</span>';
+    else if (user.status === 'pending') statusBadgeHtml = '<span class="badge-status pending">Chờ duyệt</span>';
+
+    var avatarHtml = user.avatar
+      ? '<img class="profile-avatar" src="' + user.avatar + '" alt="' + user.name + '">'
+      : '<div class="profile-avatar-placeholder">' + user.name.charAt(0) + '</div>';
+    var onlineDotHtml = user.status === 'active' ? '<span class="profile-online-dot"></span>' : '';
+
+    var phoneId = 'uv-phone-' + user.id;
+    var phoneMasked = maskPhone(user.phone);
+
+    document.getElementById('modalBody').innerHTML = `
+      <div class="profile-header">
+        <div class="profile-avatar-wrap">${avatarHtml}${onlineDotHtml}</div>
+        <div class="profile-name-block">
+          <div class="profile-name-row">
+            <h2>${user.name}</h2>
+            ${statusBadgeHtml}
+          </div>
+          <div class="profile-role">${user.role || 'Ứng viên'}</div>
+          <div class="profile-joined">Tham gia: ${user.joinDate || '—'}</div>
+        </div>
+        <div class="profile-actions">
+          <span class="icon-btn" title="Chia sẻ hồ sơ" onclick="alert('🔗 Chia sẻ hồ sơ (Demo)')"><span class="material-symbols-outlined">share</span></span>
+          <span class="icon-btn" title="Thêm tùy chọn" onclick="alert('⋯ Tùy chọn khác (Demo)')"><span class="material-symbols-outlined">more_horiz</span></span>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Email</label>
+          <div class="value">${user.email || '—'}</div>
+        </div>
+        <div class="info-item">
+          <label>Số điện thoại</label>
+          <div class="value">
+            <span id="${phoneId}">${phoneMasked}</span>
+            <span class="reveal-btn" title="Hiện số điện thoại" onclick="uvTogglePhone('${phoneId}', '${(user.phone || '').replace(/'/g, "\\'")}', '${phoneMasked.replace(/'/g, "\\'")}')">
+              <span class="material-symbols-outlined">visibility</span>
+            </span>
+          </div>
+        </div>
+        <div class="info-item">
+          <label>Ngày đăng ký</label>
+          <div class="value">${user.joinDate || '—'}</div>
+        </div>
+        <div class="info-item">
+          <label>Lần cuối đăng nhập</label>
+          <div class="value">${user.lastLogin || '—'}</div>
+        </div>
+        <div class="info-item">
+          <label>Địa điểm</label>
+          <div class="value">${user.location || '—'}</div>
+        </div>
+        <div class="info-item">
+          <label>Ngành nghề</label>
+          <div class="value">${user.industry || '—'}</div>
+        </div>
+      </div>
+
+      <div class="uv-tabs">
+        <button class="uv-tab-btn active" id="uv-tabbtn-cv" onclick="uvSwitchTab('cv')">CV <span class="tab-count">(${cvCount})</span></button>
+        <button class="uv-tab-btn" id="uv-tabbtn-applied" onclick="uvSwitchTab('applied')">Việc đã ứng tuyển <span class="tab-count">(${appliedCount})</span></button>
+        <button class="uv-tab-btn" id="uv-tabbtn-history" onclick="uvSwitchTab('history')">Lịch sử hoạt động</button>
+      </div>
+
+      <div class="uv-tab-panel active" id="uv-panel-cv">${renderCvTab(user)}</div>
+      <div class="uv-tab-panel" id="uv-panel-applied">${renderAppliedTab(user)}</div>
+      <div class="uv-tab-panel" id="uv-panel-history">${renderHistoryTab(user)}</div>
+    `;
+
+    // Luôn mở lại từ tab CV mỗi lần mở modal
+    window.uvSwitchTab('cv');
+
+    // Footer: nút khóa/mở khóa
+    var blockBtn = document.getElementById('modalBlockBtn');
+    if (user.status === 'suspended') {
+      blockBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px;">lock_open</span> Mở khóa tài khoản';
+      blockBtn.className = 'btn btn-success';
+    } else {
+      blockBtn.innerHTML = 'Khóa tài khoản';
+      blockBtn.className = 'btn btn-danger';
+    }
+
+    document.getElementById('profileModal').classList.add('active');
+  };
+
+  // Hiện/ẩn số điện thoại đầy đủ
+  window.uvTogglePhone = function (elId, fullPhone, maskedPhone) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    el.textContent = el.textContent === fullPhone ? maskedPhone : fullPhone;
+  };
+
+  // ============================================================
+  // CLOSE MODAL
+  // ============================================================
+  window.closeModal = function() {
+    document.getElementById('profileModal').classList.remove('active');
+  };
+
+})();
+</script>

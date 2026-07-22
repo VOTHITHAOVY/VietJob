@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>Modal Chi Tiết Tin Tuyển Dụng - VIECJOB Component</title>
+<title>Modal Chi Tiết Tin Tuyển Dụng - VIECJOB Admin</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -31,316 +31,189 @@
           "surface-container-low": "#faf0fc","tertiary-fixed": "#ffddbb"
         },
         borderRadius: { "DEFAULT": "0.25rem","lg": "0.5rem","xl": "0.75rem","2xl": "1rem","full": "9999px" },
-        fontFamily: { sans: ["Manrope", "sans-serif"] },
-        fontSize: {
-          "label-md": ["14px", { lineHeight: "18px", fontWeight: "500" }],
-          "label-lg": ["16px", { lineHeight: "20px", fontWeight: "500" }],
-          "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
-          "headline-md": ["24px", { lineHeight: "32px", fontWeight: "700" }],
-          "headline-sm": ["20px", { lineHeight: "28px", fontWeight: "700" }],
-          "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
-          "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "800" }],
-          "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }],
-          "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }]
-        }
+        fontFamily: { sans: ["Manrope", "sans-serif"] }
       }
     }
   }
 </script>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: Manrope, sans-serif; background: #1e1a2299; margin: 0; padding: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body { font-family: Manrope, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
   .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
   .material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-  .elevation-1 { box-shadow: 0 4px 24px -8px rgba(30, 26, 34, 0.12); }
   .elevation-3 { box-shadow: 0 8px 48px -8px rgba(30, 26, 34, 0.22); }
 
-  /* Modal animation */
   #modal-backdrop { animation: fadeIn 0.2s ease; }
   #modal-panel { animation: slideUp 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   @keyframes slideUp { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-  /* Tab underline */
-  .tab-btn { position: relative; transition: color 0.2s; }
-  .tab-btn.active { color: #500088; font-weight: 700; }
-  .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: #500088; border-radius: 2px 2px 0 0; }
-
-  /* Scrollbar */
   ::-webkit-scrollbar { width: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: #cfc2d4; border-radius: 10px; }
 
-  /* Avatar initials */
-  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .sec-title {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+    color: #500088; margin-bottom: 8px;
+  }
+  .sec-title .bar { width: 3px; height: 13px; background: #500088; border-radius: 2px; flex-shrink: 0; }
+  .req-item { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #4c4452; line-height: 1.6; }
+  .req-dot { width: 5px; height: 5px; border-radius: 50%; background: #500088; margin-top: 7px; flex-shrink: 0; }
+  .benefit-item { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #4c4452; line-height: 1.6; }
 
-  /* Progress bar animate */
-  .bar-fill { animation: growBar 0.8s cubic-bezier(0.34,1.2,0.64,1) forwards; transform-origin: left; }
-  @keyframes growBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-  /* Toast */
   #toast { transition: all 0.3s cubic-bezier(0.34,1.2,0.64,1); }
   #toast.show { transform: translateY(0); opacity: 1; }
   #toast.hide { transform: translateY(16px); opacity: 0; pointer-events: none; }
+
+  #reject-menu { transform-origin: top right; transition: all .12s ease; }
+  #reject-menu.hidden-menu { opacity: 0; transform: scale(.95); pointer-events: none; }
 </style>
 </head>
 <body>
 
-<!-- ═══════════ DEMO PAGE (xóa khi nhúng vào shell) ═══════════ -->
-<div class="fixed inset-0 bg-[#1e1a22]/60 backdrop-blur-sm flex items-center justify-center p-4 z-50" id="modal-backdrop">
+<!-- ═══════════ MODAL BACKDROP — ẩn mặc định, chỉ hiện khi openJobModal(data) được gọi ═══════════ -->
+<div class="fixed inset-0 bg-[#1e1a22]/50 backdrop-blur-sm items-center justify-center p-4 z-50" id="modal-backdrop" style="display:none;">
 
-  <!-- ═══════════ MODAL PANEL ═══════════ -->
-  <div class="bg-surface w-full max-w-2xl rounded-3xl elevation-3 flex flex-col max-h-[92vh] overflow-hidden relative" id="modal-panel">
+  <div class="bg-surface-container-lowest w-full max-w-[860px] rounded-2xl elevation-3 flex flex-col max-h-[92vh] overflow-hidden relative" id="modal-panel">
 
-    <!-- ── HEADER ── -->
-    <div class="flex items-start justify-between px-6 pt-6 pb-4 border-b border-outline-variant/30">
-      <div class="flex-1 min-w-0 pr-4">
-        <!-- Badge trạng thái -->
-        <div class="flex items-center gap-2 mb-2">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary font-label-sm text-[12px] font-semibold border border-primary/20" id="status-badge">
-            <span class="w-1.5 h-1.5 rounded-full bg-primary inline-block"></span>
-            Đang mở
-          </span>
-          <span class="text-on-surface-variant text-[12px]">Đăng: 12/10/2023</span>
-        </div>
-        <h2 class="font-headline-md text-[22px] font-bold text-on-surface leading-tight" id="modal-title">Senior UI/UX Designer</h2>
-        <p class="text-on-surface-variant text-[13px] mt-1 flex items-center gap-1">
-          <span class="material-symbols-outlined text-[15px]">apartment</span>
-          Product &amp; Design · Hà Nội · Toàn thời gian
-        </p>
-      </div>
-      <button class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-surface-variant text-on-surface-variant transition-colors flex-shrink-0" id="btn-close" onclick="closeModal()">
+    <!-- HEADER -->
+    <div class="flex items-center justify-between px-6 py-4 border-b border-outline-variant/40 shrink-0">
+      <h2 class="text-[17px] font-extrabold text-on-surface">Chi tiết Tin tuyển dụng</h2>
+      <button class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-variant text-on-surface-variant transition-colors" onclick="closeModal()">
         <span class="material-symbols-outlined text-[20px]">close</span>
       </button>
     </div>
 
-    <!-- ── TABS ── -->
-    <div class="flex gap-6 px-6 border-b border-outline-variant/30 bg-surface">
-      <button class="tab-btn active py-3 text-[14px] font-medium text-on-surface-variant" data-tab="overview" onclick="switchTab('overview', this)">Tổng quan</button>
-      <button class="tab-btn py-3 text-[14px] font-medium text-on-surface-variant" data-tab="candidates" onclick="switchTab('candidates', this)">Ứng viên <span class="ml-1 px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">86</span></button>
-      <button class="tab-btn py-3 text-[14px] font-medium text-on-surface-variant" data-tab="history" onclick="switchTab('history', this)">Lịch sử</button>
-    </div>
+    <!-- BODY: 2 cột -->
+    <div class="overflow-y-auto flex-1 px-6 py-5">
+      <div class="grid grid-cols-1 md:grid-cols-[1fr_260px] gap-7">
 
-    <!-- ── BODY (scrollable) ── -->
-    <div class="overflow-y-auto flex-1 px-6 py-5" id="modal-body">
+        <!-- ══ CỘT TRÁI: nội dung tin ══ -->
+        <div class="min-w-0">
 
-      <!-- ════ TAB: TỔNG QUAN ════ -->
-      <div id="tab-overview">
+          <!-- Công ty -->
+          <div class="flex items-center gap-2.5 mb-2">
+            <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-extrabold text-[13px] shrink-0" id="job-company-logo">C</div>
+            <span class="text-[13px] text-on-surface-variant font-medium" id="job-company-name">—</span>
+          </div>
 
-        <!-- KPI row -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-          <div class="bg-surface-container rounded-2xl p-4 flex flex-col gap-1">
-            <span class="text-on-surface-variant text-[12px] font-medium">Lượt xem</span>
-            <span class="text-[24px] font-bold text-on-surface">1,245</span>
-            <span class="text-primary text-[11px] flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px]">trending_up</span> +12%</span>
-          </div>
-          <div class="bg-surface-container rounded-2xl p-4 flex flex-col gap-1">
-            <span class="text-on-surface-variant text-[12px] font-medium">Ứng tuyển</span>
-            <span class="text-[24px] font-bold text-on-surface">86</span>
-            <span class="text-primary text-[11px] flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px]">trending_up</span> +8%</span>
-          </div>
-          <div class="bg-surface-container rounded-2xl p-4 flex flex-col gap-1">
-            <span class="text-on-surface-variant text-[12px] font-medium">Tỉ lệ chuyển đổi</span>
-            <span class="text-[24px] font-bold text-on-surface">6.9<span class="text-[14px] font-normal">%</span></span>
-            <span class="text-on-surface-variant text-[11px] flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px]">trending_flat</span> Ổn định</span>
-          </div>
-          <div class="bg-surface-container rounded-2xl p-4 flex flex-col gap-1">
-            <span class="text-on-surface-variant text-[12px] font-medium">Còn lại</span>
-            <span class="text-[24px] font-bold text-on-surface">18<span class="text-[14px] font-normal"> ngày</span></span>
-            <span class="text-error text-[11px] flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px]">schedule</span> Hết hạn 30/10</span>
-          </div>
-        </div>
+          <!-- Tiêu đề -->
+          <h1 class="text-[24px] font-extrabold text-on-surface leading-tight mb-3" id="job-title">—</h1>
 
-        <!-- Mini chart: ứng viên theo tuần -->
-        <div class="bg-surface-container rounded-2xl p-4 mb-5">
-          <div class="flex justify-between items-center mb-3">
-            <span class="text-[13px] font-semibold text-on-surface">Ứng viên theo tuần</span>
-            <span class="text-[11px] text-on-surface-variant">30 ngày gần nhất</span>
+          <!-- Tags hàng 1 -->
+          <div class="flex flex-wrap gap-2 mb-2">
+            <span class="px-3 py-1 rounded-full bg-surface-variant text-on-surface-variant text-[11.5px] font-bold uppercase tracking-wide" id="tag-worktype">—</span>
+            <span class="px-3 py-1 rounded-full bg-surface-variant text-on-surface-variant text-[11.5px] font-bold uppercase tracking-wide" id="tag-location">—</span>
+            <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-[11.5px] font-bold" id="tag-salary">—</span>
           </div>
-          <div class="relative h-[80px] w-full">
-            <!-- Grid lines -->
-            <div class="absolute inset-0 flex flex-col justify-between pointer-events-none">
-              <div class="border-b border-outline-variant/20 w-full"></div>
-              <div class="border-b border-outline-variant/20 w-full"></div>
-              <div class="border-b border-outline-variant/20 w-full"></div>
-              <div class="border-b border-outline-variant/10 w-full"></div>
-            </div>
-            <svg class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 80">
-              <defs>
-                <linearGradient id="miniGrad" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stop-color="#500088" stop-opacity="0.18"/>
-                  <stop offset="100%" stop-color="#500088" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-              <path d="M0,65 C15,55 20,45 30,38 S50,30 60,35 S80,15 100,8 L100,80 L0,80 Z" fill="url(#miniGrad)"/>
-              <path d="M0,65 C15,55 20,45 30,38 S50,30 60,35 S80,15 100,8" fill="none" stroke="#500088" stroke-width="2" stroke-linecap="round"/>
-              <!-- data points -->
-              <circle cx="30" cy="38" r="2.5" fill="#fff" stroke="#500088" stroke-width="1.5"/>
-              <circle cx="60" cy="35" r="2.5" fill="#fff" stroke="#500088" stroke-width="1.5"/>
-              <circle cx="100" cy="8" r="2.5" fill="#500088" stroke="#500088" stroke-width="1.5"/>
-            </svg>
+          <!-- Tags hàng 2 -->
+          <div class="flex flex-wrap gap-2 mb-5">
+            <span class="px-3 py-1 rounded-full bg-primary/10 text-primary text-[11.5px] font-bold uppercase tracking-wide" id="tag-category">—</span>
+            <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-[11.5px] font-bold uppercase tracking-wide" id="tag-experience">—</span>
           </div>
-          <div class="flex justify-between mt-2 text-[11px] text-on-surface-variant">
-            <span>Tuần 1</span><span>Tuần 2</span><span>Tuần 3</span><span>Tuần 4</span>
-          </div>
-        </div>
 
-        <!-- Pipeline funnel -->
-        <div class="mb-5">
-          <h4 class="text-[13px] font-semibold text-on-surface mb-3">Pipeline tuyển dụng</h4>
-          <div class="space-y-2.5">
+          <!-- Mô tả công việc -->
+          <div class="mb-5">
+            <p class="sec-title"><span class="bar"></span>Mô tả công việc</p>
+            <p class="text-[13px] text-on-surface-variant leading-relaxed" id="job-description">—</p>
+          </div>
+
+          <!-- Yêu cầu -->
+          <div class="mb-5">
+            <p class="sec-title"><span class="bar"></span>Yêu cầu</p>
+            <div class="space-y-2" id="job-requirements"></div>
+          </div>
+
+          <!-- Phúc lợi -->
+          <div class="mb-5">
+            <p class="sec-title"><span class="bar"></span>Phúc lợi</p>
+            <div class="space-y-2" id="job-benefits"></div>
+          </div>
+
+          <!-- Giờ làm việc / Hình thức -->
+          <div class="grid grid-cols-2 gap-4 pt-1">
             <div>
-              <div class="flex justify-between text-[12px] mb-1"><span class="text-on-surface-variant">Đã nhận hồ sơ</span><span class="font-semibold text-on-surface">86</span></div>
-              <div class="h-2 bg-surface-variant rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full bar-fill" style="width:100%"></div></div>
+              <p class="text-[10.5px] font-bold uppercase tracking-wide text-on-surface-variant mb-1">Giờ làm việc</p>
+              <p class="text-[13.5px] font-semibold text-on-surface" id="job-workhours">—</p>
             </div>
             <div>
-              <div class="flex justify-between text-[12px] mb-1"><span class="text-on-surface-variant">Đang xem xét</span><span class="font-semibold text-on-surface">54</span></div>
-              <div class="h-2 bg-surface-variant rounded-full overflow-hidden"><div class="h-full bg-primary/70 rounded-full bar-fill" style="width:62.7%"></div></div>
-            </div>
-            <div>
-              <div class="flex justify-between text-[12px] mb-1"><span class="text-on-surface-variant">Chờ phỏng vấn</span><span class="font-semibold text-on-surface">21</span></div>
-              <div class="h-2 bg-surface-variant rounded-full overflow-hidden"><div class="h-full bg-primary/50 rounded-full bar-fill" style="width:24.4%"></div></div>
-            </div>
-            <div>
-              <div class="flex justify-between text-[12px] mb-1"><span class="text-on-surface-variant">Đã offer</span><span class="font-semibold text-on-surface">5</span></div>
-              <div class="h-2 bg-surface-variant rounded-full overflow-hidden"><div class="h-full bg-primary-fixed-dim rounded-full bar-fill" style="width:5.8%"></div></div>
+              <p class="text-[10.5px] font-bold uppercase tracking-wide text-on-surface-variant mb-1">Hình thức</p>
+              <p class="text-[13.5px] font-semibold text-on-surface" id="job-workformat">—</p>
             </div>
           </div>
         </div>
 
-        <!-- Job info grid -->
-        <div class="bg-surface-container rounded-2xl p-4">
-          <h4 class="text-[13px] font-semibold text-on-surface mb-3">Thông tin tin đăng</h4>
-          <div class="grid grid-cols-2 gap-y-3 gap-x-4 text-[13px]">
-            <div><span class="text-on-surface-variant block mb-0.5">Mức lương</span><span class="font-semibold text-on-surface">20 – 35 triệu</span></div>
-            <div><span class="text-on-surface-variant block mb-0.5">Kinh nghiệm</span><span class="font-semibold text-on-surface">3 – 5 năm</span></div>
-            <div><span class="text-on-surface-variant block mb-0.5">Hình thức</span><span class="font-semibold text-on-surface">Toàn thời gian</span></div>
-            <div><span class="text-on-surface-variant block mb-0.5">Địa điểm</span><span class="font-semibold text-on-surface">Hà Nội</span></div>
-            <div><span class="text-on-surface-variant block mb-0.5">Ngày đăng</span><span class="font-semibold text-on-surface">12/10/2023</span></div>
-            <div><span class="text-on-surface-variant block mb-0.5">Hạn nộp</span><span class="font-semibold text-error">30/10/2023</span></div>
-          </div>
-        </div>
-      </div>
+        <!-- ══ CỘT PHẢI: sidebar ══ -->
+        <div class="flex flex-col gap-4 min-w-0">
 
-      <!-- ════ TAB: ỨNG VIÊN ════ -->
-      <div id="tab-candidates" class="hidden">
-        <!-- Filter chips -->
-        <div class="flex gap-2 flex-wrap mb-4">
-          <button class="px-3 py-1.5 rounded-full bg-primary text-on-primary text-[12px] font-semibold" onclick="filterCandidates('all', this)">Tất cả (86)</button>
-          <button class="px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant text-[12px] font-medium hover:bg-surface-variant transition-colors" onclick="filterCandidates('reviewing', this)">Đang xem xét (54)</button>
-          <button class="px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant text-[12px] font-medium hover:bg-surface-variant transition-colors" onclick="filterCandidates('interview', this)">Chờ PV (21)</button>
-          <button class="px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant text-[12px] font-medium hover:bg-surface-variant transition-colors" onclick="filterCandidates('offered', this)">Đã offer (5)</button>
-        </div>
-        <!-- Candidate list -->
-        <div class="space-y-2" id="candidate-list">
-          <!-- item -->
-          <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container transition-colors cursor-pointer group" data-status="reviewing">
-            <div class="avatar bg-primary/15 text-primary">NT</div>
-            <div class="flex-1 min-w-0">
-              <p class="text-[14px] font-semibold text-on-surface truncate group-hover:text-primary transition-colors">Nguyễn Thị Lan</p>
-              <p class="text-[12px] text-on-surface-variant truncate">5 năm kinh nghiệm · UX Lead tại ABC Corp</p>
+          <!-- Thông tin gửi duyệt -->
+          <div class="bg-surface-container rounded-xl p-4">
+            <p class="sec-title" style="margin-bottom:12px;"><span class="bar"></span>Thông tin gửi duyệt</p>
+            <div class="flex flex-col gap-2.5 text-[12.5px]">
+              <div class="flex justify-between items-center gap-2"><span class="text-on-surface-variant">Ngày gửi:</span><span class="font-semibold text-on-surface text-right" id="sub-sentdate">—</span></div>
+              <div class="flex justify-between items-center gap-2"><span class="text-on-surface-variant">Gói dịch vụ:</span><span class="px-2.5 py-0.5 rounded-full bg-primary text-white text-[10.5px] font-bold" id="sub-package">—</span></div>
+              <div class="flex justify-between items-center gap-2"><span class="text-on-surface-variant">Trạng thái:</span><span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold" id="sub-status">—</span></div>
+              <div class="flex justify-between items-center gap-2"><span class="text-on-surface-variant">Mã tin:</span><span class="font-semibold text-on-surface" id="sub-jobcode">—</span></div>
             </div>
-            <span class="shrink-0 px-2.5 py-1 rounded-full bg-secondary-container/50 text-on-secondary-container text-[11px] font-semibold">Đang xem xét</span>
-          </div>
-          <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container transition-colors cursor-pointer group" data-status="interview">
-            <div class="avatar bg-tertiary-fixed/30 text-tertiary">TM</div>
-            <div class="flex-1 min-w-0">
-              <p class="text-[14px] font-semibold text-on-surface truncate group-hover:text-primary transition-colors">Trần Minh Khoa</p>
-              <p class="text-[12px] text-on-surface-variant truncate">4 năm kinh nghiệm · Senior Designer tại XYZ</p>
-            </div>
-            <span class="shrink-0 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-semibold">Chờ PV</span>
-          </div>
-          <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container transition-colors cursor-pointer group" data-status="offered">
-            <div class="avatar bg-primary/10 text-primary">LH</div>
-            <div class="flex-1 min-w-0">
-              <p class="text-[14px] font-semibold text-on-surface truncate group-hover:text-primary transition-colors">Lê Hoàng Nam</p>
-              <p class="text-[12px] text-on-surface-variant truncate">6 năm kinh nghiệm · Design Director</p>
-            </div>
-            <span class="shrink-0 px-2.5 py-1 rounded-full bg-primary/20 text-primary text-[11px] font-semibold">Đã offer</span>
-          </div>
-          <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container transition-colors cursor-pointer group" data-status="reviewing">
-            <div class="avatar bg-surface-variant text-on-surface-variant">PH</div>
-            <div class="flex-1 min-w-0">
-              <p class="text-[14px] font-semibold text-on-surface truncate group-hover:text-primary transition-colors">Phạm Hương Giang</p>
-              <p class="text-[12px] text-on-surface-variant truncate">3 năm kinh nghiệm · UI Designer Freelance</p>
-            </div>
-            <span class="shrink-0 px-2.5 py-1 rounded-full bg-secondary-container/50 text-on-secondary-container text-[11px] font-semibold">Đang xem xét</span>
-          </div>
-          <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container transition-colors cursor-pointer group" data-status="interview">
-            <div class="avatar bg-primary-fixed/60 text-primary">BT</div>
-            <div class="flex-1 min-w-0">
-              <p class="text-[14px] font-semibold text-on-surface truncate group-hover:text-primary transition-colors">Bùi Thanh Tú</p>
-              <p class="text-[12px] text-on-surface-variant truncate">4.5 năm · Product Designer tại Startup</p>
-            </div>
-            <span class="shrink-0 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-semibold">Chờ PV</span>
-          </div>
-        </div>
-        <button class="w-full mt-4 py-2.5 rounded-xl border border-outline-variant text-on-surface-variant text-[13px] font-medium hover:bg-surface-variant transition-colors flex items-center justify-center gap-2" onclick="showToast('Đang mở trang danh sách ứng viên...')">
-          <span class="material-symbols-outlined text-[16px]">open_in_new</span> Xem tất cả 86 ứng viên
-        </button>
-      </div>
-
-      <!-- ════ TAB: LỊCH SỬ ════ -->
-      <div id="tab-history" class="hidden">
-        <div class="relative pl-5 border-l-2 border-outline-variant/30 space-y-5">
-
-          <div class="relative">
-            <div class="absolute -left-[21px] top-0.5 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
-              <span class="w-1.5 h-1.5 rounded-full bg-on-primary block"></span>
-            </div>
-            <p class="text-[12px] text-on-surface-variant mb-0.5">Hôm nay, 10:32</p>
-            <p class="text-[14px] font-semibold text-on-surface">Offer gửi đến <span class="text-primary">Lê Hoàng Nam</span></p>
-            <p class="text-[12px] text-on-surface-variant">Offer lương 30 triệu/tháng được gửi. Chờ phản hồi.</p>
           </div>
 
-          <div class="relative">
-            <div class="absolute -left-[21px] top-0.5 w-4 h-4 rounded-full bg-surface-variant flex items-center justify-center border-2 border-outline-variant/50">
-            </div>
-            <p class="text-[12px] text-on-surface-variant mb-0.5">20/10/2023, 14:15</p>
-            <p class="text-[14px] font-semibold text-on-surface">Phỏng vấn vòng 2 hoàn thành</p>
-            <p class="text-[12px] text-on-surface-variant">3 ứng viên hoàn thành phỏng vấn kỹ thuật.</p>
+          <!-- Lịch sử kiểm duyệt -->
+          <div class="bg-surface-container rounded-xl p-4">
+            <p class="sec-title" style="margin-bottom:12px;"><span class="bar"></span>Lịch sử kiểm duyệt</p>
+            <div id="moderation-history"></div>
           </div>
 
-          <div class="relative">
-            <div class="absolute -left-[21px] top-0.5 w-4 h-4 rounded-full bg-surface-variant flex items-center justify-center border-2 border-outline-variant/50">
+          <!-- Liên hệ nhà tuyển dụng -->
+          <div class="bg-surface-container rounded-xl p-4">
+            <p class="sec-title" style="margin-bottom:12px;"><span class="bar"></span>Liên hệ Nhà tuyển dụng</p>
+            <div class="flex items-center gap-2.5 mb-3">
+              <img class="w-9 h-9 rounded-full object-cover shrink-0 border border-outline-variant/50" id="employer-avatar" src="" alt="">
+              <div class="min-w-0">
+                <p class="text-[13px] font-bold text-on-surface truncate" id="employer-name">—</p>
+                <p class="text-[11px] text-on-surface-variant truncate" id="employer-role">—</p>
+              </div>
             </div>
-            <p class="text-[12px] text-on-surface-variant mb-0.5">17/10/2023, 09:00</p>
-            <p class="text-[14px] font-semibold text-on-surface">Phỏng vấn vòng 1 — 8 ứng viên</p>
-            <p class="text-[12px] text-on-surface-variant">HR sàng lọc qua video call. 5 ứng viên vào vòng 2.</p>
-          </div>
-
-          <div class="relative">
-            <div class="absolute -left-[21px] top-0.5 w-4 h-4 rounded-full bg-surface-variant flex items-center justify-center border-2 border-outline-variant/50">
+            <div class="flex items-center gap-2 text-[12px] text-on-surface-variant mb-1.5">
+              <span class="material-symbols-outlined text-[15px] shrink-0">mail</span>
+              <span class="truncate" id="employer-email">—</span>
             </div>
-            <p class="text-[12px] text-on-surface-variant mb-0.5">13/10/2023, 08:00</p>
-            <p class="text-[14px] font-semibold text-on-surface">Bắt đầu nhận hồ sơ</p>
-            <p class="text-[12px] text-on-surface-variant">Tin đăng được duyệt và xuất hiện trên VIECJOB.</p>
-          </div>
-
-          <div class="relative">
-            <div class="absolute -left-[21px] top-0.5 w-4 h-4 rounded-full bg-surface-variant flex items-center justify-center border-2 border-outline-variant/50">
+            <div class="flex items-center gap-2 text-[12px] text-on-surface-variant mb-3">
+              <span class="material-symbols-outlined text-[15px] shrink-0">call</span>
+              <span class="truncate" id="employer-phone">—</span>
             </div>
-            <p class="text-[12px] text-on-surface-variant mb-0.5">12/10/2023, 16:45</p>
-            <p class="text-[14px] font-semibold text-on-surface">Tin tuyển dụng được tạo</p>
-            <p class="text-[12px] text-on-surface-variant">Người tạo: <span class="text-primary font-medium">Nguyễn Quản Trị</span> · Gửi duyệt lúc 16:45.</p>
+            <button class="w-full py-2 rounded-full border border-primary/40 text-primary text-[12px] font-bold hover:bg-primary/5 transition-colors" onclick="showToast('Đang mở ứng dụng email...', 'mail')">
+              Gửi email cho Nhà tuyển dụng
+            </button>
           </div>
 
         </div>
       </div>
+    </div><!-- end body -->
 
-    </div><!-- end modal-body -->
-
-    <!-- ── FOOTER ACTIONS ── -->
-    <div class="px-6 py-4 border-t border-outline-variant/30 bg-surface flex items-center justify-between gap-3 flex-wrap">
-      <button class="flex items-center gap-2 px-4 py-2 rounded-full border border-error/40 text-error hover:bg-error-container/30 transition-colors text-[13px] font-semibold" onclick="confirmClose()">
-        <span class="material-symbols-outlined text-[16px]">block</span> Đóng tin
+    <!-- FOOTER -->
+    <div class="px-6 py-3.5 border-t border-outline-variant/40 bg-surface flex items-center justify-between gap-3 flex-wrap shrink-0">
+      <button class="text-primary text-[12.5px] font-bold hover:underline flex items-center gap-1" onclick="showToast('Đang mở hồ sơ Nhà tuyển dụng...', 'business')">
+        Xem hồ sơ Nhà tuyển dụng <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
       </button>
-      <div class="flex gap-2">
-        <button class="flex items-center gap-2 px-4 py-2 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-variant transition-colors text-[13px] font-semibold" onclick="showToast('Đang mở trình chỉnh sửa...')">
-          <span class="material-symbols-outlined text-[16px]">edit</span> Chỉnh sửa
-        </button>
-        <button class="flex items-center gap-2 px-5 py-2 rounded-full bg-primary text-on-primary hover:bg-primary/90 transition-colors text-[13px] font-semibold shadow-sm" onclick="switchTab('candidates', document.querySelector('[data-tab=candidates]'))">
-          <span class="material-symbols-outlined text-[16px]">groups</span> Xem ứng viên
+      <div class="flex items-center gap-2">
+        <button class="px-4 py-2 rounded-full border border-outline-variant text-on-surface-variant text-[12.5px] font-semibold hover:bg-surface-variant transition-colors" onclick="closeModal()">Đóng</button>
+
+        <div class="relative">
+          <button class="px-4 py-2 rounded-full border border-error/50 text-error text-[12.5px] font-semibold hover:bg-error-container/30 transition-colors flex items-center gap-1" id="btn-reject-toggle" onclick="toggleRejectMenu()">
+            Từ chối <span class="material-symbols-outlined text-[16px]">expand_more</span>
+          </button>
+          <div class="absolute right-0 bottom-[calc(100%+6px)] w-56 bg-surface-container-lowest rounded-xl elevation-3 border border-outline-variant/40 py-1.5 z-10 hidden-menu" id="reject-menu">
+            <button class="w-full text-left px-3.5 py-2 text-[12.5px] text-on-surface hover:bg-surface-variant transition-colors" onclick="rejectJobWithReason('Nội dung không phù hợp')">Nội dung không phù hợp</button>
+            <button class="w-full text-left px-3.5 py-2 text-[12.5px] text-on-surface hover:bg-surface-variant transition-colors" onclick="rejectJobWithReason('Thông tin sai lệch')">Thông tin sai lệch</button>
+            <button class="w-full text-left px-3.5 py-2 text-[12.5px] text-on-surface hover:bg-surface-variant transition-colors" onclick="rejectJobWithReason('Tin đăng trùng lặp')">Tin đăng trùng lặp</button>
+            <button class="w-full text-left px-3.5 py-2 text-[12.5px] text-on-surface hover:bg-surface-variant transition-colors" onclick="rejectJobWithReason('Khác')">Khác...</button>
+          </div>
+        </div>
+
+        <button class="px-4 py-2 rounded-full bg-primary text-white text-[12.5px] font-bold hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-sm" onclick="approveJobInModal()">
+          <span class="material-symbols-outlined text-[16px]">check</span> Phê duyệt
         </button>
       </div>
     </div>
@@ -348,22 +221,7 @@
   </div><!-- end modal-panel -->
 </div><!-- end modal-backdrop -->
 
-<!-- ── CONFIRM CLOSE JOB DIALOG ── -->
-<div class="fixed inset-0 bg-[#1e1a22]/40 backdrop-blur-sm flex items-center justify-center z-[60] hidden" id="confirm-dialog">
-  <div class="bg-surface rounded-2xl p-6 max-w-sm w-full mx-4 elevation-3" style="animation: slideUp 0.2s ease">
-    <div class="w-12 h-12 rounded-full bg-error-container/40 flex items-center justify-center mb-4 mx-auto">
-      <span class="material-symbols-outlined text-error">warning</span>
-    </div>
-    <h3 class="text-[18px] font-bold text-on-surface text-center mb-2">Đóng tin tuyển dụng?</h3>
-    <p class="text-[13px] text-on-surface-variant text-center mb-5">Tin sẽ không còn hiển thị với ứng viên. Bạn vẫn có thể mở lại sau.</p>
-    <div class="flex gap-3">
-      <button class="flex-1 py-2.5 rounded-full border border-outline-variant text-on-surface-variant text-[13px] font-semibold hover:bg-surface-variant transition-colors" onclick="document.getElementById('confirm-dialog').classList.add('hidden')">Huỷ</button>
-      <button class="flex-1 py-2.5 rounded-full bg-error text-on-error text-[13px] font-semibold hover:bg-error/90 transition-colors" onclick="doCloseJob()">Xác nhận đóng</button>
-    </div>
-  </div>
-</div>
-
-<!-- ── TOAST ── -->
+<!-- TOAST -->
 <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] hide" id="toast">
   <div class="flex items-center gap-3 px-5 py-3 bg-inverse-surface text-inverse-on-surface rounded-full shadow-lg text-[13px] font-semibold whitespace-nowrap">
     <span class="material-symbols-outlined text-[16px] fill" id="toast-icon">check_circle</span>
@@ -372,69 +230,16 @@
 </div>
 
 <script>
-  /* ── TAB SWITCHING ── */
-  function switchTab(tabName, triggerEl) {
-    // Hide all tabs
-    ['overview','candidates','history'].forEach(t => {
-      document.getElementById('tab-' + t).classList.add('hidden');
-    });
-    // Show selected
-    document.getElementById('tab-' + tabName).classList.remove('hidden');
-    // Update tab buttons
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.classList.remove('active');
-      btn.style.color = '';
-    });
-    // Find correct button
-    const btn = triggerEl.dataset?.tab
-      ? triggerEl
-      : document.querySelector(`[data-tab="${tabName}"]`);
-    if (btn) btn.classList.add('active');
-  }
+  /* ══════════════════════════════════════════════════
+     TRẠNG THÁI HIỆN TẠI
+  ══════════════════════════════════════════════════ */
+  let currentJobData = null;
 
-  /* ── CANDIDATE FILTER ── */
-  function filterCandidates(status, btn) {
-    // Update chip style
-    document.querySelectorAll('#tab-candidates button').forEach(b => {
-      b.className = 'px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant text-[12px] font-medium hover:bg-surface-variant transition-colors';
-    });
-    btn.className = 'px-3 py-1.5 rounded-full bg-primary text-on-primary text-[12px] font-semibold';
-
-    // Filter items
-    document.querySelectorAll('#candidate-list [data-status]').forEach(item => {
-      if (status === 'all' || item.dataset.status === status) {
-        item.style.display = '';
-      } else {
-        item.style.display = 'none';
-      }
-    });
-  }
-
-  /* ── CLOSE MODAL ── */
-  function closeModal() {
-    const backdrop = document.getElementById('modal-backdrop');
-    backdrop.style.animation = 'fadeIn 0.15s ease reverse forwards';
-    document.getElementById('modal-panel').style.animation = 'slideUp 0.15s ease reverse forwards';
-    setTimeout(() => backdrop.style.display = 'none', 150);
-    // Notify parent shell
-    window.parent?.postMessage({ type: 'closeModal' }, '*');
-  }
-
-  /* ── CONFIRM CLOSE JOB ── */
-  function confirmClose() {
-    document.getElementById('confirm-dialog').classList.remove('hidden');
-  }
-
-  function doCloseJob() {
-    document.getElementById('confirm-dialog').classList.add('hidden');
-    // Update badge
-    const badge = document.getElementById('status-badge');
-    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-on-surface-variant inline-block"></span> Đã đóng';
-    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-variant text-on-surface-variant font-label-sm text-[12px] font-semibold border border-outline-variant/50';
-    showToast('Tin đã được đóng thành công', 'check_circle');
-    // Notify parent
-    window.parent?.postMessage({ type: 'jobClosed', jobId: 'senior-uiux-designer' }, '*');
-  }
+  const STATUS_META = {
+    pending:  { label: 'ĐANG CHỜ',    class: 'bg-amber-100 text-amber-700' },
+    approved: { label: 'ĐÃ DUYỆT',    class: 'bg-green-100 text-green-700' },
+    rejected: { label: 'TỪ CHỐI',     class: 'bg-red-100 text-red-700' }
+  };
 
   /* ── TOAST ── */
   let toastTimer;
@@ -451,20 +256,155 @@
     }, 2800);
   }
 
-  /* ── OPEN MODAL (API công khai cho shell) ── */
-  /**
-   * Gọi từ trang cha:
-   *   iframe.contentWindow.openJobModal({ title, department, status, date, ... })
-   */
+  /* ── RENDER: danh sách gạch đầu dòng (yêu cầu) ── */
+  function renderRequirements(list) {
+    const el = document.getElementById('job-requirements');
+    if (!list || list.length === 0) { el.innerHTML = '<p class="text-[13px] text-on-surface-variant italic">Chưa có yêu cầu cụ thể</p>'; return; }
+    el.innerHTML = list.map(r => `<div class="req-item"><span class="req-dot"></span><span>${r}</span></div>`).join('');
+  }
+
+  /* ── RENDER: phúc lợi (check xanh) ── */
+  function renderBenefits(list) {
+    const el = document.getElementById('job-benefits');
+    if (!list || list.length === 0) { el.innerHTML = '<p class="text-[13px] text-on-surface-variant italic">Chưa cập nhật phúc lợi</p>'; return; }
+    el.innerHTML = list.map(b => `<div class="benefit-item"><span class="material-symbols-outlined text-green-600 text-[16px] shrink-0">check_circle</span><span>${b}</span></div>`).join('');
+  }
+
+  /* ── RENDER: lịch sử kiểm duyệt (rỗng => trạng thái lần đầu gửi) ── */
+  function renderModerationHistory(list) {
+    const el = document.getElementById('moderation-history');
+    if (!list || list.length === 0) {
+      el.innerHTML = `
+        <div class="flex flex-col items-center justify-center text-center py-4">
+          <div class="w-11 h-11 rounded-full border-2 border-dashed border-outline-variant flex items-center justify-center mb-2.5 text-outline">
+            <span class="material-symbols-outlined text-[20px]">history_toggle_off</span>
+          </div>
+          <p class="text-[12.5px] font-semibold text-on-surface">Chưa có lịch sử kiểm duyệt</p>
+          <p class="text-[11.5px] text-on-surface-variant mt-0.5">Đây là lần gửi đầu tiên</p>
+        </div>`;
+      return;
+    }
+    el.innerHTML = `<div class="space-y-3">` + list.map(h => `
+      <div class="flex gap-2.5">
+        <span class="material-symbols-outlined text-[16px] shrink-0 ${h.action === 'approved' ? 'text-green-600' : (h.action === 'rejected' ? 'text-error' : 'text-amber-600')}">
+          ${h.action === 'approved' ? 'check_circle' : (h.action === 'rejected' ? 'cancel' : 'schedule_send')}
+        </span>
+        <div class="min-w-0">
+          <p class="text-[12.5px] font-semibold text-on-surface">${h.note || (h.action === 'approved' ? 'Đã phê duyệt' : (h.action === 'rejected' ? 'Đã từ chối' : 'Đã gửi lại'))}</p>
+          <p class="text-[11px] text-on-surface-variant">${h.date}</p>
+        </div>
+      </div>`).join('') + `</div>`;
+  }
+
+  /* ── DROPDOWN TỪ CHỐI ── */
+  function toggleRejectMenu() {
+    document.getElementById('reject-menu').classList.toggle('hidden-menu');
+  }
+  document.addEventListener('click', function (e) {
+    const menu = document.getElementById('reject-menu');
+    const toggleBtn = document.getElementById('btn-reject-toggle');
+    if (!menu.contains(e.target) && e.target !== toggleBtn && !toggleBtn.contains(e.target)) {
+      menu.classList.add('hidden-menu');
+    }
+  });
+
+  function rejectJobWithReason(reason) {
+    document.getElementById('reject-menu').classList.add('hidden-menu');
+    showToast('Đã từ chối tin: ' + reason, 'cancel');
+    window.parent?.postMessage({ type: 'jobRejected', jobId: currentJobData ? currentJobData.id : null, reason }, '*');
+    setTimeout(closeModal, 400);
+  }
+
+  function approveJobInModal() {
+    showToast('Đã phê duyệt tin tuyển dụng', 'check_circle');
+    window.parent?.postMessage({ type: 'jobApproved', jobId: currentJobData ? currentJobData.id : null }, '*');
+    setTimeout(closeModal, 400);
+  }
+
+  /* ── CLOSE MODAL ── */
+  function closeModal() {
+    document.getElementById('reject-menu').classList.add('hidden-menu');
+    const backdrop = document.getElementById('modal-backdrop');
+    backdrop.style.animation = 'fadeIn 0.15s ease reverse forwards';
+    document.getElementById('modal-panel').style.animation = 'slideUp 0.15s ease reverse forwards';
+    setTimeout(() => { backdrop.style.display = 'none'; }, 150);
+    window.parent?.postMessage({ type: 'closeModal' }, '*');
+  }
+  document.getElementById('modal-backdrop').addEventListener('click', function (e) {
+    if (e.target === this) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  /* ══════════════════════════════════════════════════
+     OPEN MODAL (API công khai cho trang cha)
+     Gọi từ trang cha:
+       iframe.contentWindow.postMessage({ type:'openJobModal', payload:{...} }, '*')
+
+     payload = {
+       id, title, companyName, companyLogo (chữ cái viết tắt),
+       workType, location, salary, category, experience,
+       description, requirements: [], benefits: [],
+       workHours, workFormat,
+       submission: { sentDate, package, status: 'pending'|'approved'|'rejected', jobCode },
+       moderationHistory: [ { date, action: 'approved'|'rejected'|'resubmitted', note } ],
+       employer: { name, role, avatar, email, phone }
+     }
+  ══════════════════════════════════════════════════ */
   function openJobModal(data = {}) {
-    if (data.title) document.getElementById('modal-title').textContent = data.title;
+    currentJobData = data;
+
+    document.getElementById('job-company-logo').textContent = (data.companyLogo || (data.companyName || '?').charAt(0)).toUpperCase();
+    document.getElementById('job-company-name').textContent = data.companyName || '—';
+    document.getElementById('job-title').textContent = data.title || 'Chi tiết tin tuyển dụng';
+
+    document.getElementById('tag-worktype').textContent = data.workType || '—';
+    document.getElementById('tag-location').textContent = data.location || '—';
+    document.getElementById('tag-salary').textContent = data.salary || '—';
+    document.getElementById('tag-category').textContent = data.category || '—';
+    document.getElementById('tag-experience').textContent = data.experience || '—';
+
+    document.getElementById('job-description').textContent = data.description || 'Chưa có mô tả công việc.';
+    renderRequirements(data.requirements);
+    renderBenefits(data.benefits);
+
+    document.getElementById('job-workhours').textContent = data.workHours || '—';
+    document.getElementById('job-workformat').textContent = data.workFormat || '—';
+
+    const sub = data.submission || {};
+    document.getElementById('sub-sentdate').textContent = sub.sentDate || '—';
+    document.getElementById('sub-package').textContent = sub.package || 'CƠ BẢN';
+    document.getElementById('sub-jobcode').textContent = sub.jobCode || '—';
+
+    const sm = STATUS_META[sub.status] || STATUS_META.pending;
+    const statusEl = document.getElementById('sub-status');
+    statusEl.textContent = sm.label;
+    statusEl.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ' + sm.class;
+
+    renderModerationHistory(data.moderationHistory);
+
+    const emp = data.employer || {};
+    document.getElementById('employer-avatar').src = emp.avatar || 'https://ui-avatars.com/api/?background=f0ebff&color=500088&name=' + encodeURIComponent(emp.name || 'NTD');
+    document.getElementById('employer-name').textContent = emp.name || 'Chưa cập nhật';
+    document.getElementById('employer-role').textContent = emp.role || '';
+    document.getElementById('employer-email').textContent = emp.email || '—';
+    document.getElementById('employer-phone').textContent = emp.phone || '—';
+
+    // Ẩn nút Duyệt/Từ chối nếu tin đã được xử lý rồi (chỉ còn xem lại)
+    const isPending = sub.status === 'pending';
+    document.getElementById('btn-reject-toggle').style.display = isPending ? '' : 'none';
+    document.querySelector('button[onclick="approveJobInModal()"]').style.display = isPending ? '' : 'none';
+
     const backdrop = document.getElementById('modal-backdrop');
     backdrop.style.display = 'flex';
     backdrop.style.animation = 'fadeIn 0.2s ease';
     document.getElementById('modal-panel').style.animation = 'slideUp 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)';
   }
 
-  /* Listen for messages from parent shell */
+  /* Ẩn modal khi mới load trang */
+  document.getElementById('modal-backdrop').style.display = 'none';
+
   window.addEventListener('message', (e) => {
     if (e.data?.type === 'openJobModal') openJobModal(e.data.payload ?? {});
   });
