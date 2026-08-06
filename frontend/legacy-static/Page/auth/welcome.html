@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VietJob Employer Hub — Hồ sơ doanh nghiệp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+
+<!-- ============================================================
+     GHI CHÚ ẢNH — thay các dòng <img src="images/..."> bên dưới
+     bằng ảnh thật của bạn. Nếu chưa có ảnh, cứ để nguyên src, ảnh
+     sẽ vỡ (broken) nhưng không ảnh hưởng layout vì có nền
+     var(--purple-100) phía sau khung ảnh. Có 3 chỗ cần ảnh:
+       1) images/hero-team.jpg        -> ảnh hero
+       2) images/dashboard.jpg        -> ảnh minh hoạ HS·02
+       3) images/datacenter.jpg       -> ảnh minh hoạ HS·03
+     Và logo đối tác trong images/partners/ (xem HS·04).
+     ============================================================ -->
+
+<!-- ============ NAV ============ -->
+<div class="nav">
+  <div class="nav-inner">
+    <div class="brand-mark"><span class="dot"></span>VIETJOB · EMPLOYER</div>
+    <div class="nav-actions">
+      <a class="nav-login" href="dangnhap.html">Đăng nhập</a>
+      <a class="btn btn-sm btn-purple" href="dangky.html?role=employer">Mở hồ sơ doanh nghiệp</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TAB RAIL (mục lục các phần trang) ============ -->
+<div class="tab-rail-outer">
+  <nav class="tab-rail" id="tabRail">
+    <a class="tab-item" data-target="tong-quan" href="#tong-quan">Tổng quan</a>
+    <a class="tab-item" data-target="tinh-nang" href="#tinh-nang">Tính năng quản lý</a>
+    <a class="tab-item" data-target="cong-nghe" href="#cong-nghe">Công nghệ</a>
+    <a class="tab-item" data-target="doi-tac" href="#doi-tac">Đối tác</a>
+    <a class="tab-item" data-target="huong-dan" href="#huong-dan">Hướng dẫn sử dụng</a>
+    <a class="tab-item" data-target="quy-tac" href="#quy-tac">Quy tắc sử dụng</a>
+  </nav>
+  <div class="back-row wrap">
+    <a class="back-link" href="../../index.html">← Quay lại trang ứng viên</a>
+  </div>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="file-code"><span class="rule"></span>HỒ SƠ EMPLOYER · MỞ NGÀY HÔM NAY</div>
+      <h1>Mọi tin tuyển dụng của bạn,<em>đều được lập hồ sơ và xác thực.</em></h1>
+      <p class="hero-desc">VietJob Employer Hub là nơi doanh nghiệp quản lý toàn bộ vòng đời tuyển dụng — từ đăng tin, sàng lọc ứng viên bằng AI, đến báo cáo hiệu suất — trong một hệ thống được kiểm soát và bảo mật.</p>
+      <div class="hero-cta">
+        <a class="btn btn-lg btn-purple" href="dangky.html?role=employer">Mở hồ sơ miễn phí</a>
+        <a class="btn btn-lg btn-ghost" href="#huong-dan">Xem hướng dẫn sử dụng</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>2.000.000+</b><span>Ứng viên trong hệ thống</span></div>
+        <div class="hero-stat"><b>50.000+</b><span>Doanh nghiệp đã xác thực</span></div>
+        <div class="hero-stat"><b>99.9%</b><span>Uptime hạ tầng</span></div>
+      </div>
+    </div>
+
+    <div class="hero-media">
+      <div class="frame">
+        <!-- ẢNH 1: thay src bằng ảnh đội ngũ / văn phòng của bạn -->
+        <img src="../../img/hero-team.jpg" alt="Đội ngũ nhân sự đang rà soát hồ sơ tuyển dụng">
+      </div>
+      <div class="stamp hero-stamp">
+        <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <path id="curveTopHero" d="M 15,74 A 55,55 0 1,1 125,74" />
+            <path id="curveBotHero" d="M 125,66 A 55,55 0 1,1 15,66" />
+          </defs>
+          <circle class="ring" cx="70" cy="70" r="61"/>
+          <circle class="ring-inner" cx="70" cy="70" r="49"/>
+          <text><textPath href="#curveTopHero" startOffset="50%" text-anchor="middle">VIETJOB HR ·</textPath></text>
+          <text><textPath href="#curveBotHero" startOffset="50%" text-anchor="middle">DOANH NGHIỆP XÁC THỰC</textPath></text>
+          <polyline class="check" points="50,71 64,86 92,54"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HS·01 TỔNG QUAN ============ -->
+<section class="section" id="tong-quan">
+  <div class="wrap">
+    <div class="panel">
+      <div class="panel-tab mono">TỔNG QUAN</div>
+      <div class="section-head">
+        <div class="section-eyebrow">TRUNG TÂM GIẢI PHÁP NHÀ TUYỂN DỤNG</div>
+        <h2>Một hồ sơ duy nhất cho toàn bộ hoạt động tuyển dụng</h2>
+        <p>Thay vì rải rác trên nhiều công cụ, đội ngũ nhân sự của bạn theo dõi tin đăng, ứng viên, lịch phỏng vấn và báo cáo trong cùng một hệ thống — cập nhật theo thời gian thực và lưu vết đầy đủ.</p>
+      </div>
+      <div class="stat-strip">
+        <div class="stat-cell"><b>2.0M+</b><span>Ứng viên sẵn sàng nhận việc</span></div>
+        <div class="stat-cell"><b>50K+</b><span>Doanh nghiệp đối tác đã xác thực</span></div>
+        <div class="stat-cell"><b>4.2 ngày</b><span>Thời gian trung bình để có ứng viên phù hợp</span></div>
+        <div class="stat-cell"><b>24/7</b><span>Đội ngũ hỗ trợ vận hành</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HS·02 TÍNH NĂNG QUẢN LÝ ============ -->
+<section class="section" id="tinh-nang">
+  <div class="wrap">
+    <div class="panel">
+      <div class="panel-tab mono">TÍNH NĂNG</div>
+      <div class="section-head">
+        <div class="section-eyebrow">NHỮNG GÌ BẠN QUẢN LÝ ĐƯỢC</div>
+        <h2>Sáu nhóm chức năng quản lý cốt lõi</h2>
+        <p>Mỗi nhóm chức năng tương ứng với một phần việc thật của phòng nhân sự — không có tính năng thừa, không cần học lại quy trình.</p>
+      </div>
+
+      <div class="feature-block">
+        <div class="feature-photo">
+          <!-- ẢNH 2: thay src bằng ảnh chụp màn hình dashboard hoặc ảnh minh hoạ quản lý -->
+          <img src="../../img/dashboard.jpg" alt="Màn hình quản lý tuyển dụng VietJob Employer Hub">
+        </div>
+        <div class="feature-grid">
+          <div class="feature-cell">
+            <span class="feature-index mono">01</span>
+            <h3>Quản lý tin tuyển dụng</h3>
+            <p>Đăng, chỉnh sửa, gia hạn hoặc tạm ẩn tin trong vài thao tác. Đẩy tin nổi bật theo chiến dịch.</p>
+          </div>
+          <div class="feature-cell">
+            <span class="feature-index mono">02</span>
+            <h3>Quản lý hồ sơ ứng viên</h3>
+            <p>Lọc theo kỹ năng, kinh nghiệm, mức lương mong muốn; gắn nhãn và ghi chú nội bộ cho từng hồ sơ.</p>
+          </div>
+          <div class="feature-cell">
+            <span class="feature-index mono">03</span>
+            <h3>Quản lý lịch phỏng vấn</h3>
+            <p>Đặt lịch, gửi nhắc lịch tự động cho cả hai phía, đồng bộ với Google Calendar/Outlook.</p>
+          </div>
+          <div class="feature-cell">
+            <span class="feature-index mono">04</span>
+            <h3>Phân quyền đội ngũ tuyển dụng</h3>
+            <p>Thêm nhân sự nội bộ vào hệ thống với vai trò riêng: người đăng tin, người sàng lọc, người duyệt cuối.</p>
+          </div>
+          <div class="feature-cell">
+            <span class="feature-index mono">05</span>
+            <h3>Báo cáo &amp; phân tích hiệu suất</h3>
+            <p>Theo dõi tỷ lệ chuyển đổi từ lượt xem đến ứng tuyển và hiệu quả theo từng kênh.</p>
+          </div>
+          <div class="feature-cell">
+            <span class="feature-index mono">06</span>
+            <h3>Trang hồ sơ công ty</h3>
+            <p>Xây dựng trang thương hiệu tuyển dụng riêng với hình ảnh, phúc lợi và đánh giá đã xác thực.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HS·03 CÔNG NGHỆ ============ -->
+<section class="section" id="cong-nghe">
+  <div class="wrap">
+    <div class="panel">
+      <div class="panel-tab mono">CÔNG NGHỆ</div>
+      <div class="section-head">
+        <div class="section-eyebrow">HẠ TẦNG VÀ THUẬT TOÁN ĐANG VẬN HÀNH</div>
+        <h2>Công nghệ đứng sau mỗi hồ sơ</h2>
+        <p>Không phải mọi thứ đều cần phô trương — nhưng bạn có quyền biết dữ liệu của mình đang được xử lý bằng công nghệ gì.</p>
+      </div>
+
+      <div class="tech-block">
+        <div class="tech-grid">
+          <div class="tech-cell">
+            <div class="tech-glyph">AI</div>
+            <div><h4>AI Matching &amp; Scoring</h4><p>Xếp hạng ứng viên theo độ phù hợp kỹ năng, kinh nghiệm và mức lương kỳ vọng.</p></div>
+          </div>
+          <div class="tech-cell">
+            <div class="tech-glyph">256</div>
+            <div><h4>Mã hoá dữ liệu AES-256</h4><p>Dữ liệu doanh nghiệp và ứng viên được mã hoá cả khi lưu trữ lẫn khi truyền tải.</p></div>
+          </div>
+          <div class="tech-cell">
+            <div class="tech-glyph">2FA</div>
+            <div><h4>Xác thực hai lớp</h4><p>Bắt buộc với tài khoản quản trị và các thao tác nhạy cảm như xuất dữ liệu hàng loạt.</p></div>
+          </div>
+          <div class="tech-cell">
+            <div class="tech-glyph">API</div>
+            <div><h4>Tích hợp HRM / ATS</h4><p>Kết nối hai chiều với hệ thống nhân sự nội bộ qua API mở, không cần nhập liệu lại.</p></div>
+          </div>
+          <div class="tech-cell">
+            <div class="tech-glyph">☁</div>
+            <div><h4>Hạ tầng cloud phân tán</h4><p>Vận hành trên nhiều khu vực máy chủ, đảm bảo uptime 99.9%.</p></div>
+          </div>
+          <div class="tech-cell">
+            <div class="tech-glyph">§13</div>
+            <div><h4>Tuân thủ Nghị định 13/2023/NĐ-CP</h4><p>Quy trình xử lý dữ liệu cá nhân theo quy định hiện hành tại Việt Nam.</p></div>
+          </div>
+        </div>
+        <div class="tech-photo">
+          <!-- ẢNH 3: thay src bằng ảnh server/trung tâm dữ liệu hoặc ảnh công nghệ của bạn -->
+          <img src="../../img/datacenter.jpg" alt="Hạ tầng máy chủ vận hành hệ thống VietJob">
+        </div>
+      </div>
+
+      <div class="tech-stamp-note">
+        <div class="stamp small">
+          <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <path id="curveTopTech" d="M 15,74 A 55,55 0 1,1 125,74" />
+              <path id="curveBotTech" d="M 125,66 A 55,55 0 1,1 15,66" />
+            </defs>
+            <circle class="ring" cx="70" cy="70" r="61"/>
+            <circle class="ring-inner" cx="70" cy="70" r="49"/>
+            <text><textPath href="#curveTopTech" startOffset="50%" text-anchor="middle">ISO 27001 ·</textPath></text>
+            <text><textPath href="#curveBotTech" startOffset="50%" text-anchor="middle">CHUẨN AN TOÀN THÔNG TIN</textPath></text>
+            <polyline class="check" points="50,71 64,86 92,54"/>
+          </svg>
+        </div>
+        <p><strong>Chứng nhận ISO 27001</strong> — hệ thống được kiểm toán an toàn thông tin định kỳ bởi bên thứ ba độc lập. Sự cố bảo mật (nếu có) được công bố cho khách hàng bị ảnh hưởng trong vòng 72 giờ.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HS·04 ĐỐI TÁC ============ -->
+<section class="section" id="doi-tac">
+  <div class="wrap">
+    <div class="panel">
+      <div class="panel-tab mono">ĐỐI TÁC</div>
+      <div class="section-head">
+        <div class="section-eyebrow">ĐANG TUYỂN DỤNG TRÊN VIETJOB</div>
+        <h2>Được tin dùng bởi các tập đoàn hàng đầu</h2>
+        <p>Một số doanh nghiệp tiêu biểu đang sử dụng VietJob Employer Hub cho hoạt động tuyển dụng thường xuyên.</p>
+      </div>
+
+      <!-- Mỗi thẻ dưới đây cần 1 file logo PNG/SVG nền trong suốt, đặt trong images/partners/ -->
+      <div class="partner-note">*Thay logo chính thức của từng đối tác vào images/partners/ (chỉ dùng khi đã được đối tác cho phép).</div>
+      <div class="partner-band">
+        <div class="partner-card">
+          <div class="partner-logo"><img src="images/partners/vinamilk.png" alt="Vinamilk"></div>
+          <span>Vinamilk</span>
+        </div>
+        <div class="partner-card">
+          <div class="partner-logo"><img src="images/partners/fpt-software.png" alt="FPT Software"></div>
+          <span>FPT Software</span>
+        </div>
+        <div class="partner-card">
+          <div class="partner-logo"><img src="images/partners/viettel.png" alt="Viettel"></div>
+          <span>Viettel</span>
+        </div>
+        <div class="partner-card">
+          <div class="partner-logo"><img src="images/partners/vingroup.png" alt="Vingroup"></div>
+          <span>Vingroup</span>
+        </div>
+        <div class="partner-card">
+          <div class="partner-logo"><img src="images/partners/techcombank.png" alt="Techcombank"></div>
+          <span>Techcombank</span>
+        </div>
+        <div class="partner-card">
+          <div class="partner-logo"><img src="images/partners/masan.png" alt="Masan Group"></div>
+          <span>Masan Group</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HS·05 HƯỚNG DẪN SỬ DỤNG ============ -->
+<section class="section" id="huong-dan">
+  <div class="wrap">
+    <div class="panel">
+      <div class="panel-tab mono">HƯỚNG DẪN</div>
+      <div class="section-head">
+        <div class="section-eyebrow">QUY TRÌNH 5 BƯỚC</div>
+        <h2>Từ đăng ký đến tuyển được người</h2>
+        <p>Đây là trình tự thật mà một tài khoản doanh nghiệp mới sẽ đi qua — mỗi bước cần hoàn tất bước trước đó.</p>
+      </div>
+
+      <div class="step-list">
+        <div class="step-row">
+          <div class="step-num mono">01</div>
+          <div><h4>Đăng ký tài khoản doanh nghiệp</h4><p>Nhập thông tin công ty và người phụ trách tuyển dụng. Mỗi doanh nghiệp chỉ cần một tài khoản gốc, sau đó có thể thêm nhân sự phụ.</p></div>
+        </div>
+        <div class="step-row">
+          <div class="step-num mono">02</div>
+          <div><h4>Xác thực giấy phép kinh doanh</h4><p>Tải lên giấy chứng nhận đăng ký doanh nghiệp để nhận huy hiệu "Đã xác thực" — bắt buộc trước khi đăng tin công khai.</p></div>
+        </div>
+        <div class="step-row">
+          <div class="step-num mono">03</div>
+          <div><h4>Đăng tin tuyển dụng đầu tiên</h4><p>Điền mô tả công việc, mức lương và yêu cầu. Hệ thống gợi ý từ khoá để tin tiếp cận đúng nhóm ứng viên.</p></div>
+        </div>
+        <div class="step-row">
+          <div class="step-num mono">04</div>
+          <div><h4>Sàng lọc và trao đổi với ứng viên</h4><p>Xem hồ sơ được AI xếp hạng sẵn, nhắn tin hoặc đặt lịch phỏng vấn trực tiếp trong hệ thống.</p></div>
+        </div>
+        <div class="step-row">
+          <div class="step-num mono">05</div>
+          <div><h4>Theo dõi báo cáo và tối ưu</h4><p>Xem hiệu quả từng tin đăng để điều chỉnh mô tả công việc hoặc ngân sách cho đợt tuyển tiếp theo.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HS·06 QUY TẮC SỬ DỤNG ============ -->
+<section class="section" id="quy-tac">
+  <div class="wrap">
+    <div class="panel">
+      <div class="panel-tab mono">QUY TẮC</div>
+      <div class="section-head">
+        <div class="section-eyebrow">LƯU Ý TRƯỚC KHI SỬ DỤNG</div>
+        <h2>Quy tắc sử dụng dành cho nhà tuyển dụng</h2>
+        <p>Những điều khoản này áp dụng cho mọi tài khoản doanh nghiệp, nhằm bảo vệ ứng viên và giữ chất lượng tin đăng trên toàn hệ thống.</p>
+      </div>
+
+      <div class="rule-list">
+        <div class="rule-row"><span class="rule-mark">1</span><p><strong>Nội dung tin đăng phải chính xác.</strong> Mức lương, địa điểm và mô tả công việc phải đúng với thực tế tại thời điểm đăng.</p></div>
+        <div class="rule-row"><span class="rule-mark">2</span><p><strong>Nghiêm cấm tin tuyển dụng đa cấp hoặc yêu cầu ứng viên nộp phí.</strong> Mọi tin vi phạm sẽ bị gỡ ngay khi phát hiện, không cần báo trước.</p></div>
+        <div class="rule-row"><span class="rule-mark">3</span><p><strong>Bảo mật thông tin ứng viên.</strong> Không sao chép, chia sẻ hoặc bán dữ liệu ứng viên cho bên thứ ba khi chưa có sự đồng ý.</p></div>
+        <div class="rule-row"><span class="rule-mark">4</span><p><strong>Một giấy phép kinh doanh — một tài khoản gốc.</strong> Tài khoản phụ do tài khoản gốc cấp quyền và có thể bị thu hồi bất kỳ lúc nào.</p></div>
+        <div class="rule-row"><span class="rule-mark">5</span><p><strong>Phản hồi ứng viên trong thời gian hợp lý.</strong> Tài khoản có tỷ lệ phản hồi quá thấp trong thời gian dài sẽ bị giảm mức độ hiển thị tin đăng.</p></div>
+      </div>
+
+      <div class="rule-callout">
+        <span class="mono">§</span>
+        <p>Vi phạm nghiêm trọng hoặc lặp lại (đăng tin giả, thu phí ứng viên, rò rỉ dữ liệu) sẽ dẫn đến khoá tài khoản vĩnh viễn, theo Điều khoản sử dụng đã ký khi đăng ký.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA BANNER ============ -->
+<div class="cta-banner">
+  <div class="wrap">
+    <h2>Mở hồ sơ doanh nghiệp của bạn hôm nay</h2>
+    <p>Xác thực chỉ mất vài phút. Tin đăng đầu tiên có thể lên hệ thống ngay sau khi hồ sơ được duyệt.</p>
+    <div class="cta-actions">
+      <a class="btn btn-lg btn-white" href="dangky.html?role=employer">Đăng ký tài khoản doanh nghiệp</a>
+      <a class="btn btn-lg btn-outline-white" href="dangnhap.html">Đăng nhập hệ thống</a>
+    </div>
+    <div class="cta-fine">KHÔNG YÊU CẦU THẺ TÍN DỤNG · HỖ TRỢ TRIỂN KHAI MIỄN PHÍ</div>
+  </div>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">VietJob Employer</div>
+        <p>Hồ sơ tuyển dụng của doanh nghiệp bạn — được lập, xác thực và lưu trữ trong một hệ thống duy nhất.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Giải pháp</h5>
+        <ul>
+          <li><a href="#tinh-nang">Quản lý tin tuyển dụng</a></li>
+          <li><a href="#tinh-nang">Quản lý hồ sơ ứng viên</a></li>
+          <li><a href="#cong-nghe">Sàng lọc AI</a></li>
+          <li><a href="#doi-tac">Đối tác doanh nghiệp</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Hỗ trợ</h5>
+        <ul>
+          <li><a href="#huong-dan">Hướng dẫn sử dụng</a></li>
+          <li><a href="#quy-tac">Quy tắc sử dụng</a></li>
+          <li><a href="#">Trung tâm trợ giúp</a></li>
+          <li><a href="#">Chính sách bảo mật</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Liên hệ</h5>
+        <div class="contact-row">contact@vietjob.vn</div>
+        <div class="contact-row">+84 (024) 123 4567</div>
+        <div class="contact-row">Tầng 12, Tech Tower, Cầu Giấy, Hà Nội</div>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2024 VietJob – Employer Hub. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="welcome.js"></script>
+</body>
+</html>

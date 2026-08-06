@@ -1,0 +1,5 @@
+-- ============================================================
+-- V9__create_messaging.sql
+-- Bang: CONVERSATION, MESSAGE
+-- TODO: viet CREATE TABLE theo cu phap PostgreSQL
+-- ============================================================

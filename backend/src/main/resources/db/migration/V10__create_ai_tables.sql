@@ -1,0 +1,5 @@
+-- ============================================================
+-- V10__create_ai_tables.sql
+-- Bang: AI_RECOMMENDATION, AI_SUGGESTION
+-- TODO: viet CREATE TABLE theo cu phap PostgreSQL
+-- ============================================================

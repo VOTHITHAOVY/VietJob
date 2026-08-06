@@ -1,0 +1,5 @@
+-- ============================================================
+-- V2__create_candidate_profile.sql
+-- Bang: CANDIDATE_PROFILE (co cot moderation)
+-- TODO: viet CREATE TABLE theo cu phap PostgreSQL
+-- ============================================================

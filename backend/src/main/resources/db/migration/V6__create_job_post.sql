@@ -1,0 +1,5 @@
+-- ============================================================
+-- V6__create_job_post.sql
+-- Bang: JOB_CATEGORY, JOB_POST (co cot moderation), JOB_SKILL, JOB_TAG, JOB_TAG_MAPPING, SAVED_JOB
+-- TODO: viet CREATE TABLE theo cu phap PostgreSQL
+-- ============================================================

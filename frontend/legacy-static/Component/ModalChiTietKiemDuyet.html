@@ -1,0 +1,346 @@
+<!-- ModalChiTietKiemDuyet.html -->
+<!-- Modal "Chi tiết nội dung kiểm duyệt" — dùng cho trang KiemDuyetNoiDung.html -->
+<!-- Trang cha cần gán window.requestsData = [...] (mảng requests) trước khi gọi window.openModal(id) -->
+<!-- Trang cha nên có sẵn: window.approveRequest(id), window.rejectRequest(id), window.renderList(), window.showToast(msg,icon,color) -->
+
+<style>
+  #kiemDuyetDetailModal.mkd-overlay {
+    position: fixed; inset: 0; background: rgba(14,14,16,.55); backdrop-filter: blur(3px);
+    z-index: 500; display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; transition: all .2s ease; padding: 16px;
+  }
+  #kiemDuyetDetailModal.mkd-overlay.active { opacity: 1; visibility: visible; }
+  #kiemDuyetDetailModal .mkd-container {
+    background: #fff; border-radius: 16px; width: 900px; max-width: 100%;
+    max-height: 90vh; overflow-y: auto; box-shadow: 0 30px 60px -12px rgba(0,0,0,.35);
+    font-family: 'DM Sans', sans-serif; color: #0e0e10;
+    animation: mkdSlideUp .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes mkdSlideUp { from { opacity:0; transform: translateY(24px) scale(.97); } to { opacity:1; transform: translateY(0) scale(1); } }
+
+  #kiemDuyetDetailModal .mkd-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 24px; border-bottom: 1px solid #ebebf0;
+  }
+  #kiemDuyetDetailModal .mkd-header-left { display: flex; align-items: center; gap: 10px; }
+  #kiemDuyetDetailModal .mkd-header h3 { font-size: 17px; font-weight: 700; }
+  #kiemDuyetDetailModal .mkd-status-badge { font-size: 10.5px; font-weight: 700; padding: 4px 11px; border-radius: 20px; white-space: nowrap; }
+  #kiemDuyetDetailModal .mkd-status-badge.pending { background:#fef3c7; color:#b45309; }
+  #kiemDuyetDetailModal .mkd-status-badge.needs_revision { background:#fce7f3; color:#be185d; }
+  #kiemDuyetDetailModal .mkd-status-badge.approved { background:#dcfce7; color:#16a34a; }
+  #kiemDuyetDetailModal .mkd-status-badge.rejected { background:#fee2e2; color:#dc2626; }
+  #kiemDuyetDetailModal .mkd-close {
+    width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; cursor: pointer; color: #9898a6; transition: all .15s; flex-shrink: 0;
+  }
+  #kiemDuyetDetailModal .mkd-close:hover { background: #f7f7f9; color: #0e0e10; }
+
+  #kiemDuyetDetailModal .mkd-body { display: grid; grid-template-columns: 1.6fr 1fr; }
+  #kiemDuyetDetailModal .mkd-left { padding: 22px 24px; border-right: 1px solid #ebebf0; min-width: 0; }
+  #kiemDuyetDetailModal .mkd-right { padding: 20px; background: #fafafc; display: flex; flex-direction: column; }
+
+  /* Object header (job/company/candidate) */
+  #kiemDuyetDetailModal .mkd-obj-header { display: flex; gap: 14px; margin-bottom: 18px; }
+  #kiemDuyetDetailModal .mkd-thumb {
+    width: 60px; height: 60px; border-radius: 12px; background: #f0ebff; color: #5b21f5;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; flex-shrink: 0;
+    border: 1px solid #ebebf0;
+  }
+  #kiemDuyetDetailModal .mkd-obj-title { font-size: 19px; font-weight: 700; color: #0e0e10; line-height: 1.3; }
+  #kiemDuyetDetailModal .mkd-obj-sub { color: #5b21f5; font-weight: 600; font-size: 13.5px; margin-top: 3px; }
+  #kiemDuyetDetailModal .mkd-meta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
+  #kiemDuyetDetailModal .mkd-meta-item { display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: #4a4a52; }
+  #kiemDuyetDetailModal .mkd-meta-item .material-symbols-outlined { font-size: 15px; color: #9898a6; }
+
+  #kiemDuyetDetailModal .mkd-section { margin-top: 20px; }
+  #kiemDuyetDetailModal .mkd-section h4 { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #4a4a52; margin-bottom: 8px; }
+  #kiemDuyetDetailModal .mkd-section p { font-size: 13.5px; line-height: 1.7; color: #4a4a52; white-space: pre-line; }
+
+  #kiemDuyetDetailModal .mkd-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin-top: 18px; }
+  #kiemDuyetDetailModal .mkd-info-item.full { grid-column: 1 / -1; }
+  #kiemDuyetDetailModal .mkd-info-item label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #9898a6; margin-bottom: 4px; }
+  #kiemDuyetDetailModal .mkd-info-item .val { font-size: 13.5px; font-weight: 500; color: #0e0e10; }
+  #kiemDuyetDetailModal .mkd-cv-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px;
+    background: #f0ebff; color: #5b21f5; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+  }
+  #kiemDuyetDetailModal .mkd-cv-chip .material-symbols-outlined { font-size: 15px; }
+
+  #kiemDuyetDetailModal .mkd-footnote-row {
+    display: flex; gap: 24px; margin-top: 22px; padding-top: 16px; border-top: 1px solid #ebebf0; flex-wrap: wrap;
+  }
+  #kiemDuyetDetailModal .mkd-footnote-item label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #9898a6; margin-bottom: 3px; }
+  #kiemDuyetDetailModal .mkd-footnote-item .val { font-size: 13px; font-weight: 600; color: #0e0e10; }
+
+  /* Right column */
+  #kiemDuyetDetailModal .mkd-side-block { margin-bottom: 20px; }
+  #kiemDuyetDetailModal .mkd-side-block h5 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #9898a6; margin-bottom: 10px; }
+  #kiemDuyetDetailModal .mkd-side-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; margin-bottom: 8px; }
+  #kiemDuyetDetailModal .mkd-side-row .k { color: #9898a6; }
+  #kiemDuyetDetailModal .mkd-side-row .v { color: #0e0e10; font-weight: 600; text-align: right; }
+
+  #kiemDuyetDetailModal .mkd-timeline { display: flex; flex-direction: column; }
+  #kiemDuyetDetailModal .mkd-tl-item { display: flex; gap: 10px; position: relative; padding-bottom: 14px; }
+  #kiemDuyetDetailModal .mkd-tl-item:last-child { padding-bottom: 0; }
+  #kiemDuyetDetailModal .mkd-tl-dotwrap { display: flex; flex-direction: column; align-items: center; width: 9px; flex-shrink: 0; }
+  #kiemDuyetDetailModal .mkd-tl-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; }
+  #kiemDuyetDetailModal .mkd-tl-line { flex: 1; width: 1.5px; background: #ebebf0; margin-top: 2px; }
+  #kiemDuyetDetailModal .mkd-tl-item:last-child .mkd-tl-line { display: none; }
+  #kiemDuyetDetailModal .mkd-tl-title { font-size: 12.5px; font-weight: 600; color: #0e0e10; }
+  #kiemDuyetDetailModal .mkd-tl-time { font-size: 11px; color: #9898a6; margin-top: 1px; }
+
+  #kiemDuyetDetailModal .mkd-reject-textarea {
+    width: 100%; min-height: 76px; border: 1px solid #ebebf0; border-radius: 10px; padding: 10px 12px;
+    font-family: inherit; font-size: 12.5px; color: #0e0e10; resize: vertical; outline: none; background: #fff;
+  }
+  #kiemDuyetDetailModal .mkd-reject-textarea:focus { border-color: #c4b0fa; }
+  #kiemDuyetDetailModal .mkd-reject-readonly {
+    font-size: 12.5px; color: #4a4a52; background: #fff; border: 1px solid #ebebf0; border-radius: 10px; padding: 10px 12px; line-height: 1.6;
+  }
+
+  #kiemDuyetDetailModal .mkd-actions { margin-top: auto; padding-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+  #kiemDuyetDetailModal .mkd-btn {
+    width: 100%; padding: 11px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; font-family: inherit; border: none; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  #kiemDuyetDetailModal .mkd-btn .material-symbols-outlined { font-size: 17px; }
+  #kiemDuyetDetailModal .mkd-btn-approve { background: #5b21f5; color: #fff; }
+  #kiemDuyetDetailModal .mkd-btn-approve:hover { background: #7c4dff; }
+  #kiemDuyetDetailModal .mkd-btn-reject { background: #fee2e2; color: #dc2626; }
+  #kiemDuyetDetailModal .mkd-btn-reject:hover { background: #dc2626; color: #fff; }
+  #kiemDuyetDetailModal .mkd-resolved-note {
+    margin-top: auto; padding-top: 18px; font-size: 12.5px; color: #9898a6; text-align: center;
+  }
+
+  @media (max-width: 720px) {
+    #kiemDuyetDetailModal .mkd-body { grid-template-columns: 1fr; }
+    #kiemDuyetDetailModal .mkd-left { border-right: none; border-bottom: 1px solid #ebebf0; }
+  }
+</style>
+
+<div id="kiemDuyetDetailModal" class="mkd-overlay">
+  <div class="mkd-container">
+    <div class="mkd-header">
+      <div class="mkd-header-left">
+        <h3>Chi tiết nội dung kiểm duyệt</h3>
+        <span class="mkd-status-badge" id="mkdStatusBadge"></span>
+      </div>
+      <span class="mkd-close" onclick="closeKiemDuyetModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </span>
+    </div>
+    <div class="mkd-body" id="mkdBody"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  window.requestsData = window.requestsData || [];
+
+  const STATUS_LABEL = {
+    pending: 'CHỜ DUYỆT',
+    needs_revision: 'CẦN CHỈNH SỬA',
+    approved: 'ĐÃ DUYỆT',
+    rejected: 'ĐÃ TỪ CHỐI'
+  };
+  const TL_COLOR = { pending:'#b45309', needs_revision:'#be185d', approved:'#16a34a', rejected:'#dc2626', created:'#9898a6' };
+
+  function notify(msg, icon, color) {
+    if (typeof window.showToast === 'function') window.showToast(msg, icon, color);
+    else alert(msg);
+  }
+  function refreshParentList() {
+    if (typeof window.renderList === 'function') window.renderList();
+  }
+
+  function fmtFull(iso) {
+    const d = new Date(iso);
+    return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+  function fmtShort(iso) {
+    const d = new Date(iso);
+    return `Hôm nay, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+
+  function submitterInfo(req) {
+    if (req.type === 'job') return { name: req.objectName, role: 'Nhà tuyển dụng' };
+    if (req.type === 'company') return { name: req.representative || req.objectName, role: 'Người đại diện pháp luật' };
+    return { name: req.objectName, role: 'Ứng viên' };
+  }
+
+  function buildTimeline(req) {
+    const items = [];
+    if (req.resolvedDate) {
+      const label = req.status === 'approved' ? 'Đã duyệt nội dung'
+        : req.status === 'rejected' ? 'Đã từ chối nội dung'
+        : 'Cập nhật trạng thái';
+      items.push({ label, time: req.resolvedDate, color: TL_COLOR[req.status] || TL_COLOR.created });
+    } else if (req.status === 'needs_revision') {
+      items.push({ label: 'Yêu cầu chỉnh sửa', time: req.submitDate, color: TL_COLOR.needs_revision });
+    } else if (req.status === 'pending') {
+      items.push({ label: 'Chờ duyệt lần 1', time: req.submitDate, color: TL_COLOR.pending });
+    }
+    const createdIso = new Date(new Date(req.submitDate).getTime() - 14 * 60000).toISOString();
+    items.push({ label: 'Nội dung được tạo', time: createdIso, color: TL_COLOR.created });
+    return items;
+  }
+
+  function renderMainContent(req) {
+    if (req.type === 'job') {
+      return `
+        <div class="mkd-obj-header">
+          <div class="mkd-thumb"><span class="material-symbols-outlined" style="font-size:26px;">work</span></div>
+          <div>
+            <div class="mkd-obj-title">${req.jobTitle || req.title}</div>
+            <div class="mkd-obj-sub">${req.objectName}</div>
+            <div class="mkd-meta-row">
+              <span class="mkd-meta-item"><span class="material-symbols-outlined">location_on</span>${req.location || '—'}</span>
+              <span class="mkd-meta-item"><span class="material-symbols-outlined">payments</span>${req.salary || '—'}</span>
+              <span class="mkd-meta-item"><span class="material-symbols-outlined">schedule</span>Toàn thời gian</span>
+            </div>
+          </div>
+        </div>
+        <div class="mkd-section">
+          <h4>Mô tả công việc</h4>
+          <p>${req.description || 'Chưa có mô tả.'}</p>
+        </div>
+        <div class="mkd-footnote-row">
+          <div class="mkd-footnote-item"><label>Hạn nộp hồ sơ</label><div class="val">${req.deadline || '—'}</div></div>
+          <div class="mkd-footnote-item"><label>Loại tin</label><div class="val">${req.requestType}</div></div>
+        </div>`;
+    }
+    if (req.type === 'company') {
+      return `
+        <div class="mkd-obj-header">
+          <div class="mkd-thumb">${(req.objectName || '?').charAt(0)}</div>
+          <div>
+            <div class="mkd-obj-title">${req.title}</div>
+            <div class="mkd-obj-sub">${req.industry || 'Chưa cập nhật ngành nghề'}</div>
+          </div>
+        </div>
+        <div class="mkd-info-grid">
+          <div class="mkd-info-item"><label>Mã số thuế</label><div class="val">${req.taxCode || '—'}</div></div>
+          <div class="mkd-info-item"><label>Email</label><div class="val">${req.email || '—'}</div></div>
+          <div class="mkd-info-item"><label>Số điện thoại</label><div class="val">${req.phone || '—'}</div></div>
+          <div class="mkd-info-item"><label>Người đại diện</label><div class="val">${req.representative || '—'}</div></div>
+          <div class="mkd-info-item full"><label>Địa chỉ</label><div class="val">${req.address || '—'}</div></div>
+        </div>`;
+    }
+    // candidate
+    return `
+      <div class="mkd-obj-header">
+        <div class="mkd-thumb">${(req.objectName || '?').charAt(0)}</div>
+        <div>
+          <div class="mkd-obj-title">${req.title}</div>
+          <div class="mkd-obj-sub">${req.position || '—'}</div>
+          <div class="mkd-meta-row">
+            <span class="mkd-meta-item"><span class="material-symbols-outlined">work_history</span>${req.experience || '—'} kinh nghiệm</span>
+          </div>
+        </div>
+      </div>
+      <div class="mkd-info-grid">
+        <div class="mkd-info-item"><label>Email</label><div class="val">${req.email || '—'}</div></div>
+        <div class="mkd-info-item"><label>Số điện thoại</label><div class="val">${req.phone || '—'}</div></div>
+        <div class="mkd-info-item full"><label>Kỹ năng</label><div class="val">${req.skills || '—'}</div></div>
+        <div class="mkd-info-item full">
+          <label>CV đính kèm</label>
+          <a class="mkd-cv-chip" href="#" onclick="event.preventDefault();alert('👁️ Xem trước: ${(req.cvFile||'').replace(/'/g,"\\'")}')">
+            <span class="material-symbols-outlined">description</span>${req.cvFile || 'Chưa có CV'}
+          </a>
+        </div>
+      </div>`;
+  }
+
+  window.openModal = function (id) {
+    const req = window.requestsData.find(r => r.id === id);
+    if (!req) { notify('Không tìm thấy yêu cầu kiểm duyệt', 'error', '#dc2626'); return; }
+    window._mkdCurrentRequest = req;
+
+    const badge = document.getElementById('mkdStatusBadge');
+    badge.className = 'mkd-status-badge ' + req.status;
+    badge.textContent = STATUS_LABEL[req.status] || 'CHỜ DUYỆT';
+
+    const sub = submitterInfo(req);
+    const timeline = buildTimeline(req);
+    const canAct = req.status === 'pending' || req.status === 'needs_revision';
+
+    let rejectReasonHtml;
+    if (canAct) {
+      rejectReasonHtml = `<textarea class="mkd-reject-textarea" id="mkdRejectReason" placeholder="Nhập lý do nếu bạn từ chối nội dung này...">${req.revisionNote || ''}</textarea>`;
+    } else if (req.status === 'rejected') {
+      rejectReasonHtml = `<div class="mkd-reject-readonly">${req.rejectReason || req.revisionNote || 'Không có ghi chú lý do từ chối.'}</div>`;
+    } else {
+      rejectReasonHtml = `<div class="mkd-reject-readonly">Không có.</div>`;
+    }
+
+    document.getElementById('mkdBody').innerHTML = `
+      <div class="mkd-left">
+        ${renderMainContent(req)}
+      </div>
+      <div class="mkd-right">
+        <div class="mkd-side-block">
+          <h5>Thông tin gửi duyệt</h5>
+          <div class="mkd-side-row"><span class="k">Người gửi:</span><span class="v">${sub.name} (${sub.role})</span></div>
+          <div class="mkd-side-row"><span class="k">Ngày gửi:</span><span class="v">${fmtFull(req.submitDate)}</span></div>
+          <div class="mkd-side-row"><span class="k">Loại nội dung:</span><span class="v">${req.requestType}</span></div>
+        </div>
+
+        <div class="mkd-side-block">
+          <h5>Lịch sử kiểm duyệt</h5>
+          <div class="mkd-timeline">
+            ${timeline.map((it, idx) => `
+              <div class="mkd-tl-item">
+                <div class="mkd-tl-dotwrap"><div class="mkd-tl-dot" style="background:${it.color};"></div>${idx < timeline.length - 1 ? '<div class="mkd-tl-line"></div>' : ''}</div>
+                <div><div class="mkd-tl-title">${it.label}</div><div class="mkd-tl-time">${fmtShort(it.time)}</div></div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="mkd-side-block">
+          <h5>Lý do từ chối (nếu có)</h5>
+          ${rejectReasonHtml}
+        </div>
+
+        ${canAct ? `
+          <div class="mkd-actions">
+            <button class="mkd-btn mkd-btn-approve" onclick="mkdApprove()"><span class="material-symbols-outlined">check_circle</span>Duyệt nội dung</button>
+            <button class="mkd-btn mkd-btn-reject" onclick="mkdReject()"><span class="material-symbols-outlined">cancel</span>Từ chối</button>
+          </div>` : `
+          <div class="mkd-resolved-note">Nội dung này đã được xử lý.</div>`}
+      </div>
+    `;
+
+    document.getElementById('kiemDuyetDetailModal').classList.add('active');
+  };
+
+  window.mkdApprove = function () {
+    const req = window._mkdCurrentRequest;
+    if (!req) return;
+    if (typeof window.approveRequest === 'function') window.approveRequest(req.id);
+    else { req.status = 'approved'; req.resolvedDate = new Date().toISOString(); refreshParentList(); }
+    closeKiemDuyetModal();
+  };
+
+  window.mkdReject = function () {
+    const req = window._mkdCurrentRequest;
+    if (!req) return;
+    const reasonEl = document.getElementById('mkdRejectReason');
+    req.rejectReason = reasonEl ? reasonEl.value.trim() : '';
+    if (typeof window.rejectRequest === 'function') window.rejectRequest(req.id);
+    else { req.status = 'rejected'; req.resolvedDate = new Date().toISOString(); refreshParentList(); }
+    closeKiemDuyetModal();
+  };
+
+  window.closeKiemDuyetModal = function () {
+    document.getElementById('kiemDuyetDetailModal').classList.remove('active');
+  };
+
+  document.addEventListener('click', function (e) {
+    const modal = document.getElementById('kiemDuyetDetailModal');
+    if (modal && e.target === modal) closeKiemDuyetModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeKiemDuyetModal();
+  });
+})();
+</script>

@@ -1,0 +1,5 @@
+-- ============================================================
+-- V13__create_indexes.sql
+-- Bang: Toan bo index hieu nang (search, moderation...)
+-- TODO: viet CREATE TABLE theo cu phap PostgreSQL
+-- ============================================================

@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Nhà tuyển dụng — ViecJob</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --ink: #0e0e10;
+      --ink-2: #4a4a52;
+      --ink-3: #9898a6;
+      --ink-4: #c8c8d4;
+      --rule: #ebebf0;
+      --surface: #ffffff;
+      --bg: #f7f7f9;
+      --violet: #5b21f5;
+      --violet-2: #7c4dff;
+      --violet-bg: #f0ebff;
+      --violet-mid: #c4b0fa;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --r: 8px;
+      --r-lg: 12px;
+      --fs-xs: 11px;
+      --fs-sm: 12.5px;
+      --fs-base: 13.5px;
+      --fs-md: 15px;
+      --fs-lg: 18px;
+      --fs-xl: 24px;
+      --fs-2xl: 32px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: var(--fs-base);
+      line-height: 1.5;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* Nội dung chính */
+    .content {
+      padding: 28px 24px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: var(--fs-xl);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .filter-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .filter-select,
+    .filter-input {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      font-size: var(--fs-sm);
+      font-family: inherit;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .filter-select:focus,
+    .filter-input:focus {
+      border-color: var(--violet-mid);
+    }
+
+    input[type="date"] {
+      color-scheme: light;
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 14px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-outline:hover {
+      background: var(--bg);
+      border-color: var(--ink-4);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: var(--violet);
+      border: none;
+      border-radius: var(--r);
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-primary:hover {
+      background: var(--violet-2);
+    }
+
+    /* Table */
+    .data-table {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-lg);
+      overflow-x: auto;
+    }
+
+    .data-table table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+
+    .data-table th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      border-bottom: 1px solid var(--rule);
+      background: var(--surface);
+    }
+
+    .data-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--rule);
+      font-size: var(--fs-sm);
+      color: var(--ink-2);
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tr:hover {
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .employer-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .employer-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--violet-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--violet);
+      flex-shrink: 0;
+    }
+
+    .employer-name {
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .employer-email {
+      font-size: 11px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+
+    /* Status badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-badge svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .status-active {
+      background: #eaf3de;
+      color: #27500a;
+    }
+
+    .status-pending {
+      background: #faeeda;
+      color: #633806;
+    }
+
+    .status-suspended {
+      background: #fcebeb;
+      color: #791f1f;
+    }
+
+    /* Action buttons */
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 4px 0;
+      width: 70px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      background: transparent;
+      font-family: inherit;
+    }
+
+    .action-btn svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .action-btn-view {
+      border: 1.5px solid #afa9ec;
+      color: #3c3489;
+    }
+
+    .action-btn-view:hover {
+      background: #eeedfe;
+    }
+
+    .action-btn-block {
+      border: 1.5px solid #f09595;
+      color: #791f1f;
+    }
+
+    .action-btn-block:hover {
+      background: #fcebeb;
+    }
+
+    .action-btn-restore {
+      border: 1.5px solid #85b7eb;
+      color: #0c447c;
+    }
+
+    .action-btn-restore:hover {
+      background: #e6f1fb;
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 16px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .pagination-controls {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .pagination-btn {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pagination-btn:hover {
+      background: var(--bg);
+      color: var(--ink);
+      border-color: var(--rule);
+    }
+
+    .pagination-btn.active {
+      background: #eeedfe;
+      color: #3c3489;
+      border-color: #afa9ec;
+      font-weight: 600;
+    }
+
+    .pagination-btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================
+       MODAL "Chi tiết Nhà tuyển dụng" (ModalChiTietNhaTuyenDung.html)
+    ========================================================= */
+    #employerDetailModal.ecd-overlay {
+      position: fixed; inset: 0; background: rgba(14,14,16,0.55); backdrop-filter: blur(3px);
+      z-index: 500; display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden; transition: all .2s ease; padding: 16px;
+    }
+    #employerDetailModal.ecd-overlay.active { opacity: 1; visibility: visible; }
+    #employerDetailModal .ecd-container {
+      background: #fff; border-radius: 16px; width: 900px; max-width: 100%;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 30px 60px -12px rgba(0,0,0,.35);
+      font-family: 'DM Sans', sans-serif; color: #0e0e10;
+      animation: ecdSlideUp .25s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes ecdSlideUp { from { opacity:0; transform: translateY(24px) scale(.97); } to { opacity:1; transform: translateY(0) scale(1); } }
+
+    #employerDetailModal .ecd-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 24px; border-bottom: 1px solid #ebebf0;
+    }
+    #employerDetailModal .ecd-header-left { display: flex; align-items: center; gap: 10px; }
+    #employerDetailModal .ecd-header h3 { font-size: 16px; font-weight: 600; }
+    #employerDetailModal .ecd-code {
+      font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+      color: #5b21f5; background: #f0ebff; padding: 3px 9px; border-radius: 6px;
+    }
+    #employerDetailModal .ecd-close {
+      width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; color: #9898a6; transition: all .15s; flex-shrink: 0;
+    }
+    #employerDetailModal .ecd-close:hover { background: #f7f7f9; color: #0e0e10; }
+
+    #employerDetailModal .ecd-body {
+      display: grid; grid-template-columns: 1.6fr 1fr; gap: 0;
+    }
+    #employerDetailModal .ecd-left { padding: 20px 24px; border-right: 1px solid #ebebf0; min-width: 0; }
+    #employerDetailModal .ecd-right { padding: 20px 20px; background: #fafafc; }
+
+    #employerDetailModal .ecd-co-row { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+    #employerDetailModal .ecd-logo {
+      width: 42px; height: 42px; border-radius: 10px; background: #f0ebff; color: #5b21f5;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; flex-shrink: 0;
+    }
+    #employerDetailModal .ecd-co-name { font-size: 16px; font-weight: 700; }
+    #employerDetailModal .ecd-badges { display: flex; gap: 6px; margin-top: 3px; flex-wrap: wrap; }
+    #employerDetailModal .ecd-badge { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+    #employerDetailModal .ecd-badge.active { background: #eaf3de; color: #27500a; }
+    #employerDetailModal .ecd-badge.suspended { background: #fcebeb; color: #791f1f; }
+    #employerDetailModal .ecd-badge.pending { background: #faeeda; color: #633806; }
+    #employerDetailModal .ecd-badge.verified { background: #dbeafe; color: #1d4ed8; }
+    #employerDetailModal .ecd-meta-line { font-size: 12px; color: #9898a6; margin: 8px 0 18px; }
+
+    #employerDetailModal .ecd-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin-bottom: 18px; }
+    #employerDetailModal .ecd-info-item.full { grid-column: 1 / -1; }
+    #employerDetailModal .ecd-info-item label {
+      display: block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .03em; color: #9898a6; margin-bottom: 4px;
+    }
+    #employerDetailModal .ecd-info-item .ecd-val { font-size: 13px; font-weight: 500; color: #0e0e10; display: flex; align-items: center; gap: 8px; }
+    #employerDetailModal .ecd-info-item .ecd-val a { color: #5b21f5; text-decoration: none; }
+    #employerDetailModal .ecd-info-item .ecd-val a:hover { text-decoration: underline; }
+    #employerDetailModal .ecd-reveal { color: #5b21f5; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+    #employerDetailModal .ecd-tabs { display: flex; gap: 22px; border-bottom: 1px solid #ebebf0; margin-bottom: 14px; }
+    #employerDetailModal .ecd-tab-btn {
+      background: none; border: none; font-family: inherit; font-size: 13px; font-weight: 500;
+      color: #9898a6; padding: 0 0 10px; cursor: pointer; position: relative;
+    }
+    #employerDetailModal .ecd-tab-btn.active { color: #5b21f5; font-weight: 700; }
+    #employerDetailModal .ecd-tab-btn.active::after {
+      content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px;
+      background: #5b21f5; border-radius: 2px 2px 0 0;
+    }
+    #employerDetailModal .ecd-tab-panel { display: none; }
+    #employerDetailModal .ecd-tab-panel.active { display: block; }
+
+    #employerDetailModal .ecd-job-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 0; border-bottom: 1px solid #f2f2f5;
+    }
+    #employerDetailModal .ecd-job-item:last-child { border-bottom: none; }
+    #employerDetailModal .ecd-job-title-row { display: flex; align-items: center; gap: 7px; }
+    #employerDetailModal .ecd-job-dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; flex-shrink: 0; }
+    #employerDetailModal .ecd-job-dot.off { background: #c8c8d4; }
+    #employerDetailModal .ecd-job-title { font-size: 13px; font-weight: 600; color: #0e0e10; }
+    #employerDetailModal .ecd-job-meta { font-size: 11.5px; color: #9898a6; margin-top: 3px; margin-left: 14px; }
+    #employerDetailModal .ecd-job-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    #employerDetailModal .ecd-job-status { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 6px; white-space: nowrap; }
+    #employerDetailModal .ecd-job-status.expired { background: #ececef; color: #6b6b76; }
+    #employerDetailModal .ecd-job-status.rejected { background: #fcebeb; color: #791f1f; }
+    #employerDetailModal .ecd-job-edit {
+      width: 26px; height: 26px; border-radius: 7px; border: none; background: transparent;
+      color: #5b21f5; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    #employerDetailModal .ecd-job-edit:hover { background: #f0ebff; }
+
+    #employerDetailModal .ecd-contact-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f2f2f5;
+    }
+    #employerDetailModal .ecd-contact-item:last-child { border-bottom: none; }
+    #employerDetailModal .ecd-contact-avatar {
+      width: 32px; height: 32px; border-radius: 50%; background: #f0ebff; color: #5b21f5;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0;
+    }
+    #employerDetailModal .ecd-contact-name { font-size: 13px; font-weight: 600; }
+    #employerDetailModal .ecd-contact-role { font-size: 11px; color: #9898a6; }
+    #employerDetailModal .ecd-contact-meta { font-size: 11px; color: #9898a6; margin-left: auto; text-align: right; }
+
+    #employerDetailModal .ecd-empty { text-align: center; padding: 24px 12px; font-size: 12.5px; color: #9898a6; }
+
+    #employerDetailModal .ecd-updated-note { font-size: 11px; color: #9898a6; margin-top: 14px; }
+
+    #employerDetailModal .ecd-plan-card {
+      border-radius: 14px; padding: 16px 18px; color: #fff; position: relative; overflow: hidden;
+      background: linear-gradient(135deg,#7c4dff 0%,#5b21f5 100%); margin-bottom: 14px;
+    }
+    #employerDetailModal .ecd-plan-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    #employerDetailModal .ecd-plan-name { font-size: 15px; font-weight: 700; }
+    #employerDetailModal .ecd-plan-tag { font-size: 10px; font-weight: 700; background: rgba(255,255,255,.2); padding: 3px 9px; border-radius: 20px; }
+    #employerDetailModal .ecd-plan-row { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 6px; opacity: .95; }
+    #employerDetailModal .ecd-plan-bar { height: 6px; border-radius: 20px; background: rgba(255,255,255,.25); overflow: hidden; margin-bottom: 12px; }
+    #employerDetailModal .ecd-plan-bar-fill { height: 100%; background: #fff; border-radius: 20px; }
+    #employerDetailModal .ecd-plan-limit { font-size: 11.5px; opacity: .95; display: flex; justify-content: space-between; }
+
+    #employerDetailModal .ecd-stat-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    #employerDetailModal .ecd-stat-box { background: #fff; border: 1px solid #ebebf0; border-radius: 12px; padding: 10px 6px; text-align: center; }
+    #employerDetailModal .ecd-stat-val { font-size: 17px; font-weight: 700; color: #5b21f5; }
+    #employerDetailModal .ecd-stat-label { font-size: 10px; color: #9898a6; margin-top: 2px; }
+
+    #employerDetailModal .ecd-tx-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    #employerDetailModal .ecd-tx-head h4 { font-size: 13px; font-weight: 700; }
+    #employerDetailModal .ecd-tx-head a { font-size: 11.5px; color: #5b21f5; text-decoration: none; cursor: pointer; }
+    #employerDetailModal .ecd-tx-head a:hover { text-decoration: underline; }
+    #employerDetailModal .ecd-tx-item { display: flex; align-items: flex-start; gap: 8px; padding: 9px 0; border-bottom: 1px solid #f2f2f5; }
+    #employerDetailModal .ecd-tx-item:last-child { border-bottom: none; }
+    #employerDetailModal .ecd-tx-icon { color: #16a34a; flex-shrink: 0; margin-top: 1px; }
+    #employerDetailModal .ecd-tx-title { font-size: 12px; font-weight: 600; }
+    #employerDetailModal .ecd-tx-date { font-size: 10.5px; color: #9898a6; margin-top: 1px; }
+    #employerDetailModal .ecd-tx-right { margin-left: auto; text-align: right; flex-shrink: 0; }
+    #employerDetailModal .ecd-tx-amount { font-size: 12px; font-weight: 700; }
+    #employerDetailModal .ecd-tx-status { font-size: 10.5px; color: #16a34a; font-weight: 600; }
+
+    #employerDetailModal .ecd-footer {
+      display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px;
+      border-top: 1px solid #ebebf0;
+    }
+    #employerDetailModal .ecd-footer .ecd-btn {
+      padding: 9px 18px; border-radius: 8px; font-weight: 500; font-size: 12.5px;
+      cursor: pointer; font-family: inherit; border: none;
+    }
+    #employerDetailModal .ecd-footer .ecd-btn-secondary { background: transparent; border: 1px solid #ebebf0; color: #4a4a52; }
+    #employerDetailModal .ecd-footer .ecd-btn-secondary:hover { background: #f7f7f9; }
+    #employerDetailModal .ecd-footer .ecd-btn-danger { background: #fcebeb; border: 1px solid #f09595; color: #791f1f; }
+    #employerDetailModal .ecd-footer .ecd-btn-danger:hover { background: #fadcdc; }
+    #employerDetailModal .ecd-footer .ecd-btn-restore { background: #e6f1fb; border: 1px solid #85b7eb; color: #0c447c; }
+    #employerDetailModal .ecd-footer .ecd-btn-restore:hover { background: #d5e8fa; }
+
+    @media (max-width: 720px) {
+      #employerDetailModal .ecd-body { grid-template-columns: 1fr; }
+      #employerDetailModal .ecd-left { border-right: none; border-bottom: 1px solid #ebebf0; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="content">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Danh sách nhà tuyển dụng</h1>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-outline" id="exportExcelBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>Xuất dữ liệu</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-group"><label class="filter-label">Trạng thái</label><select class="filter-select"
+          id="statusFilter">
+          <option value="">Tất cả trạng thái</option>
+          <option value="active">Đang hoạt động</option>
+          <option value="pending">Chờ xác thực</option>
+          <option value="suspended">Đã khóa</option>
+        </select></div>
+      <div class="filter-group"><label class="filter-label">Gói dịch vụ</label><select class="filter-select"
+          id="packageFilter">
+          <option value="">Tất cả gói</option>
+          <option value="trial">Dùng thử</option>
+          <option value="standard">Standard</option>
+          <option value="premium">Premium</option>
+          <option value="enterprise">Enterprise</option>
+        </select></div>
+      <div class="filter-group" style="flex:2;"><label class="filter-label">Khoảng ngày đăng ký</label>
+        <div style="display:flex;gap:6px;"><input class="filter-input" type="date" id="dateFrom"
+            style="flex:1;"><span>—</span><input class="filter-input" type="date" id="dateTo" style="flex:1;"></div>
+      </div>
+      <button class="btn-outline" id="clearFiltersBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>Xóa bộ lọc</button>
+    </div>
+
+    <div class="data-table">
+      <table id="employerTable">
+        <thead>
+          <tr>
+            <th>NHÀ TUYỂN DỤNG</th>
+            <th>THÔNG TIN LIÊN HỆ</th>
+            <th style="text-align:center;">SỐ TIN ĐĂNG</th>
+            <th style="text-align:center;">GÓI DỊCH VỤ</th>
+            <th style="text-align:center;">NGÀY ĐĂNG KÝ</th>
+            <th style="text-align:center;">TRẠNG THÁI</th>
+            <th style="text-align:center;">THAO TÁC</th>
+          </tr>
+        </thead>
+        <tbody id="employerTableBody"></tbody>
+      </table>
+      <div class="pagination">
+        <div class="pagination-controls" id="paginationControls"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CHI TIẾT NHÀ TUYỂN DỤNG (nội dung ModalChiTietNhaTuyenDung.html)
+  ========================================================= -->
+  <div id="employerDetailModal" class="ecd-overlay">
+    <div class="ecd-container">
+      <div class="ecd-header">
+        <div class="ecd-header-left">
+          <h3>Chi tiết Nhà tuyển dụng</h3>
+          <span class="ecd-code" id="ecdCode"></span>
+        </div>
+        <span class="ecd-close" onclick="closeEmployerModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </span>
+      </div>
+      <div class="ecd-body" id="ecdBody"></div>
+      <div class="ecd-updated-note" id="ecdUpdatedNote" style="padding:0 24px;"></div>
+      <div class="ecd-footer" id="ecdFooter"></div>
+    </div>
+  </div>
+
+  <script>
+    const employersData = [
+      {
+        id: 1, name: "FPT Software", email: "hr-contact@fpt.com.vn", phone: "024 3768 4521",
+        location: "TP.HCM, Việt Nam", logo: "F", jobs: 156, package: "Enterprise Gold", packageClass: "violet",
+        joinDate: "12/05/2021", status: "active", verified: true,
+        industry: "Công nghệ", employeeRange: "1.000 – 5.000 NV",
+        address: "Lô E2a-7, Đường D1, Khu Công nghệ cao, P. Long Thạnh Mỹ, TP. Thủ Đức, TP. HCM",
+        website: "https://fpt-software.com", taxCode: "0101248141",
+        applicants: "2.4k", cvViews: 892,
+        plan: { name: "Enterprise Gold", tag: "VIP PLAN", daysLeft: 187, totalDays: 365, jobsUsed: 42, jobsLimit: 100 },
+        jobsList: [
+          { title: "Senior Java Backend Developer (Spring Boot)", meta: "2.4k lượt xem · 25 – 45 triệu", statusType: "active" },
+          { title: "React Native Team Lead - Finance Project", meta: "1.1k lượt xem", statusType: "expired" },
+          { title: "Product Designer (UX/UI) - Mobile Apps", meta: "Vi phạm chính sách nội dung", statusType: "rejected" }
+        ],
+        contacts: [
+          { name: "Nguyễn Văn An", role: "HR Manager", phone: "024 3768 4521", email: "an.nguyen@fpt.com.vn" },
+          { name: "Trần Thị Bích", role: "Talent Acquisition", phone: "024 3768 4522", email: "bich.tran@fpt.com.vn" },
+          { name: "Lê Hoàng Nam", role: "Kế toán", phone: "024 3768 4523", email: "nam.le@fpt.com.vn" }
+        ],
+        transactions: [
+          { title: "Gia hạn gói Gold (12 tháng)", date: "Hôm nay, 14:30", amount: "24.500.000đ" },
+          { title: "Mua 50 lượt xem CV", date: "02/11/2023", amount: "1.250.000đ" },
+          { title: "Tin tuyển dụng Hot (7 ngày)", date: "25/10/2023", amount: "850.000đ" }
+        ],
+        lastUpdated: "Cập nhật lần cuối: 2 giờ trước bởi Admin_Tu"
+      },
+      {
+        id: 2, name: "Viettel Group", email: "hr@viettel.vn", phone: "024 3822 5678",
+        location: "Hà Nội, Việt Nam", logo: "V", jobs: 156, package: "Premium Plus", packageClass: "violet",
+        joinDate: "20/02/2023", status: "active", verified: true,
+        industry: "Viễn thông", employeeRange: "5.000+ NV",
+        address: "Số 1 Giang Văn Minh, Ba Đình, Hà Nội",
+        website: "https://viettel.com.vn", taxCode: "0100686209",
+        applicants: "3.1k", cvViews: 1204,
+        plan: { name: "Premium Plus", tag: "VIP PLAN", daysLeft: 92, totalDays: 180, jobsUsed: 78, jobsLimit: 150 },
+        jobsList: [
+          { title: "DevOps Engineer - Cloud Infrastructure", meta: "3.2k lượt xem · 30 – 50 triệu", statusType: "active" },
+          { title: "Chuyên viên Marketing Số", meta: "980 lượt xem", statusType: "expired" }
+        ],
+        contacts: [
+          { name: "Phạm Quốc Bảo", role: "HR Manager", phone: "024 3822 5678", email: "bao.pham@viettel.vn" }
+        ],
+        transactions: [
+          { title: "Gia hạn gói Premium Plus (6 tháng)", date: "15/06/2024", amount: "18.000.000đ" }
+        ],
+        lastUpdated: "Cập nhật lần cuối: 1 ngày trước bởi Admin_Tu"
+      },
+      {
+        id: 3, name: "Vingroup JSC", email: "tuyendung@vingroup.net", phone: "024 3939 1234",
+        location: "Hà Nội, Việt Nam", logo: "V", jobs: 89, package: "Standard", packageClass: "gray",
+        joinDate: "05/08/2023", status: "suspended", verified: false,
+        industry: "Bất động sản / Tập đoàn đa ngành", employeeRange: "5.000+ NV",
+        address: "Số 7 Đường Bằng Lăng 1, Vinhomes Riverside, Long Biên, Hà Nội",
+        website: "https://vingroup.net", taxCode: "0102182292",
+        applicants: "1.6k", cvViews: 540,
+        plan: { name: "Standard", tag: "STANDARD", daysLeft: 12, totalDays: 90, jobsUsed: 20, jobsLimit: 30 },
+        jobsList: [
+          { title: "Kỹ sư xây dựng công trình", meta: "600 lượt xem", statusType: "expired" }
+        ],
+        contacts: [],
+        transactions: [
+          { title: "Mua gói Standard (3 tháng)", date: "05/08/2023", amount: "3.500.000đ" }
+        ],
+        lastUpdated: "Cập nhật lần cuối: 3 ngày trước bởi Admin_Tu"
+      },
+      {
+        id: 4, name: "Momo Kitchen", email: "contact@momokitchen.vn", phone: "028 7300 5678",
+        location: "TP.HCM, Việt Nam", logo: "M", jobs: 12, package: "Dùng thử", packageClass: "gray",
+        joinDate: "14/01/2024", status: "pending", verified: false,
+        industry: "F&B", employeeRange: "50 – 200 NV",
+        address: "45 Nguyễn Huệ, Quận 1, TP.HCM",
+        website: "https://momokitchen.vn", taxCode: "0315678904",
+        applicants: "120", cvViews: 45,
+        plan: { name: "Dùng thử", tag: "TRIAL", daysLeft: 5, totalDays: 14, jobsUsed: 2, jobsLimit: 5 },
+        jobsList: [
+          { title: "Nhân viên phục vụ toàn thời gian", meta: "80 lượt xem", statusType: "active" }
+        ],
+        contacts: [
+          { name: "Đỗ Thị Hoa", role: "Chủ quán", phone: "028 7300 5678", email: "hoa.do@momokitchen.vn" }
+        ],
+        transactions: [],
+        lastUpdated: "Cập nhật lần cuối: 5 giờ trước bởi Admin_Tu"
+      },
+      {
+        id: 5, name: "Grab Vietnam", email: "jobs@grab.com.vn", phone: "028 7300 1234",
+        location: "TP.HCM, Việt Nam", logo: "G", jobs: 65, package: "Enterprise Gold", packageClass: "violet",
+        joinDate: "30/03/2023", status: "active", verified: true,
+        industry: "Công nghệ / Vận tải", employeeRange: "1.000 – 5.000 NV",
+        address: "Toà nhà Viettel, 285 Cách Mạng Tháng 8, Quận 10, TP.HCM",
+        website: "https://grab.com/vn", taxCode: "0313633253",
+        applicants: "1.9k", cvViews: 670,
+        plan: { name: "Enterprise Gold", tag: "VIP PLAN", daysLeft: 240, totalDays: 365, jobsUsed: 55, jobsLimit: 100 },
+        jobsList: [
+          { title: "Data Analyst - Growth Team", meta: "1.5k lượt xem · 20 – 35 triệu", statusType: "active" },
+          { title: "Vận hành đối tác tài xế", meta: "700 lượt xem", statusType: "expired" }
+        ],
+        contacts: [
+          { name: "Ngô Minh Khoa", role: "Talent Acquisition Lead", phone: "028 7300 1234", email: "khoa.ngo@grab.com" }
+        ],
+        transactions: [
+          { title: "Gia hạn gói Gold (12 tháng)", date: "30/03/2024", amount: "24.500.000đ" }
+        ],
+        lastUpdated: "Cập nhật lần cuối: 6 giờ trước bởi Admin_Tu"
+      },
+      {
+        id: 6, name: "Techcombank", email: "careers@techcombank.com", phone: "024 3944 1234",
+        location: "Hà Nội, Việt Nam", logo: "T", jobs: 214, package: "Diamond Member", packageClass: "violet",
+        joinDate: "15/01/2023", status: "active", verified: true,
+        industry: "Ngân hàng / Tài chính", employeeRange: "5.000+ NV",
+        address: "191 Bà Triệu, Hai Bà Trưng, Hà Nội",
+        website: "https://techcombank.com", taxCode: "0100230800",
+        applicants: "4.2k", cvViews: 1580,
+        plan: { name: "Diamond Member", tag: "VIP PLAN", daysLeft: 310, totalDays: 365, jobsUsed: 90, jobsLimit: 200 },
+        jobsList: [
+          { title: "Chuyên viên Quan hệ Khách hàng Cá nhân", meta: "2.1k lượt xem · 15 – 25 triệu", statusType: "active" },
+          { title: "Chuyên viên Phân tích Rủi ro Tín dụng", meta: "1.3k lượt xem", statusType: "active" }
+        ],
+        contacts: [
+          { name: "Vũ Thu Trang", role: "HR Business Partner", phone: "024 3944 1234", email: "trang.vu@techcombank.com" }
+        ],
+        transactions: [
+          { title: "Gia hạn gói Diamond (12 tháng)", date: "15/01/2024", amount: "45.000.000đ" }
+        ],
+        lastUpdated: "Cập nhật lần cuối: 30 phút trước bởi Admin_Tu"
+      },
+      {
+        id: 7, name: "Shopee Vietnam", email: "talent@shopee.vn", phone: "028 7300 9876",
+        location: "TP.HCM, Việt Nam", logo: "S", jobs: 310, package: "Diamond Member", packageClass: "violet",
+        joinDate: "02/02/2023", status: "active", verified: true,
+        industry: "Thương mại điện tử", employeeRange: "5.000+ NV",
+        address: "191 Bà Triệu... Tòa nhà Tiến Bộ, Điện Biên Phủ, Bình Thạnh, TP.HCM",
+        website: "https://careers.shopee.vn", taxCode: "0313980029",
+        applicants: "6.5k", cvViews: 2310,
+        plan: { name: "Diamond Member", tag: "VIP PLAN", daysLeft: 300, totalDays: 365, jobsUsed: 150, jobsLimit: 300 },
+        jobsList: [
+          { title: "Software Engineer - Backend", meta: "3.4k lượt xem · 25 – 50 triệu", statusType: "active" },
+          { title: "Content Moderator", meta: "1.1k lượt xem", statusType: "rejected", meta2: "Vi phạm chính sách nội dung" }
+        ],
+        contacts: [
+          { name: "Hoàng Thị Lan", role: "Recruitment Lead", phone: "028 7300 9876", email: "lan.hoang@shopee.vn" }
+        ],
+        transactions: [
+          { title: "Gia hạn gói Diamond (12 tháng)", date: "02/02/2024", amount: "45.000.000đ" },
+          { title: "Mua 100 lượt xem CV", date: "10/03/2024", amount: "2.000.000đ" }
+        ],
+        lastUpdated: "Cập nhật lần cuối: 10 phút trước bởi Admin_Tu"
+      }
+    ];
+    // Cho ModalChiTietNhaTuyenDung đọc dữ liệu qua window.employersData
+    window.employersData = employersData;
+
+    let currentPage = 1;
+    const itemsPerPage = 5;
+
+    function getFilteredEmployers() {
+      const status = document.getElementById('statusFilter').value;
+      const packageType = document.getElementById('packageFilter').value;
+      const dateFrom = document.getElementById('dateFrom').value;
+      const dateTo = document.getElementById('dateTo').value;
+
+      return employersData.filter(emp => {
+        if (status && emp.status !== status) return false;
+        if (packageType && !emp.package.toLowerCase().includes(packageType.toLowerCase())) return false;
+        if (dateFrom) {
+          const fromDate = new Date(dateFrom);
+          const joinDate = new Date(emp.joinDate.split('/').reverse().join('-'));
+          if (joinDate < fromDate) return false;
+        }
+        if (dateTo) {
+          const toDate = new Date(dateTo);
+          const joinDate = new Date(emp.joinDate.split('/').reverse().join('-'));
+          if (joinDate > toDate) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTable() {
+      const filtered = getFilteredEmployers();
+      const totalPages = Math.ceil(filtered.length / itemsPerPage);
+      const start = (currentPage - 1) * itemsPerPage;
+      const paginated = filtered.slice(start, start + itemsPerPage);
+      const tbody = document.getElementById('employerTableBody');
+      tbody.innerHTML = '';
+
+      if (paginated.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:48px;">Không có dữ liệu</td></tr>';
+        document.getElementById('paginationControls').innerHTML = '';
+        return;
+      }
+
+      paginated.forEach(emp => {
+        let statusHtml = '';
+        if (emp.status === 'active') statusHtml = '<span class="status-badge status-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Đang hoạt động</span>';
+        else if (emp.status === 'pending') statusHtml = '<span class="status-badge status-pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Chờ xác thực</span>';
+        else statusHtml = '<span class="status-badge status-suspended"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Đã khóa</span>';
+
+        const packageBg = emp.packageClass === 'violet' ? 'background:var(--violet-bg); color:var(--violet);' : 'background:#e8eef0; color:#5d5f5f;';
+
+        const actionBtnHtml = emp.status === 'suspended'
+          ? '<button class="action-btn action-btn-restore" onclick="restoreEmployer(' + emp.id + ')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>Mở khóa</button>'
+          : (emp.status === 'pending'
+            ? '<button class="action-btn action-btn-restore" style="border-color:#85b7eb; color:#0c447c;" onclick="verifyEmployer(' + emp.id + ')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 12l2 2 4-4"/><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg>Xác thực</button>'
+            : '<button class="action-btn action-btn-block" onclick="blockEmployer(' + emp.id + ')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Khóa</button>');
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+        <td><div class="employer-cell"><div class="employer-logo" style="background:var(--violet-bg);">${emp.logo}</div><div><div class="employer-name">${emp.name}</div><div class="employer-email">${emp.email}</div></div></div></td>
+        <td><div>${emp.phone}</div><div style="font-size:11px;color:var(--ink-3);">${emp.location}</div></td>
+        <td style="text-align:center; font-weight:500;">${emp.jobs}</td>
+        <td style="text-align:center;"><span style="${packageBg} padding:4px 8px; border-radius:6px; font-size:11px; font-weight:500;">${emp.package}</span></td>
+        <td style="text-align:center;">${emp.joinDate}</td>
+        <td style="text-align:center;">${statusHtml}</td>
+        <td style="text-align:center;"><div class="action-buttons"><button class="action-btn action-btn-view" onclick="viewEmployer(${emp.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Xem</button>${actionBtnHtml}</div></td>
+      `;
+        tbody.appendChild(row);
+      });
+
+      let pagHtml = `<button class="pagination-btn" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>‹</button>`;
+      for (let i = 1; i <= Math.min(totalPages, 5); i++) pagHtml += `<button class="pagination-btn ${currentPage === i ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+      if (totalPages > 5) pagHtml += `<span style="color:var(--ink-3);">...</span><button class="pagination-btn" onclick="changePage(${totalPages})">${totalPages}</button>`;
+      pagHtml += `<button class="pagination-btn" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages || totalPages === 0 ? 'disabled' : ''}>›</button>`;
+      document.getElementById('paginationControls').innerHTML = pagHtml;
+    }
+    window.renderTable = renderTable;
+
+    function changePage(page) {
+      const filtered = getFilteredEmployers();
+      const totalPages = Math.ceil(filtered.length / itemsPerPage);
+      if (page < 1 || page > totalPages) return;
+      currentPage = page;
+      renderTable();
+    }
+
+    // "Xem" giờ mở modal Chi tiết Nhà tuyển dụng thay vì alert()
+    function viewEmployer(id) {
+      openEmployerModal(id);
+    }
+
+    function blockEmployer(id) {
+      const emp = employersData.find(e => e.id === id);
+      if (emp && emp.status === 'active') {
+        emp.status = 'suspended';
+        renderTable();
+        alert(`🔒 Đã khóa tài khoản ${emp.name}`);
+      }
+    }
+    window.blockEmployer = blockEmployer;
+
+    function restoreEmployer(id) {
+      const emp = employersData.find(e => e.id === id);
+      if (emp && emp.status === 'suspended') {
+        emp.status = 'active';
+        renderTable();
+        alert(`✅ Đã mở khóa ${emp.name}`);
+      }
+    }
+    window.restoreEmployer = restoreEmployer;
+
+    function verifyEmployer(id) {
+      const emp = employersData.find(e => e.id === id);
+      if (emp && emp.status === 'pending') {
+        emp.status = 'active';
+        renderTable();
+        alert(`✅ Đã xác thực tài khoản ${emp.name}`);
+      }
+    }
+    window.verifyEmployer = verifyEmployer;
+
+    // Filter event listeners
+    document.getElementById('statusFilter').addEventListener('change', () => { currentPage = 1; renderTable(); });
+    document.getElementById('packageFilter').addEventListener('change', () => { currentPage = 1; renderTable(); });
+    document.getElementById('dateFrom').addEventListener('change', () => { currentPage = 1; renderTable(); });
+    document.getElementById('dateTo').addEventListener('change', () => { currentPage = 1; renderTable(); });
+
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      document.getElementById('statusFilter').value = '';
+      document.getElementById('packageFilter').value = '';
+      document.getElementById('dateFrom').value = '';
+      document.getElementById('dateTo').value = '';
+      currentPage = 1;
+      renderTable();
+    });
+
+    document.getElementById('exportExcelBtn').addEventListener('click', () => {
+      const filtered = getFilteredEmployers();
+      if (filtered.length === 0) { alert('Không có dữ liệu để xuất!'); return; }
+      const exportData = filtered.map(e => ({
+        'Tên công ty': e.name,
+        'Email': e.email,
+        'Số điện thoại': e.phone,
+        'Địa chỉ': e.location,
+        'Số tin đã đăng': e.jobs,
+        'Gói dịch vụ': e.package,
+        'Ngày đăng ký': e.joinDate,
+        'Trạng thái': e.status === 'active' ? 'Đang hoạt động' : (e.status === 'pending' ? 'Chờ xác thực' : 'Đã khóa')
+      }));
+      const ws = XLSX.utils.json_to_sheet(exportData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Danh sách nhà tuyển dụng');
+      XLSX.writeFile(wb, `nha_tuyen_dung_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`);
+    });
+
+    renderTable();
+  </script>
+
+  <!-- =========================================================
+       LOGIC MODAL: CHI TIẾT NHÀ TUYỂN DỤNG (ModalChiTietNhaTuyenDung.html)
+  ========================================================= -->
+  <script>
+  (function () {
+    window.employersData = window.employersData || [];
+    var currentTab = 'jobs';
+
+    function notify(msg) {
+      if (typeof window.showToast === 'function') window.showToast(msg);
+      else alert(msg);
+    }
+
+    function refreshParentTable() {
+      if (typeof window.renderTable === 'function') window.renderTable();
+    }
+
+    function maskPhone(phone) {
+      if (!phone) return '—';
+      var digits = phone.replace(/\s+/g, '');
+      if (digits.length <= 4) return phone;
+      return phone.slice(0, phone.length - 4) + '****';
+    }
+
+    window.uvSwitchEmployerTab = function (tab) {
+      currentTab = tab;
+      ['jobs', 'contacts'].forEach(function (t) {
+        var panel = document.getElementById('ecd-panel-' + t);
+        var btn = document.getElementById('ecd-tabbtn-' + t);
+        if (panel) panel.classList.toggle('active', t === tab);
+        if (btn) btn.classList.toggle('active', t === tab);
+      });
+    };
+
+    function renderJobsTab(emp) {
+      var jobs = emp.jobsList || [];
+      if (jobs.length === 0) return '<div class="ecd-empty">Chưa có tin tuyển dụng nào</div>';
+      return jobs.map(function (j) {
+        var dotClass = j.statusType === 'active' ? '' : 'off';
+        var rightHtml = '';
+        if (j.statusType === 'active') {
+          rightHtml = '<button class="ecd-job-edit" title="Chỉnh sửa" onclick="alert(\'✏️ Chỉnh sửa: ' + j.title.replace(/'/g, "\\'") + '\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>';
+        } else if (j.statusType === 'expired') {
+          rightHtml = '<span class="ecd-job-status expired">HẾT HẠN</span>';
+        } else if (j.statusType === 'rejected') {
+          rightHtml = '<span class="ecd-job-status rejected">TỪ CHỐI</span>';
+        }
+        return '<div class="ecd-job-item">' +
+          '<div style="min-width:0;">' +
+            '<div class="ecd-job-title-row"><span class="ecd-job-dot ' + dotClass + '"></span><span class="ecd-job-title">' + j.title + '</span></div>' +
+            '<div class="ecd-job-meta">' + j.meta + '</div>' +
+          '</div>' +
+          '<div class="ecd-job-right">' + rightHtml + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderContactsTab(emp) {
+      var contacts = emp.contacts || [];
+      if (contacts.length === 0) return '<div class="ecd-empty">Chưa có người liên hệ</div>';
+      return contacts.map(function (c) {
+        return '<div class="ecd-contact-item">' +
+          '<div class="ecd-contact-avatar">' + (c.name ? c.name.charAt(0) : '?') + '</div>' +
+          '<div><div class="ecd-contact-name">' + c.name + '</div><div class="ecd-contact-role">' + (c.role || '') + '</div></div>' +
+          '<div class="ecd-contact-meta">' + (c.phone || '') + '<br>' + (c.email || '') + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderTransactions(emp) {
+      var tx = emp.transactions || [];
+      if (tx.length === 0) return '<div class="ecd-empty">Chưa có giao dịch</div>';
+      return tx.map(function (t) {
+        return '<div class="ecd-tx-item">' +
+          '<span class="ecd-tx-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg></span>' +
+          '<div><div class="ecd-tx-title">' + t.title + '</div><div class="ecd-tx-date">' + t.date + '</div></div>' +
+          '<div class="ecd-tx-right"><div class="ecd-tx-amount">' + t.amount + '</div><div class="ecd-tx-status">' + (t.status || 'Thành công') + '</div></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    window.openEmployerModal = function (id) {
+      var emp = window.employersData.find(function (e) { return e.id === id; });
+      if (!emp) { notify('Không tìm thấy nhà tuyển dụng'); return; }
+      window._ecdCurrentEmployer = emp;
+
+      document.getElementById('ecdCode').textContent = 'MÃ: EMP-' + (1000 + emp.id * 973 % 9000);
+
+      var statusBadge = emp.status === 'active'
+        ? '<span class="ecd-badge active">ĐANG HOẠT ĐỘNG</span>'
+        : (emp.status === 'pending' ? '<span class="ecd-badge pending">CHỜ XÁC THỰC</span>' : '<span class="ecd-badge suspended">ĐÃ KHÓA</span>');
+      var verifiedBadge = emp.verified ? '<span class="ecd-badge verified">ĐÃ XÁC THỰC</span>' : '';
+
+      var phoneId = 'ecd-phone-' + emp.id;
+      var phoneMasked = maskPhone(emp.phone);
+      var jobsCount = (emp.jobsList || []).length || emp.jobs || 0;
+      var contactsCount = (emp.contacts || []).length;
+
+      var planPct = emp.plan ? Math.round((emp.plan.daysLeft / emp.plan.totalDays) * 100) : 0;
+
+      document.getElementById('ecdBody').innerHTML = `
+        <div class="ecd-left">
+          <div class="ecd-co-row">
+            <div class="ecd-logo">${emp.logo || emp.name.charAt(0)}</div>
+            <div>
+              <div class="ecd-co-name">${emp.name}</div>
+              <div class="ecd-badges">${statusBadge}${verifiedBadge}</div>
+            </div>
+          </div>
+          <div class="ecd-meta-line">${emp.industry || 'Chưa cập nhật ngành nghề'} · ${emp.employeeRange || '—'}</div>
+
+          <div class="ecd-info-grid">
+            <div class="ecd-info-item">
+              <label>Email doanh nghiệp</label>
+              <div class="ecd-val"><a href="mailto:${emp.email}">${emp.email}</a></div>
+            </div>
+            <div class="ecd-info-item">
+              <label>Số điện thoại</label>
+              <div class="ecd-val">
+                <span id="${phoneId}">${phoneMasked}</span>
+                <span class="ecd-reveal" onclick="ecdTogglePhone('${phoneId}','${(emp.phone||'').replace(/'/g,"\\'")}','${phoneMasked.replace(/'/g,"\\'")}')">Hiện</span>
+              </div>
+            </div>
+            <div class="ecd-info-item full">
+              <label>Địa chỉ</label>
+              <div class="ecd-val">${emp.address || emp.location || '—'}</div>
+            </div>
+            <div class="ecd-info-item">
+              <label>Website</label>
+              <div class="ecd-val"><a href="${emp.website || '#'}" target="_blank" rel="noopener">${emp.website || '—'}</a></div>
+            </div>
+            <div class="ecd-info-item">
+              <label>Mã số thuế</label>
+              <div class="ecd-val">${emp.taxCode || '—'}</div>
+            </div>
+            <div class="ecd-info-item full">
+              <label>Ngày tham gia</label>
+              <div class="ecd-val">${emp.joinDate}</div>
+            </div>
+          </div>
+
+          <div class="ecd-tabs">
+            <button class="ecd-tab-btn active" id="ecd-tabbtn-jobs" onclick="uvSwitchEmployerTab('jobs')">Tin tuyển dụng (${jobsCount})</button>
+            <button class="ecd-tab-btn" id="ecd-tabbtn-contacts" onclick="uvSwitchEmployerTab('contacts')">Người liên hệ (${contactsCount})</button>
+          </div>
+          <div class="ecd-tab-panel active" id="ecd-panel-jobs">${renderJobsTab(emp)}</div>
+          <div class="ecd-tab-panel" id="ecd-panel-contacts">${renderContactsTab(emp)}</div>
+        </div>
+
+        <div class="ecd-right">
+          ${emp.plan ? `
+          <div class="ecd-plan-card">
+            <div class="ecd-plan-top"><span class="ecd-plan-name">${emp.plan.name}</span><span class="ecd-plan-tag">${emp.plan.tag || 'VIP PLAN'}</span></div>
+            <div class="ecd-plan-row"><span>Thời gian còn lại</span><span>${emp.plan.daysLeft} ngày</span></div>
+            <div class="ecd-plan-bar"><div class="ecd-plan-bar-fill" style="width:${planPct}%;"></div></div>
+            <div class="ecd-plan-limit"><span>Hạn mức đăng tin</span><span>${emp.plan.jobsUsed}/${emp.plan.jobsLimit} tin</span></div>
+          </div>` : ''}
+
+          <div class="ecd-stat-row">
+            <div class="ecd-stat-box"><div class="ecd-stat-val">${emp.jobs ?? 0}</div><div class="ecd-stat-label">TỔNG TIN</div></div>
+            <div class="ecd-stat-box"><div class="ecd-stat-val">${emp.applicants ?? 0}</div><div class="ecd-stat-label">ỨNG TUYỂN</div></div>
+            <div class="ecd-stat-box"><div class="ecd-stat-val">${emp.cvViews ?? 0}</div><div class="ecd-stat-label">XEM CV</div></div>
+          </div>
+
+          <div class="ecd-tx-head"><h4>Lịch sử giao dịch</h4><a onclick="alert('📄 Xem tất cả giao dịch (Demo)')">Xem tất cả</a></div>
+          ${renderTransactions(emp)}
+        </div>
+      `;
+
+      document.getElementById('ecdUpdatedNote').textContent = emp.lastUpdated || '';
+
+      var footer = document.getElementById('ecdFooter');
+      var actionBtn = '';
+      if (emp.status === 'suspended') {
+        actionBtn = '<button class="ecd-btn ecd-btn-restore" onclick="ecdRestoreCurrent()">Mở khóa tài khoản</button>';
+      } else if (emp.status === 'pending') {
+        actionBtn = '<button class="ecd-btn ecd-btn-restore" onclick="ecdVerifyCurrent()">Xác thực tài khoản</button>';
+      } else {
+        actionBtn = '<button class="ecd-btn ecd-btn-danger" onclick="ecdBlockCurrent()">Khóa tài khoản</button>';
+      }
+      footer.innerHTML = '<button class="ecd-btn ecd-btn-secondary" onclick="closeEmployerModal()">Đóng</button>' + actionBtn;
+
+      window.uvSwitchEmployerTab('jobs');
+      document.getElementById('employerDetailModal').classList.add('active');
+    };
+
+    window.ecdTogglePhone = function (id, full, masked) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = el.textContent === full ? masked : full;
+    };
+
+    window.ecdBlockCurrent = function () {
+      var emp = window._ecdCurrentEmployer;
+      if (!emp) return;
+      if (typeof window.blockEmployer === 'function') window.blockEmployer(emp.id);
+      else emp.status = 'suspended';
+      refreshParentTable();
+      closeEmployerModal();
+    };
+    window.ecdRestoreCurrent = function () {
+      var emp = window._ecdCurrentEmployer;
+      if (!emp) return;
+      if (typeof window.restoreEmployer === 'function') window.restoreEmployer(emp.id);
+      else emp.status = 'active';
+      refreshParentTable();
+      closeEmployerModal();
+    };
+    window.ecdVerifyCurrent = function () {
+      var emp = window._ecdCurrentEmployer;
+      if (!emp) return;
+      if (typeof window.verifyEmployer === 'function') window.verifyEmployer(emp.id);
+      else emp.status = 'active';
+      refreshParentTable();
+      closeEmployerModal();
+    };
+
+    window.closeEmployerModal = function () {
+      document.getElementById('employerDetailModal').classList.remove('active');
+    };
+
+    document.addEventListener('click', function (e) {
+      var modal = document.getElementById('employerDetailModal');
+      if (modal && e.target === modal) closeEmployerModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeEmployerModal();
+    });
+  })();
+  </script>
+</body>
+
+</html>

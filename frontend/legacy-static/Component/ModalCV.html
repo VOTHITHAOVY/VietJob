@@ -1,0 +1,308 @@
+<!-- ModalCV.html -->
+<!-- Component MODAL xem CV — load động qua fetch (giống ModalChiTietUV.html) -->
+<!-- Trang cha cần: window.cvsData = cvsData (mảng CV), window.showToast (tùy chọn) -->
+<!-- API công khai: window.openModal(cvId), window.closeModal() -->
+
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+  #cvmodal-root { font-family: 'Manrope', sans-serif; }
+
+  #cvmodal-overlay {
+    position: fixed; inset: 0; background: rgba(30,26,34,0.55); backdrop-filter: blur(4px);
+    z-index: 300; display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; transition: all 0.25s ease; padding: 16px;
+  }
+  #cvmodal-overlay.active { opacity: 1; visibility: visible; }
+
+  #cvmodal-container {
+    background: #ffffff; border-radius: 22px; width: 900px; max-width: 100%;
+    max-height: 90vh; overflow-y: auto; box-shadow: 0 30px 60px -12px rgba(0,0,0,0.3);
+    animation: cvmodalSlideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes cvmodalSlideUp {
+    from { opacity: 0; transform: translateY(28px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  #cvmodal-topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 20px; border-bottom: 1px solid #f0ebf5;
+  }
+  #cvmodal-topbar h3 { font-size: 16px; font-weight: 700; color: #1e1a22; margin: 0; }
+  #cvmodal-close {
+    width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: #7e7383; border: none; background: transparent; font-size: 18px;
+  }
+  #cvmodal-close:hover { background: #f5ebf6; color: #1e1a22; }
+
+  /* ══ RESUME PREVIEW — đúng layout 2 cột trong ảnh mẫu ══ */
+  #cvmodal-resume { display: flex; min-height: 460px; }
+
+  #cvmodal-sidebar {
+    width: 260px; flex-shrink: 0; background: #f6f3fb; padding: 28px 22px;
+    border-right: 1px solid #ece4f7; display: flex; flex-direction: column; gap: 22px;
+  }
+  #cvmodal-photo {
+    width: 100%; aspect-ratio: 1 / 1; border-radius: 14px; object-fit: cover;
+    background: #cdd6da; display: block;
+  }
+  #cvmodal-photo-fallback {
+    width: 100%; aspect-ratio: 1 / 1; border-radius: 14px; background: #6b21a8;
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 42px; font-weight: 800;
+  }
+
+  .cvmodal-side-section h4 {
+    font-size: 12px; font-weight: 800; color: #6b21a8; text-transform: uppercase;
+    letter-spacing: 0.03em; margin: 0 0 4px; padding-bottom: 6px; border-bottom: 2px solid #6b21a8;
+    display: inline-block;
+  }
+  .cvmodal-side-row {
+    display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: #3a3540;
+    margin-top: 10px; line-height: 1.5; word-break: break-word;
+  }
+  .cvmodal-side-row .icon { flex-shrink: 0; margin-top: 1px; color: #6b21a8; font-size: 15px; }
+
+  .cvmodal-skill-row { margin-top: 12px; }
+  .cvmodal-skill-row .skill-label {
+    display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #3a3540; margin-bottom: 4px;
+  }
+  .cvmodal-skill-bar { height: 6px; background: #e4d9f5; border-radius: 99px; overflow: hidden; }
+  .cvmodal-skill-fill { height: 100%; background: linear-gradient(90deg,#6b21a8,#8b5cf6); border-radius: 99px; }
+
+  #cvmodal-main { flex: 1; min-width: 0; padding: 30px 34px; }
+  #cvmodal-name { font-size: 25px; font-weight: 800; color: #1e1a22; letter-spacing: 0.01em; margin: 0 0 4px; }
+  #cvmodal-position { font-size: 14px; font-weight: 800; color: #6b21a8; text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 22px; }
+
+  .cvmodal-main-section { margin-bottom: 22px; }
+  .cvmodal-main-section h4 {
+    font-size: 13px; font-weight: 800; color: #6b21a8; text-transform: uppercase; letter-spacing: 0.03em;
+    margin: 0 0 4px; padding-bottom: 6px; border-bottom: 2px solid #6b21a8; display: inline-block;
+  }
+  .cvmodal-main-section p { font-size: 13px; color: #4a4456; line-height: 1.75; margin: 10px 0 0; }
+
+  .cvmodal-exp-item { margin-top: 14px; }
+  .cvmodal-exp-item:first-of-type { margin-top: 10px; }
+  .cvmodal-exp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .cvmodal-exp-title {
+    font-size: 13.5px; font-weight: 800; color: #1e1a22; text-transform: uppercase; letter-spacing: 0.01em;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .cvmodal-exp-title::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #6b21a8; flex-shrink: 0; }
+  .cvmodal-exp-period { font-size: 11.5px; font-weight: 700; color: #6b21a8; white-space: nowrap; }
+  .cvmodal-exp-company { font-size: 12px; font-style: italic; color: #8a8492; margin: 2px 0 6px 13px; }
+  .cvmodal-exp-bullets { margin: 0; padding-left: 30px; }
+  .cvmodal-exp-bullets li { font-size: 12.5px; color: #4a4456; line-height: 1.7; }
+
+  #cvmodal-footer {
+    display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid #f0ebf5;
+  }
+  #cvmodal-footer button {
+    padding: 9px 18px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border: none;
+  }
+  #cvmodal-btn-close { background: transparent; border: 1.5px solid #e9def5 !important; color: #4a4456; }
+  #cvmodal-btn-close:hover { background: #f5ebf6; }
+  #cvmodal-btn-download { background: #500088; color: #fff; }
+  #cvmodal-btn-download:hover { background: #3d0068; }
+  #cvmodal-btn-download:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  #cvmodal-toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: #1e1a22; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px; z-index: 999; opacity: 0; transition: all .3s; pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2); white-space: nowrap;
+  }
+
+  @media (max-width: 720px) {
+    #cvmodal-resume { flex-direction: column; }
+    #cvmodal-sidebar { width: 100%; border-right: none; border-bottom: 1px solid #ece4f7; }
+    #cvmodal-photo, #cvmodal-photo-fallback { max-width: 140px; }
+  }
+</style>
+
+<div id="cvmodal-root">
+  <div id="cvmodal-overlay">
+    <div id="cvmodal-container">
+      <div id="cvmodal-topbar">
+        <h3>Xem trước CV</h3>
+        <button id="cvmodal-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <div id="cvmodal-resume">
+        <!-- Sidebar trái: ảnh + thông tin + kỹ năng -->
+        <div id="cvmodal-sidebar">
+          <div id="cvmodal-photo-wrap"></div>
+
+          <div class="cvmodal-side-section">
+            <h4>Thông tin</h4>
+            <div class="cvmodal-side-row"><span class="icon">📞</span><span id="cvmodal-phone">—</span></div>
+            <div class="cvmodal-side-row"><span class="icon">✉️</span><span id="cvmodal-email">—</span></div>
+            <div class="cvmodal-side-row"><span class="icon">📍</span><span id="cvmodal-location">—</span></div>
+          </div>
+
+          <div class="cvmodal-side-section">
+            <h4>Kỹ năng</h4>
+            <div id="cvmodal-skills"></div>
+          </div>
+        </div>
+
+        <!-- Nội dung chính: tên, mục tiêu, kinh nghiệm -->
+        <div id="cvmodal-main">
+          <h2 id="cvmodal-name">—</h2>
+          <p id="cvmodal-position">—</p>
+
+          <div class="cvmodal-main-section">
+            <h4>Mục tiêu nghề nghiệp</h4>
+            <p id="cvmodal-objective">—</p>
+          </div>
+
+          <div class="cvmodal-main-section">
+            <h4>Kinh nghiệm làm việc</h4>
+            <div id="cvmodal-experience"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cvmodal-footer">
+        <button id="cvmodal-btn-close" onclick="closeModal()">Đóng</button>
+        <button id="cvmodal-btn-download" onclick="downloadCvPdf()">
+          <span>⬇</span> Tải CV (PDF)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cvmodal-toast"><span id="cvmodal-toast-msg">Thao tác thành công</span></div>
+</div>
+
+<script>
+(function () {
+  window.cvsData = window.cvsData || [];
+  var currentCv = null;
+  var toastTimer;
+
+  function toast(msg) {
+    var el = document.getElementById('cvmodal-toast');
+    document.getElementById('cvmodal-toast-msg').textContent = msg;
+    el.style.opacity = '1';
+    el.style.transform = 'translateX(-50%) translateY(0)';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(-50%) translateY(16px)';
+    }, 2400);
+  }
+
+  function renderSkills(skills) {
+    var wrap = document.getElementById('cvmodal-skills');
+    wrap.innerHTML = (skills || []).map(function (s) {
+      return '<div class="cvmodal-skill-row">' +
+        '<div class="skill-label"><span>' + s.name + '</span></div>' +
+        '<div class="cvmodal-skill-bar"><div class="cvmodal-skill-fill" style="width:' + (s.level || 60) + '%;"></div></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderExperience(experience) {
+    var wrap = document.getElementById('cvmodal-experience');
+    if (!experience || experience.length === 0) {
+      wrap.innerHTML = '<p style="font-size:12.5px;color:#9898a6;">Chưa cập nhật kinh nghiệm làm việc.</p>';
+      return;
+    }
+    wrap.innerHTML = experience.map(function (exp) {
+      var bullets = (exp.bullets || []).map(function (b) { return '<li>' + b + '</li>'; }).join('');
+      return '<div class="cvmodal-exp-item">' +
+        '<div class="cvmodal-exp-head">' +
+          '<span class="cvmodal-exp-title">' + exp.title + '</span>' +
+          '<span class="cvmodal-exp-period">' + exp.period + '</span>' +
+        '</div>' +
+        '<div class="cvmodal-exp-company">' + exp.company + '</div>' +
+        '<ul class="cvmodal-exp-bullets">' + bullets + '</ul>' +
+      '</div>';
+    }).join('');
+  }
+
+  window.openModal = function (cvId) {
+    var cv = window.cvsData.find(function (c) { return c.id === cvId; });
+    if (!cv) {
+      console.warn('[ModalCV] Không tìm thấy CV với id:', cvId);
+      toast('Không tìm thấy CV này');
+      return;
+    }
+    currentCv = cv;
+
+    var photoWrap = document.getElementById('cvmodal-photo-wrap');
+    photoWrap.innerHTML = cv.avatar
+      ? '<img id="cvmodal-photo" src="' + cv.avatar + '" alt="' + cv.name + '">'
+      : '<div id="cvmodal-photo-fallback">' + cv.name.charAt(0) + '</div>';
+
+    document.getElementById('cvmodal-phone').textContent = cv.phone || '—';
+    document.getElementById('cvmodal-email').textContent = cv.email || '—';
+    document.getElementById('cvmodal-location').textContent = cv.location || '—';
+
+    renderSkills(cv.skills);
+
+    document.getElementById('cvmodal-name').textContent = (cv.name || '—').toUpperCase();
+    document.getElementById('cvmodal-position').textContent = cv.targetPosition || '—';
+    document.getElementById('cvmodal-objective').textContent = cv.objective || 'Chưa cập nhật mục tiêu nghề nghiệp.';
+
+    renderExperience(cv.experience);
+
+    document.getElementById('cvmodal-overlay').classList.add('active');
+  };
+
+  window.closeModal = function () {
+    document.getElementById('cvmodal-overlay').classList.remove('active');
+    currentCv = null;
+  };
+
+  document.getElementById('cvmodal-overlay').addEventListener('click', function (e) {
+    if (e.target === document.getElementById('cvmodal-overlay')) window.closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') window.closeModal();
+  });
+
+  window.downloadCvPdf = function () {
+    if (!currentCv) return;
+    if (typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+      toast('Thư viện xuất PDF chưa sẵn sàng, thử lại sau');
+      return;
+    }
+    var btn = document.getElementById('cvmodal-btn-download');
+    btn.disabled = true;
+    var target = document.getElementById('cvmodal-resume');
+
+    html2canvas(target, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(function (canvas) {
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      var pageWidth = doc.internal.pageSize.getWidth();
+      var pageHeight = doc.internal.pageSize.getHeight();
+      var imgWidth = pageWidth;
+      var imgHeight = (canvas.height * imgWidth) / canvas.width;
+      var imgData = canvas.toDataURL('image/jpeg', 0.95);
+
+      var heightLeft = imgHeight, position = 0;
+      doc.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        doc.addPage();
+        doc.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+      doc.save('CV_' + currentCv.name.replace(/\s+/g, '_') + '.pdf');
+      toast('Đã tải CV dạng PDF thành công');
+      btn.disabled = false;
+    }).catch(function (err) {
+      console.error(err);
+      toast('Xuất PDF thất bại, thử lại sau');
+      btn.disabled = false;
+    });
+  };
+})();
+</script>

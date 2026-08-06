@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiểm duyệt nội dung — ViecJob</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink: #0e0e10; --ink-2: #4a4a52; --ink-3: #9898a6; --ink-4: #c8c8d4;
+  --rule: #ebebf0; --surface: #ffffff; --bg: #f7f7f9;
+  --violet: #5b21f5; --violet-2: #7c4dff; --violet-bg: #f0ebff; --violet-mid: #c4b0fa;
+  --green: #16a34a; --green-bg: #dcfce7; --amber: #b45309; --amber-bg: #fef3c7;
+  --red: #dc2626; --red-bg: #fee2e2; --blue: #1d4ed8; --blue-bg: #dbeafe;
+  --pink: #be185d; --pink-bg: #fce7f3;
+  --r: 8px; --r-lg: 12px; --fs-xs: 11px; --fs-sm: 12.5px; --fs-base: 13.5px; --fs-md: 15px; --fs-lg: 18px; --fs-xl: 24px;
+}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:var(--fs-base);
+  padding:0;
+  margin:0;
+}
+
+.content{padding:28px 24px;}
+.page-head{margin-bottom:20px;}
+.page-title{font-size:var(--fs-xl);font-weight:600;margin-bottom:6px;}
+.page-sub{font-size:14px;color:var(--ink-3);}
+
+/* Toolbar: search + trạng thái nhanh (gộp thay cho tabs) */
+.toolbar{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center;}
+.search-box{
+  flex:1;min-width:220px;display:flex;align-items:center;gap:8px;
+  background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:9px 16px;
+}
+.search-box .material-symbols-outlined{font-size:18px;color:var(--ink-3);}
+.search-box input{
+  border:none;outline:none;font-family:inherit;font-size:var(--fs-sm);color:var(--ink);flex:1;background:transparent;
+}
+.quick-status-select{
+  padding:9px 34px 9px 16px;border-radius:999px;border:1px solid var(--rule);background:var(--surface);
+  font-size:var(--fs-sm);font-weight:600;color:var(--violet);cursor:pointer;font-family:inherit;outline:none;
+  appearance:none;-webkit-appearance:none;-moz-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b21f5' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+  min-width:190px;
+}
+.quick-status-select:focus{border-color:var(--violet-mid);}
+
+/* Stats Cards */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-lg);padding:18px;}
+.stat-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.stat-label{font-size:11px;font-weight:600;text-transform:uppercase;color:var(--ink-3);}
+.stat-icon{width:32px;height:32px;background:var(--violet-bg);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--violet);}
+.stat-value{font-size:28px;font-weight:700;margin-bottom:6px;}
+.stat-trend{font-size:12px;display:flex;align-items:center;gap:4px;color:var(--ink-3);}
+.stat-trend.up{color:var(--green);}
+.stat-trend.down{color:var(--red);}
+
+/* Filter Bar */
+.filter-bar{
+  display:flex;gap:16px;margin-bottom:20px;align-items:flex-end;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-lg);padding:16px 20px;
+}
+.filter-group{flex:1;min-width:150px;}
+.filter-label{font-size:10px;font-weight:600;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px;display:block;}
+.filter-select,.filter-input{width:100%;padding:8px 12px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);font-size:var(--fs-sm);outline:none;cursor:pointer;font-family:inherit;}
+.filter-select:focus,.filter-input:focus{border-color:var(--violet-mid);}
+.filter-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.btn-outline{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);font-size:var(--fs-sm);cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn-outline:hover{background:var(--bg);}
+.link-btn{
+  background:none;border:none;color:var(--violet);font-size:var(--fs-sm);font-weight:600;cursor:pointer;
+  font-family:inherit;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+}
+.link-btn:hover{text-decoration:underline;}
+.advanced-filters{display:none;width:100%;gap:16px;padding-top:14px;margin-top:14px;border-top:1px solid var(--rule);flex-wrap:wrap;}
+.advanced-filters.show{display:flex;}
+
+/* Table */
+.data-table{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-lg);overflow-x:auto;margin-bottom:16px;}
+.data-table table{width:100%;min-width:920px;border-collapse:collapse;table-layout:fixed;}
+.data-table th{
+  padding:12px 16px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;
+  color:var(--ink-3);border-bottom:1px solid var(--rule);background:var(--bg);white-space:nowrap;
+}
+.data-table td{padding:14px 16px;border-bottom:1px solid var(--rule);font-size:var(--fs-sm);color:var(--ink-2);vertical-align:middle;overflow:hidden;text-align:center;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover{background:var(--bg);}
+
+.obj-title{font-weight:600;color:var(--ink);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.obj-sub{font-size:11.5px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+.type-badge{display:inline-flex;align-items:center;padding:4px 11px;border-radius:20px;font-size:10.5px;font-weight:700;white-space:nowrap;}
+.type-job{background:var(--blue-bg);color:var(--blue);}
+.type-company{background:var(--violet-bg);color:var(--violet);}
+.type-candidate{background:var(--green-bg);color:#166534;}
+
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:10.5px;font-weight:700;white-space:nowrap;}
+.status-pending{background:var(--amber-bg);color:var(--amber);}
+.status-needs_revision{background:var(--pink-bg);color:var(--pink);}
+.status-approved{background:var(--green-bg);color:var(--green);}
+.status-rejected{background:var(--red-bg);color:var(--red);}
+
+.row-actions{display:flex;gap:6px;justify-content:center;flex-wrap:nowrap;}
+.act-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;width:84px;padding:6px 0;border-radius:8px;font-size:11px;font-weight:600;
+  cursor:pointer;font-family:inherit;border:1.5px solid;white-space:nowrap;background:transparent;box-sizing:border-box;
+}
+.act-btn .material-symbols-outlined{font-size:14px;}
+.act-view{border-color:var(--rule);color:var(--ink-2);}
+.act-view:hover{background:var(--bg);}
+.act-approve{border-color:#85d99a;background:var(--green-bg);color:var(--green);}
+.act-approve:hover{background:var(--green);color:#fff;}
+.act-reject{border-color:#f09595;background:var(--red-bg);color:var(--red);}
+.act-reject:hover{background:var(--red);color:#fff;}
+.act-btn:disabled{opacity:0.4;cursor:not-allowed;}
+.act-btn:disabled:hover{background:inherit;color:inherit;}
+
+.table-footer{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-top:1px solid var(--rule);flex-wrap:wrap;gap:10px;}
+.table-footer-info{font-size:12px;color:var(--ink-3);}
+
+.pagination{display:flex;align-items:center;gap:6px;}
+.pagination-btn{min-width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:transparent;border:1px solid var(--rule);cursor:pointer;font-family:inherit;font-size:12.5px;color:var(--ink-2);}
+.pagination-btn:hover{background:var(--bg);}
+.pagination-btn.active{background:var(--violet);color:white;border-color:var(--violet);font-weight:700;}
+.pagination-btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--ink-3);}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ink);color:#fff;
+  padding:11px 18px;border-radius:999px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;
+  z-index:999;opacity:0;transition:all .3s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.2);
+  white-space:nowrap;font-family:'DM Sans',sans-serif;
+}
+</style>
+</head>
+<body>
+<div class="content">
+  <div class="page-head">
+    <h1 class="page-title">Kiểm duyệt nội dung</h1>
+    <p class="page-sub">Quản lý và phê duyệt các nội dung mới được đăng tải trên nền tảng.</p>
+  </div>
+
+  <!-- Toolbar: tìm kiếm + trạng thái nhanh (gộp thành 1 select thay cho tabs) -->
+  <div class="toolbar">
+    <div class="search-box">
+      <span class="material-symbols-outlined">search</span>
+      <input type="text" id="searchInput" placeholder="Tìm kiếm theo tên, công ty...">
+    </div>
+    <select class="quick-status-select" id="quickStatusFilter">
+      <option value="">Tất cả (<span id="cnt-all">0</span>)</option>
+      <option value="pending">Chờ duyệt (<span id="cnt-pending">0</span>)</option>
+      <option value="needs_revision">Cần chỉnh sửa (<span id="cnt-revision">0</span>)</option>
+      <option value="approved">Đã duyệt (<span id="cnt-approved">0</span>)</option>
+      <option value="rejected">Đã từ chối (<span id="cnt-rejected">0</span>)</option>
+    </select>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-header"><span class="stat-label">Yêu cầu trong 24h qua</span><div class="stat-icon"><span class="material-symbols-outlined" style="font-size:20px;">assignment</span></div></div><div class="stat-value" id="statTotalToday">0</div><div class="stat-trend" id="statTotalTrend">Tính từ dữ liệu hiện có</div></div>
+    <div class="stat-card"><div class="stat-header"><span class="stat-label">Hồ sơ ứng viên chờ duyệt</span><div class="stat-icon"><span class="material-symbols-outlined" style="font-size:20px;">description</span></div></div><div class="stat-value" id="statNewCandidates">0</div><div class="stat-trend" id="statCandidatesTrend">Trên tổng số hồ sơ đã gửi</div></div>
+    <div class="stat-card"><div class="stat-header"><span class="stat-label">Doanh nghiệp chờ duyệt</span><div class="stat-icon"><span class="material-symbols-outlined" style="font-size:20px;">business</span></div></div><div class="stat-value" id="statCompaniesPending">0</div><div class="stat-trend" id="statCompaniesTrend">Đang chờ xác thực</div></div>
+    <div class="stat-card"><div class="stat-header"><span class="stat-label">Thời gian duyệt TB</span><div class="stat-icon"><span class="material-symbols-outlined" style="font-size:20px;">schedule</span></div></div><div class="stat-value" id="statAvgTime">—</div><div class="stat-trend">Tính trên các yêu cầu đã xử lý</div></div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label class="filter-label">Loại đối tượng</label>
+      <select class="filter-select" id="objectFilter">
+        <option value="">Tất cả</option>
+        <option value="company">Doanh nghiệp</option>
+        <option value="candidate">Ứng viên</option>
+        <option value="job">Tin tuyển dụng</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label">Thời gian</label>
+      <select class="filter-select" id="timeFilter">
+        <option value="">Tất cả thời gian</option>
+        <option value="24h">24 giờ qua</option>
+        <option value="7d">7 ngày qua</option>
+        <option value="30d">30 ngày qua</option>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button class="link-btn" id="advancedFilterToggle">
+        <span class="material-symbols-outlined" style="font-size:16px;">tune</span> Bộ lọc nâng cao
+      </button>
+      <button class="btn-outline" id="clearFiltersBtn">
+        <span class="material-symbols-outlined" style="font-size:16px;">filter_alt_off</span> Xóa bộ lọc
+      </button>
+    </div>
+
+    <div class="advanced-filters" id="advancedFilters">
+      <div class="filter-group">
+        <label class="filter-label">Từ ngày</label>
+        <input class="filter-input" type="date" id="dateFrom">
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Đến ngày</label>
+        <input class="filter-input" type="date" id="dateTo">
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="data-table">
+    <table>
+      <colgroup>
+        <col style="width:26%;">
+        <col style="width:17%;">
+        <col style="width:14%;">
+        <col style="width:14%;">
+        <col style="width:29%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>ĐỐI TƯỢNG</th>
+          <th>LOẠI</th>
+          <th>NGÀY GỬI</th>
+          <th>TRẠNG THÁI</th>
+          <th>THAO TÁC</th>
+        </tr>
+      </thead>
+      <tbody id="requestTableBody"></tbody>
+    </table>
+    <div class="table-footer">
+      <span class="table-footer-info" id="tableFooterInfo">Đang hiển thị 0 trên 0 yêu cầu</span>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Container cho Modal "Chi tiết kiểm duyệt" — LOAD ĐỘNG qua fetch -->
+<div id="kiemDuyetModalContainer"></div>
+
+<!-- Toast -->
+<div id="toast">
+  <span class="material-symbols-outlined" style="font-size:16px;" id="toast-icon">check_circle</span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+  // ============================================================
+  // Helper: tạo mốc thời gian TƯƠNG ĐỐI so với hiện tại
+  // ============================================================
+  function agoISO(days, hours = 0, minutes = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() - days);
+    d.setHours(d.getHours() - hours, d.getMinutes() - minutes, 0, 0);
+    return d.toISOString();
+  }
+  function afterMinutes(iso, minutes) {
+    return new Date(new Date(iso).getTime() + minutes * 60000).toISOString();
+  }
+
+  // ============================================================
+  // DỮ LIỆU MẪU — có trạng thái "needs_revision" (Cần chỉnh sửa)
+  // ============================================================
+  const requests = [
+    { id:1, type:"company", title:"Công ty TNHH TechVision", objectName:"Công ty TNHH TechVision", taxCode:"0101234567", email:"contact@techvision.vn", phone:"024 7300 1234", address:"Tòa nhà TechVision, 123 Nguyễn Trãi, Thanh Xuân, Hà Nội", representative:"Trần Văn Minh", industry:"Công nghệ thông tin", submitDate: agoISO(0,3), status:"needs_revision", revisionNote:"Thiếu bản sao Giấy chứng nhận đăng ký kinh doanh. Vui lòng bổ sung để tiếp tục xét duyệt.", requestType:"ĐĂNG KÝ TÀI KHOẢN" },
+    { id:2, type:"candidate", title:"Nguyễn Văn An", objectName:"Nguyễn Văn An", position:"UI/UX Designer", experience:"5 năm", email:"an.nguyen@email.com", phone:"0983 456 789", cvFile:"CV_NguyenVanAn_2024.pdf", skills:"Figma, Adobe XD, Sketch, UI Design", submitDate: agoISO(0,5), status:"pending", requestType:"HỒ SƠ ỨNG VIÊN" },
+    { id:3, type:"job", title:"Senior Product Manager", objectName:"FPT Software", jobTitle:"Senior Product Manager", salary:"3000 - 4000 USD", location:"Hà Nội", deadline:"30/06", description:"FPT Software đang tìm kiếm Product Manager có kinh nghiệm 5+ năm, ưu tiên đã làm sản phẩm fintech hoặc thương mại điện tử quy mô lớn.", submitDate: agoISO(0,9), status:"pending", requestType:"TIN TUYỂN DỤNG" },
+    { id:4, type:"candidate", title:"Đặng Thu Trang", objectName:"Đặng Thu Trang", position:"Content Marketing", experience:"2 năm", email:"trang.dang@email.com", phone:"0912 222 333", cvFile:"CV_DangThuTrang.pdf", skills:"SEO, Content Planning, Canva", submitDate: agoISO(0,14), status:"approved", resolvedDate: afterMinutes(agoISO(0,14), 22), requestType:"HỒ SƠ ỨNG VIÊN" },
+    { id:5, type:"company", title:"Công ty Cổ phần Grab Vietnam", objectName:"Grab Vietnam", taxCode:"0109876543", email:"hr@grab.com.vn", phone:"028 7300 1234", address:"Tầng 25, Tòa nhà Saigon Centre, 65 Lê Lợi, Quận 1, TP.HCM", representative:"Michael Tan", industry:"Logistics / Công nghệ", submitDate: agoISO(0,20), status:"pending", requestType:"ĐĂNG KÝ TÀI KHOẢN" },
+
+    { id:6, type:"job", title:"Backend Developer (NodeJS)", objectName:"Shopee Vietnam", jobTitle:"Backend Developer (NodeJS)", salary:"25 - 35 triệu", location:"TP.HCM", deadline:"15/07", description:"Tuyển Backend Developer có kinh nghiệm NodeJS, microservices, xử lý hệ thống lượng truy cập lớn.", submitDate: agoISO(1,4), status:"pending", requestType:"TIN TUYỂN DỤNG" },
+    { id:7, type:"candidate", title:"Trần Thị Bích Ngọc", objectName:"Trần Thị Bích Ngọc", position:"Frontend Developer", experience:"3 năm", email:"bichngoc.tran@email.com", phone:"0975 123 456", cvFile:"CV_TranThiBichNgoc.pdf", skills:"ReactJS, VueJS, HTML5, CSS3", submitDate: agoISO(2,6), status:"needs_revision", revisionNote:"File CV bị lỗi định dạng, không mở được. Yêu cầu ứng viên nộp lại CV dạng PDF.", requestType:"HỒ SƠ ỨNG VIÊN" },
+    { id:8, type:"company", title:"Công ty Cổ phần Sữa Việt Nam (Vinamilk)", objectName:"Vinamilk", taxCode:"0300588569", email:"hr@vinamilk.com.vn", phone:"028 3822 1234", address:"Số 10, Tân Trào, P. Tân Phú, Quận 7, TP.HCM", representative:"Lê Thị Hoa", industry:"Sản xuất / Chế biến", submitDate: agoISO(3,2), status:"rejected", resolvedDate: afterMinutes(agoISO(3,2), 40), requestType:"ĐĂNG KÝ TÀI KHOẢN" },
+    { id:9, type:"candidate", title:"Phạm Quốc Huy", objectName:"Phạm Quốc Huy", position:"Data Analyst", experience:"1 năm", email:"huy.pham@email.com", phone:"0977 888 999", cvFile:"CV_PhamQuocHuy.pdf", skills:"SQL, Power BI, Python cơ bản", submitDate: agoISO(4,8), status:"pending", requestType:"HỒ SƠ ỨNG VIÊN" },
+    { id:10, type:"job", title:"Nhân viên Chăm sóc Khách hàng", objectName:"Momo Kitchen", jobTitle:"Nhân viên Chăm sóc Khách hàng", salary:"8 - 12 triệu", location:"TP.HCM", deadline:"10/07", description:"Nội dung tin đăng có dấu hiệu spam số điện thoại và từ khóa không phù hợp chính sách nền tảng.", submitDate: agoISO(5,1), status:"rejected", resolvedDate: afterMinutes(agoISO(5,1), 15), requestType:"TIN TUYỂN DỤNG" },
+
+    { id:11, type:"company", title:"Công ty TNHH Thương mại Hòa Phát", objectName:"Hòa Phát Trading", taxCode:"0102345678", email:"tuyendung@hoaphat.vn", phone:"024 6655 8899", address:"Số 39 Nguyễn Đình Chiểu, Hai Bà Trưng, Hà Nội", representative:"Nguyễn Thị Lan", industry:"Bán lẻ / Thương mại", submitDate: agoISO(9,5), status:"pending", requestType:"ĐĂNG KÝ TÀI KHOẢN" },
+    { id:12, type:"candidate", title:"Lê Hoàng Nam", objectName:"Lê Hoàng Nam", position:"DevOps Engineer", experience:"4 năm", email:"nam.le@email.com", phone:"0966 111 222", cvFile:"CV_LeHoangNam.pdf", skills:"Docker, Kubernetes, AWS, CI/CD", submitDate: agoISO(12,0), status:"approved", resolvedDate: afterMinutes(agoISO(12,0), 18), requestType:"HỒ SƠ ỨNG VIÊN" },
+    { id:13, type:"job", title:"Kế toán Tổng hợp", objectName:"Techcombank", jobTitle:"Kế toán Tổng hợp", salary:"15 - 20 triệu", location:"Hà Nội", deadline:"01/08", description:"Tuyển kế toán tổng hợp có chứng chỉ hành nghề, kinh nghiệm ngành ngân hàng ưu tiên.", submitDate: agoISO(18,3), status:"approved", resolvedDate: afterMinutes(agoISO(18,3), 25), requestType:"TIN TUYỂN DỤNG" },
+    { id:14, type:"candidate", title:"Vũ Thị Kim Anh", objectName:"Vũ Thị Kim Anh", position:"HR Executive", experience:"2 năm", email:"kimanh.vu@email.com", phone:"0933 444 555", cvFile:"CV_VuThiKimAnh.pdf", skills:"Tuyển dụng, C&B, Đào tạo nội bộ", submitDate: agoISO(33,6), status:"pending", requestType:"HỒ SƠ ỨNG VIÊN" }
+  ];
+
+  // Expose để Modal chi tiết (load qua fetch) dùng chung dữ liệu
+  window.requestsData = requests;
+
+  let currentPage = 1;
+  const itemsPerPage = 5;
+
+  /* ============================================================
+     TOAST
+  ============================================================ */
+  function showToast(msg, icon, color) {
+    icon = icon || 'check_circle'; color = color || '#16a34a';
+    const t = document.getElementById('toast');
+    document.getElementById('toast-icon').textContent = icon;
+    document.getElementById('toast-icon').style.color = color;
+    document.getElementById('toast-msg').textContent = msg;
+    t.style.opacity = '1';
+    t.style.transform = 'translateX(-50%) translateY(0)';
+    clearTimeout(t._t);
+    t._t = setTimeout(() => {
+      t.style.opacity = '0';
+      t.style.transform = 'translateX(-50%) translateY(16px)';
+    }, 2600);
+  }
+  window.showToast = showToast;
+
+  /* ============================================================
+     FILTER
+  ============================================================ */
+  function getFilteredRequests() {
+    const object = document.getElementById('objectFilter').value;
+    const time = document.getElementById('timeFilter').value;
+    const quickStatus = document.getElementById('quickStatusFilter').value;
+    const search = document.getElementById('searchInput').value.trim().toLowerCase();
+    const dateFrom = document.getElementById('dateFrom').value;
+    const dateTo = document.getElementById('dateTo').value;
+
+    return requests.filter(r => {
+      if (object && r.type !== object) return false;
+      if (quickStatus && r.status !== quickStatus) return false;
+      if (search && !r.title.toLowerCase().includes(search) && !(r.objectName || '').toLowerCase().includes(search)) return false;
+      if (time) {
+        const hoursDiff = (new Date() - new Date(r.submitDate)) / (1000 * 60 * 60);
+        if (time === '24h' && hoursDiff > 24) return false;
+        if (time === '7d' && hoursDiff > 168) return false;
+        if (time === '30d' && hoursDiff > 720) return false;
+      }
+      if (dateFrom && new Date(r.submitDate) < new Date(dateFrom)) return false;
+      if (dateTo && new Date(r.submitDate) > new Date(dateTo + 'T23:59:59')) return false;
+      return true;
+    });
+  }
+
+  /* ============================================================
+     STAT CARDS + ĐẾM SỐ CHO SELECT TRẠNG THÁI
+  ============================================================ */
+  function updateStatCards() {
+    const now = new Date();
+    const hoursSince = (iso) => (now - new Date(iso)) / (1000 * 60 * 60);
+
+    const totalToday = requests.filter(r => hoursSince(r.submitDate) <= 24).length;
+    const candidatesPending = requests.filter(r => r.type === 'candidate' && (r.status === 'pending' || r.status === 'needs_revision')).length;
+    const candidatesTotal = requests.filter(r => r.type === 'candidate').length;
+    const companiesPending = requests.filter(r => r.type === 'company' && (r.status === 'pending' || r.status === 'needs_revision')).length;
+
+    const resolved = requests.filter(r => r.resolvedDate);
+    let avgLabel = '—';
+    if (resolved.length > 0) {
+      const avgMin = resolved.reduce((sum, r) => sum + (new Date(r.resolvedDate) - new Date(r.submitDate)) / 60000, 0) / resolved.length;
+      avgLabel = Math.round(avgMin) + 'm';
+    }
+
+    document.getElementById('statTotalToday').innerText = totalToday;
+    document.getElementById('statNewCandidates').innerText = candidatesPending;
+    document.getElementById('statCandidatesTrend').innerText = `${candidatesPending}/${candidatesTotal} hồ sơ đang chờ`;
+    document.getElementById('statCompaniesPending').innerText = companiesPending;
+    document.getElementById('statAvgTime').innerText = avgLabel;
+
+    document.getElementById('cnt-all').textContent = requests.length;
+    document.getElementById('cnt-pending').textContent = requests.filter(r => r.status === 'pending').length;
+    document.getElementById('cnt-revision').textContent = requests.filter(r => r.status === 'needs_revision').length;
+    document.getElementById('cnt-approved').textContent = requests.filter(r => r.status === 'approved').length;
+    document.getElementById('cnt-rejected').textContent = requests.filter(r => r.status === 'rejected').length;
+  }
+
+  /* ============================================================
+     HELPERS HIỂN THỊ
+  ============================================================ */
+  function formatDateShort(dateStr) {
+    const d = new Date(dateStr);
+    const now = new Date();
+    const isToday = d.toDateString() === now.toDateString();
+    const hh = d.getHours().toString().padStart(2, '0');
+    const mm = d.getMinutes().toString().padStart(2, '0');
+    if (isToday) return `Hôm nay, ${hh}:${mm}`;
+    return `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`;
+  }
+
+  function formatDateFull(dateStr) {
+    const d = new Date(dateStr);
+    return `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}, ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+  }
+  window.formatDateFull = formatDateFull;
+
+  const TYPE_META = {
+    company:   { cls: 'type-company',   label: '🏢 TÀI KHOẢN CÔNG TY' },
+    candidate: { cls: 'type-candidate', label: '📄 HỒ SƠ ỨNG VIÊN' },
+    job:       { cls: 'type-job',       label: '📌 TIN TUYỂN DỤNG' }
+  };
+  const STATUS_META = {
+    pending:        { cls: 'status-pending',        label: 'CHỜ DUYỆT' },
+    needs_revision: { cls: 'status-needs_revision', label: 'CẦN CHỈNH SỬA' },
+    approved:       { cls: 'status-approved',        label: 'ĐÃ DUYỆT' },
+    rejected:       { cls: 'status-rejected',        label: 'ĐÃ TỪ CHỐI' }
+  };
+
+  function subtitleFor(r) {
+    if (r.type === 'company') return `MST: ${r.taxCode}`;
+    if (r.type === 'candidate') return r.position;
+    return r.objectName;
+  }
+
+  /* ============================================================
+     RENDER TABLE
+  ============================================================ */
+  function renderList() {
+    updateStatCards();
+    const filtered = getFilteredRequests();
+    const totalPages = Math.ceil(filtered.length / itemsPerPage);
+    if (currentPage > totalPages) currentPage = Math.max(1, totalPages);
+    const start = (currentPage - 1) * itemsPerPage;
+    const paginated = filtered.slice(start, start + itemsPerPage);
+    const tbody = document.getElementById('requestTableBody');
+
+    if (paginated.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state">📭 Không có yêu cầu kiểm duyệt nào</div></td></tr>';
+    } else {
+      tbody.innerHTML = paginated.map(r => {
+        const t = TYPE_META[r.type];
+        const s = STATUS_META[r.status] || STATUS_META.pending;
+        const canAct = r.status === 'pending' || r.status === 'needs_revision';
+        return `<tr>
+          <td><div class="obj-title">${r.title}</div><div class="obj-sub">${subtitleFor(r)}</div></td>
+          <td><span class="type-badge ${t.cls}">${t.label}</span></td>
+          <td>${formatDateShort(r.submitDate)}</td>
+          <td><span class="status-badge ${s.cls}">${s.label}</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="act-btn act-view" onclick="openKiemDuyetModal(${r.id})">
+                <span class="material-symbols-outlined">visibility</span> Xem
+              </button>
+              <button class="act-btn act-approve" onclick="approveRequest(${r.id})" ${canAct ? '' : 'disabled'}>
+                <span class="material-symbols-outlined">check_circle</span> Duyệt
+              </button>
+              <button class="act-btn act-reject" onclick="rejectRequest(${r.id})" ${canAct ? '' : 'disabled'}>
+                <span class="material-symbols-outlined">cancel</span> Từ chối
+              </button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('tableFooterInfo').textContent =
+      filtered.length === 0
+        ? 'Đang hiển thị 0 trên 0 yêu cầu'
+        : `Đang hiển thị ${start + 1} - ${Math.min(start + itemsPerPage, filtered.length)} trên ${filtered.length} yêu cầu`;
+
+    let pagHtml = `<button class="pagination-btn" onclick="changePage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+    for (let i=1; i<=Math.min(totalPages,5); i++) {
+      pagHtml += `<button class="pagination-btn ${currentPage===i?'active':''}" onclick="changePage(${i})">${i}</button>`;
+    }
+    if (totalPages > 5) pagHtml += `<span style="color:var(--ink-3);padding:0 4px;">...</span><button class="pagination-btn" onclick="changePage(${totalPages})">${totalPages}</button>`;
+    pagHtml += `<button class="pagination-btn" onclick="changePage(${currentPage+1})" ${currentPage===totalPages||totalPages===0?'disabled':''}>›</button>`;
+    document.getElementById('pagination').innerHTML = pagHtml;
+  }
+  window.renderList = renderList;
+
+  function changePage(page) {
+    const totalPages = Math.ceil(getFilteredRequests().length / itemsPerPage);
+    if (page >= 1 && page <= totalPages) {
+      currentPage = page;
+      renderList();
+    }
+  }
+
+  /* ============================================================
+     DUYỆT / TỪ CHỐI — code luôn, hoạt động đầy đủ ngay bây giờ
+  ============================================================ */
+  function approveRequest(id) {
+    const req = requests.find(r => r.id === id);
+    if (req && (req.status === 'pending' || req.status === 'needs_revision')) {
+      req.status = 'approved';
+      req.resolvedDate = new Date().toISOString();
+      renderList();
+      showToast(`Đã duyệt "${req.title}"`, 'check_circle', '#16a34a');
+    }
+  }
+  window.approveRequest = approveRequest;
+
+  function rejectRequest(id) {
+    const req = requests.find(r => r.id === id);
+    if (req && (req.status === 'pending' || req.status === 'needs_revision')) {
+      req.status = 'rejected';
+      req.resolvedDate = new Date().toISOString();
+      renderList();
+      showToast(`Đã từ chối "${req.title}"`, 'cancel', '#dc2626');
+    }
+  }
+  window.rejectRequest = rejectRequest;
+
+  /* ============================================================
+     "XEM" → MỞ ModalChiTietKiemDuyet (component load qua fetch)
+     ★ Thiết kế giao diện bên trong modal sẽ được cập nhật sau khi
+     bạn gửi mẫu — hiện tại đã có bản chạy được đầy đủ chức năng.
+  ============================================================ */
+  function openKiemDuyetModal(id) {
+    if (typeof window.openModal !== 'function') {
+      showToast('Modal chi tiết đang tải, vui lòng thử lại...', 'hourglass_top', '#7e7383');
+      return;
+    }
+    window.openModal(id);
+  }
+  window.openKiemDuyetModal = openKiemDuyetModal;
+
+  async function loadKiemDuyetModalComponent() {
+    try {
+      const res = await fetch('../Component/ModalChiTietKiemDuyet.html');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const html = await res.text();
+
+      const temp = document.createElement('div');
+      temp.innerHTML = html;
+
+      const container = document.getElementById('kiemDuyetModalContainer');
+      Array.from(temp.childNodes).forEach(node => {
+        if (node.nodeName !== 'SCRIPT') container.appendChild(node);
+      });
+      temp.querySelectorAll('script').forEach(oldScript => {
+        const script = document.createElement('script');
+        for (const attr of oldScript.attributes) script.setAttribute(attr.name, attr.value);
+        script.textContent = oldScript.textContent;
+        document.body.appendChild(script);
+      });
+      console.log('✅ Đã load ModalChiTietKiemDuyet.html');
+    } catch (err) {
+      console.error('[Modal Kiểm duyệt] Load thất bại:', err);
+      showToast('Không tải được modal chi tiết kiểm duyệt', 'error', '#dc2626');
+    }
+  }
+
+  /* ============================================================
+     EVENTS
+  ============================================================ */
+  document.getElementById('objectFilter').addEventListener('change', () => { currentPage = 1; renderList(); });
+  document.getElementById('timeFilter').addEventListener('change', () => { currentPage = 1; renderList(); });
+  document.getElementById('quickStatusFilter').addEventListener('change', () => { currentPage = 1; renderList(); });
+  document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; renderList(); });
+  document.getElementById('dateFrom').addEventListener('change', () => { currentPage = 1; renderList(); });
+  document.getElementById('dateTo').addEventListener('change', () => { currentPage = 1; renderList(); });
+
+  document.getElementById('advancedFilterToggle').addEventListener('click', () => {
+    document.getElementById('advancedFilters').classList.toggle('show');
+  });
+
+  document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+    document.getElementById('objectFilter').value = '';
+    document.getElementById('timeFilter').value = '';
+    document.getElementById('quickStatusFilter').value = '';
+    document.getElementById('searchInput').value = '';
+    document.getElementById('dateFrom').value = '';
+    document.getElementById('dateTo').value = '';
+    currentPage = 1;
+    renderList();
+    showToast('Đã xóa bộ lọc', 'filter_alt_off', '#5b21f5');
+  });
+
+  /* ============================================================
+     INIT
+  ============================================================ */
+  loadKiemDuyetModalComponent().then(() => renderList());
+</script>
+</body>
+</html>

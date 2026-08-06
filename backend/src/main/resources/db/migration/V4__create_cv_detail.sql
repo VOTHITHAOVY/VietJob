@@ -1,0 +1,5 @@
+-- ============================================================
+-- V4__create_cv_detail.sql
+-- Bang: EDUCATION, EXPERIENCE, SKILL, CV_SKILL, CERTIFICATE, PROJECT, LANGUAGE, CV_LANGUAGE
+-- TODO: viet CREATE TABLE theo cu phap PostgreSQL
+-- ============================================================

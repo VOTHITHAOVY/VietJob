@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý CV — ViecJob</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --ink: #0e0e10;
+      --ink-2: #4a4a52;
+      --ink-3: #9898a6;
+      --ink-4: #c8c8d4;
+      --rule: #ebebf0;
+      --surface: #ffffff;
+      --bg: #f7f7f9;
+      --violet: #5b21f5;
+      --violet-2: #7c4dff;
+      --violet-bg: #f0ebff;
+      --violet-mid: #c4b0fa;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --r: 8px;
+      --r-lg: 12px;
+      --fs-xs: 11px;
+      --fs-sm: 12.5px;
+      --fs-base: 13.5px;
+      --fs-xl: 24px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: var(--fs-base);
+      line-height: 1.5;
+      margin: 0;
+      padding: 0;
+    }
+
+    .content { padding: 28px 24px; }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .page-title { font-size: var(--fs-xl); font-weight: 600; color: var(--ink); }
+    .page-sub { font-size: var(--fs-sm); color: var(--ink-3); margin-top: 4px; }
+
+    .filter-bar {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .filter-group { flex: 1; min-width: 150px; }
+    .filter-label {
+      font-size: 10px; font-weight: 600; text-transform: uppercase;
+      color: var(--ink-3); margin-bottom: 6px; display: block;
+    }
+    .filter-select, .filter-input {
+      width: 100%; padding: 8px 12px; background: var(--surface);
+      border: 1px solid var(--rule); border-radius: var(--r);
+      font-size: var(--fs-sm); font-family: inherit; color: var(--ink); outline: none;
+    }
+    .filter-select:focus, .filter-input:focus { border-color: var(--violet-mid); }
+    input[type="date"] { color-scheme: light; cursor: pointer; }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 5px; padding: 8px 14px;
+      background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r);
+      font-size: var(--fs-sm); font-weight: 500; color: var(--ink-2); cursor: pointer; font-family: inherit;
+    }
+    .btn-outline:hover { background: var(--bg); border-color: var(--ink-4); }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+      background: var(--violet); border: none; border-radius: var(--r);
+      font-size: var(--fs-sm); font-weight: 500; color: #fff; cursor: pointer; font-family: inherit;
+    }
+    .btn-primary:hover { background: var(--violet-2); }
+
+    .data-table {
+      width: 100%; background: var(--surface); border: 1px solid var(--rule);
+      border-radius: var(--r-lg); overflow-x: auto;
+    }
+    .data-table table { width: 100%; border-collapse: collapse; min-width: 920px; }
+    .data-table th {
+      padding: 12px 16px; text-align: left; font-size: 10px; font-weight: 600;
+      text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--rule);
+      background: var(--surface); white-space: nowrap;
+    }
+    .data-table td {
+      padding: 12px 16px; border-bottom: 1px solid var(--rule);
+      font-size: var(--fs-sm); color: var(--ink-2); vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover { background: var(--bg); }
+
+    .cand-cell { display: flex; align-items: center; gap: 10px; }
+    .cand-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--violet-bg); }
+    .cand-avatar-fallback {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; background: var(--violet-bg);
+      color: var(--violet); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
+    }
+    .cand-name { font-weight: 600; color: var(--ink); }
+    .cand-position { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+
+    .skill-tag {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px;
+      background: var(--violet-bg); color: var(--violet); font-size: 11px; font-weight: 600;
+      margin-right: 4px; margin-bottom: 4px; white-space: nowrap;
+    }
+    .skill-tag.more { background: var(--bg); color: var(--ink-3); }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap;
+    }
+    .status-active { background: var(--green-bg); color: #166534; }
+    .status-flagged { background: var(--red-bg); color: #7a1f1f; }
+    .status-new { background: var(--amber-bg); color: var(--amber); }
+
+    .action-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 6px 14px; border-radius: 7px; font-size: 11.5px; font-weight: 500;
+      cursor: pointer; background: transparent; font-family: inherit; border: 1.5px solid #afa9ec; color: #3c3489;
+    }
+    .action-btn:hover { background: #eeedfe; }
+    .action-btn svg { width: 13px; height: 13px; }
+
+    .pagination { display: flex; align-items: center; justify-content: center; padding: 14px 16px; border-top: 1px solid var(--rule); }
+    .pagination-controls { display: flex; gap: 4px; align-items: center; }
+    .pagination-btn {
+      min-width: 32px; height: 32px; padding: 0 6px; display: flex; align-items: center; justify-content: center;
+      border-radius: 7px; border: 1.5px solid transparent; background: transparent; color: var(--ink-3);
+      font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit;
+    }
+    .pagination-btn:hover { background: var(--bg); color: var(--ink); border-color: var(--rule); }
+    .pagination-btn.active { background: #eeedfe; color: #3c3489; border-color: #afa9ec; font-weight: 600; }
+    .pagination-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px;
+      z-index: 999; opacity: 0; transition: all .3s; pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2); white-space: nowrap; font-family: 'DM Sans', sans-serif;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="content">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Quản lý CV</h1>
+        <p class="page-sub" id="cvCountSub">— CV trong hệ thống</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-outline" id="exportExcelBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>Xuất dữ liệu
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label class="filter-label">Vị trí ứng tuyển</label>
+        <select class="filter-select" id="positionFilter">
+          <option value="">Tất cả</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Trạng thái</label>
+        <select class="filter-select" id="statusFilter">
+          <option value="">Tất cả</option>
+          <option value="active">Đã duyệt</option>
+          <option value="new">Mới nộp</option>
+          <option value="flagged">Cần xem xét</option>
+        </select>
+      </div>
+      <div class="filter-group" style="flex:2;">
+        <label class="filter-label">Khoảng ngày cập nhật</label>
+        <div style="display:flex;gap:6px;">
+          <input class="filter-input" type="date" id="dateFrom" style="flex:1;">
+          <span style="display:flex;align-items:center;">—</span>
+          <input class="filter-input" type="date" id="dateTo" style="flex:1;">
+        </div>
+      </div>
+      <button class="btn-outline" id="clearFiltersBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>Xóa bộ lọc
+      </button>
+    </div>
+
+    <div class="data-table">
+      <table>
+        <thead>
+          <tr>
+            <th>ỨNG VIÊN</th>
+            <th>LIÊN HỆ</th>
+            <th>KỸ NĂNG</th>
+            <th style="text-align:center;">CẬP NHẬT</th>
+            <th style="text-align:center;">TRẠNG THÁI</th>
+            <th style="text-align:center;">THAO TÁC</th>
+          </tr>
+        </thead>
+        <tbody id="cvTableBody"></tbody>
+      </table>
+      <div class="pagination">
+        <div class="pagination-controls" id="paginationControls"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container cho Modal "Xem CV" — LOAD ĐỘNG qua fetch từ Component/ModalCV.html -->
+  <div id="cvModalContainer"></div>
+
+  <!-- Toast -->
+  <div id="toast">
+    <span class="material-symbols-outlined" style="font-size:16px;" id="toast-icon">check_circle</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    /* ═══════════════════════════════════════════════
+       DỮ LIỆU CV — mỗi CV gồm đúng các trường của form
+       "điền CV" (Họ và tên, Vị trí ứng tuyển, Email, SĐT,
+       Mục tiêu nghề nghiệp, Kinh nghiệm làm việc, Kỹ năng)
+    ═══════════════════════════════════════════════ */
+    const cvsData = [
+      {
+        id: 1, name: "Nguyễn Văn A", targetPosition: "Marketing Executive",
+        email: "vana.nguyen@example.com", phone: "0901 234 567", location: "Quận 1, TP. HCM",
+        avatar: "https://i.pravatar.cc/160?img=12",
+        objective: "Tôi là một chuyên gia Marketing với hơn 3 năm kinh nghiệm trong lĩnh vực Digital. Mục tiêu của tôi là áp dụng những kiến thức về SEO và Content vào sự phát triển của công ty, đồng thời không ngừng học hỏi để nâng cao chuyên môn.",
+        experience: [
+          { title: "Digital Marketing Specialist", company: "VietCorp JSC", period: "01/2021 - Hiện tại",
+            bullets: ["Quản lý ngân sách quảng cáo 500tr/tháng trên Facebook Ads & Google Ads", "Tăng tỷ lệ chuyển đổi website lên 40% thông qua tối ưu Landing Page"] },
+          { title: "Marketing Intern", company: "AdWave Agency", period: "06/2020 - 12/2020",
+            bullets: ["Hỗ trợ lên kế hoạch nội dung cho 5 khách hàng B2B", "Phân tích số liệu chiến dịch bằng Google Analytics"] }
+        ],
+        skills: [
+          { name: "SEO Marketing", level: 88 },
+          { name: "Content Strategy", level: 80 },
+          { name: "Google Analytics", level: 72 }
+        ],
+        updatedDate: "2024-11-20", status: "active"
+      },
+      {
+        id: 2, name: "Trần Thị Bích Ngọc", targetPosition: "Frontend Developer",
+        email: "bichngoc.tran@email.com", phone: "0975 123 456", location: "Cầu Giấy, Hà Nội",
+        avatar: "https://i.pravatar.cc/160?img=32",
+        objective: "Frontend Developer với 3 năm kinh nghiệm xây dựng giao diện web hiện đại, tối ưu hiệu năng và trải nghiệm người dùng. Mong muốn gia nhập một đội ngũ sản phẩm năng động để phát triển các ứng dụng quy mô lớn.",
+        experience: [
+          { title: "Frontend Developer", company: "TechBridge Solutions", period: "03/2022 - Hiện tại",
+            bullets: ["Xây dựng hệ thống component dùng chung cho 4 sản phẩm nội bộ bằng ReactJS", "Tối ưu tốc độ tải trang giảm 35% bằng lazy-loading và code-splitting"] }
+        ],
+        skills: [
+          { name: "ReactJS", level: 90 },
+          { name: "TypeScript", level: 78 },
+          { name: "TailwindCSS", level: 85 }
+        ],
+        updatedDate: "2024-11-22", status: "new"
+      },
+      {
+        id: 3, name: "Lê Hoàng Nam", targetPosition: "Business Analyst",
+        email: "nam.le@email.com", phone: "0912 998 776", location: "Quận 3, TP. HCM",
+        avatar: "https://i.pravatar.cc/160?img=51",
+        objective: "Business Analyst với thế mạnh phân tích dữ liệu và quy trình vận hành, từng tham gia triển khai 3 dự án chuyển đổi số cho doanh nghiệp vừa và nhỏ. Định hướng phát triển sang mảng Product Management trong 2 năm tới.",
+        experience: [
+          { title: "Business Analyst", company: "Masan Group", period: "07/2021 - Hiện tại",
+            bullets: ["Thu thập & chuẩn hoá yêu cầu nghiệp vụ cho hệ thống ERP nội bộ", "Xây dựng 20+ báo cáo Power BI phục vụ ra quyết định cấp quản lý"] },
+          { title: "Junior BA", company: "Vietcombank", period: "01/2020 - 06/2021",
+            bullets: ["Hỗ trợ khảo sát quy trình cho dự án số hoá chứng từ"] }
+        ],
+        skills: [
+          { name: "Power BI", level: 82 },
+          { name: "SQL", level: 75 },
+          { name: "Process Mapping", level: 70 }
+        ],
+        updatedDate: "2024-11-10", status: "active"
+      },
+      {
+        id: 4, name: "Phạm Thu Hương", targetPosition: "HR Executive",
+        email: "huong.pham@email.com", phone: "0983 456 123", location: "Ba Đình, Hà Nội",
+        avatar: "https://i.pravatar.cc/160?img=45",
+        objective: "Chuyên viên nhân sự với kinh nghiệm tuyển dụng và đào tạo nội bộ, mong muốn tìm kiếm môi trường chuyên nghiệp để phát triển sâu hơn về mảng C&B (Compensation & Benefits).",
+        experience: [
+          { title: "HR Executive", company: "NashTech", period: "09/2022 - Hiện tại",
+            bullets: ["Tuyển dụng trung bình 15 vị trí/tháng cho khối kỹ thuật", "Tổ chức 6 chương trình onboarding cho nhân viên mới"] }
+        ],
+        skills: [
+          { name: "Tuyển dụng", level: 85 },
+          { name: "Đào tạo nội bộ", level: 68 }
+        ],
+        updatedDate: "2024-10-28", status: "flagged"
+      },
+      {
+        id: 5, name: "Đỗ Minh Khoa", targetPosition: "DevOps Engineer",
+        email: "khoa.do@email.com", phone: "0909 887 766", location: "Hải Châu, Đà Nẵng",
+        avatar: "https://i.pravatar.cc/160?img=68",
+        objective: "DevOps Engineer với 4 năm kinh nghiệm triển khai hạ tầng cloud (AWS/Azure), xây dựng pipeline CI/CD giúp rút ngắn thời gian release từ vài ngày xuống còn vài giờ.",
+        experience: [
+          { title: "Cloud DevOps Engineer", company: "KMS Technology", period: "02/2021 - Hiện tại",
+            bullets: ["Xây dựng pipeline CI/CD với GitLab CI cho 8 dự án khách hàng Mỹ", "Triển khai Kubernetes cluster giảm 30% chi phí hạ tầng"] }
+        ],
+        skills: [
+          { name: "AWS", level: 86 },
+          { name: "Kubernetes", level: 80 },
+          { name: "Terraform", level: 74 }
+        ],
+        updatedDate: "2024-11-05", status: "active"
+      },
+      {
+        id: 6, name: "Vũ Ngọc Anh", targetPosition: "UI/UX Designer",
+        email: "ngocanh.vu@email.com", phone: "0977 112 233", location: "Quận 2, TP. HCM",
+        avatar: "https://i.pravatar.cc/160?img=47",
+        objective: "UI/UX Designer đam mê tạo ra trải nghiệm người dùng trực quan và nhất quán. Từng thiết kế cho 2 ứng dụng mobile với hơn 100.000 lượt tải.",
+        experience: [
+          { title: "Product Designer", company: "TikTok Vietnam", period: "05/2022 - Hiện tại",
+            bullets: ["Thiết kế design system dùng chung cho tính năng TikTok Shop", "Thực hiện A/B testing cải thiện tỷ lệ chuyển đổi checkout 18%"] }
+        ],
+        skills: [
+          { name: "Figma", level: 92 },
+          { name: "Design System", level: 84 },
+          { name: "Prototyping", level: 78 }
+        ],
+        updatedDate: "2024-11-24", status: "new"
+      }
+    ];
+
+    // ★ Expose ra window để Modal (load qua fetch) truy cập cùng 1 tham chiếu dữ liệu
+    window.cvsData = cvsData;
+
+    /* ═══════════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════════ */
+    function showToast(msg, icon, color) {
+      icon = icon || 'check_circle'; color = color || '#16a34a';
+      var t = document.getElementById('toast');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-icon').style.color = color;
+      document.getElementById('toast-msg').textContent = msg;
+      t.style.opacity = '1';
+      t.style.transform = 'translateX(-50%) translateY(0)';
+      clearTimeout(t._t);
+      t._t = setTimeout(function () {
+        t.style.opacity = '0';
+        t.style.transform = 'translateX(-50%) translateY(16px)';
+      }, 2600);
+    }
+    window.showToast = showToast;
+
+    /* ═══════════════════════════════════════════════
+       FILTER SETUP
+    ═══════════════════════════════════════════════ */
+    (function populatePositionFilter() {
+      var select = document.getElementById('positionFilter');
+      var positions = [...new Set(cvsData.map(function (c) { return c.targetPosition; }))].sort();
+      positions.forEach(function (p) {
+        var opt = document.createElement('option');
+        opt.value = p; opt.textContent = p;
+        select.appendChild(opt);
+      });
+    })();
+
+    function getFilteredCvs() {
+      var position = document.getElementById('positionFilter').value;
+      var status = document.getElementById('statusFilter').value;
+      var dateFrom = document.getElementById('dateFrom').value;
+      var dateTo = document.getElementById('dateTo').value;
+
+      return cvsData.filter(function (cv) {
+        if (position && cv.targetPosition !== position) return false;
+        if (status && cv.status !== status) return false;
+        if (dateFrom && new Date(cv.updatedDate) < new Date(dateFrom)) return false;
+        if (dateTo && new Date(cv.updatedDate) > new Date(dateTo)) return false;
+        return true;
+      });
+    }
+
+    /* ═══════════════════════════════════════════════
+       RENDER TABLE
+    ═══════════════════════════════════════════════ */
+    var currentPage = 1;
+    var itemsPerPage = 5;
+
+    var STATUS_META = {
+      active: { label: 'Đã duyệt', cls: 'status-active' },
+      new: { label: 'Mới nộp', cls: 'status-new' },
+      flagged: { label: 'Cần xem xét', cls: 'status-flagged' }
+    };
+
+    function fmtDateVN(iso) {
+      var d = new Date(iso);
+      return d.toLocaleDateString('vi-VN');
+    }
+
+    function renderTable() {
+      var filtered = getFilteredCvs();
+      var totalPages = Math.ceil(filtered.length / itemsPerPage);
+      if (currentPage > totalPages) currentPage = Math.max(1, totalPages);
+      var start = (currentPage - 1) * itemsPerPage;
+      var paginated = filtered.slice(start, start + itemsPerPage);
+      var tbody = document.getElementById('cvTableBody');
+
+      document.getElementById('cvCountSub').textContent = cvsData.length + ' CV trong hệ thống';
+
+      if (paginated.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:48px;color:var(--ink-3);">Không có dữ liệu</td></tr>';
+        document.getElementById('paginationControls').innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = paginated.map(function (cv) {
+        var avatarHtml = cv.avatar
+          ? '<img class="cand-avatar" src="' + cv.avatar + '">'
+          : '<div class="cand-avatar-fallback">' + cv.name.charAt(0) + '</div>';
+
+        var skillsHtml = cv.skills.slice(0, 2).map(function (s) {
+          return '<span class="skill-tag">' + s.name + '</span>';
+        }).join('');
+        if (cv.skills.length > 2) skillsHtml += '<span class="skill-tag more">+' + (cv.skills.length - 2) + '</span>';
+
+        var st = STATUS_META[cv.status] || STATUS_META.active;
+
+        return '<tr>' +
+          '<td><div class="cand-cell">' + avatarHtml +
+            '<div><div class="cand-name">' + cv.name + '</div><div class="cand-position">' + cv.targetPosition + '</div></div>' +
+          '</div></td>' +
+          '<td><div>' + cv.email + '</div><div style="font-size:11px;color:var(--ink-3);">' + cv.phone + '</div></td>' +
+          '<td>' + skillsHtml + '</td>' +
+          '<td style="text-align:center;">' + fmtDateVN(cv.updatedDate) + '</td>' +
+          '<td style="text-align:center;"><span class="status-badge ' + st.cls + '">' + st.label + '</span></td>' +
+          '<td style="text-align:center;">' +
+            '<button class="action-btn" onclick="openCvModal(' + cv.id + ')">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' +
+              ' Xem CV' +
+            '</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+
+      var pagHtml = '<button class="pagination-btn" onclick="changePage(' + (currentPage - 1) + ')" ' + (currentPage === 1 ? 'disabled' : '') + '>‹</button>';
+      for (var i = 1; i <= Math.min(totalPages, 5); i++) {
+        pagHtml += '<button class="pagination-btn ' + (currentPage === i ? 'active' : '') + '" onclick="changePage(' + i + ')">' + i + '</button>';
+      }
+      if (totalPages > 5) pagHtml += '<span style="color:var(--ink-3);">...</span><button class="pagination-btn" onclick="changePage(' + totalPages + ')">' + totalPages + '</button>';
+      pagHtml += '<button class="pagination-btn" onclick="changePage(' + (currentPage + 1) + ')" ' + (currentPage === totalPages || totalPages === 0 ? 'disabled' : '') + '>›</button>';
+      document.getElementById('paginationControls').innerHTML = pagHtml;
+    }
+    // Expose để Modal (nếu cần) có thể refresh lại bảng
+    window.renderTable = renderTable;
+
+    function changePage(page) {
+      var totalPages = Math.ceil(getFilteredCvs().length / itemsPerPage);
+      if (page < 1 || page > totalPages) return;
+      currentPage = page;
+      renderTable();
+    }
+
+    document.getElementById('positionFilter').addEventListener('change', function () { currentPage = 1; renderTable(); });
+    document.getElementById('statusFilter').addEventListener('change', function () { currentPage = 1; renderTable(); });
+    document.getElementById('dateFrom').addEventListener('change', function () { currentPage = 1; renderTable(); });
+    document.getElementById('dateTo').addEventListener('change', function () { currentPage = 1; renderTable(); });
+
+    document.getElementById('clearFiltersBtn').addEventListener('click', function () {
+      document.getElementById('positionFilter').value = '';
+      document.getElementById('statusFilter').value = '';
+      document.getElementById('dateFrom').value = '';
+      document.getElementById('dateTo').value = '';
+      currentPage = 1;
+      renderTable();
+      showToast('Đã xóa bộ lọc', 'filter_alt_off', '#5b21f5');
+    });
+
+    document.getElementById('exportExcelBtn').addEventListener('click', function () {
+      var filtered = getFilteredCvs();
+      if (filtered.length === 0) { showToast('Không có dữ liệu để xuất', 'error', '#dc2626'); return; }
+      var exportData = filtered.map(function (cv) {
+        return {
+          'Họ tên': cv.name, 'Vị trí ứng tuyển': cv.targetPosition, 'Email': cv.email, 'Số điện thoại': cv.phone,
+          'Địa điểm': cv.location, 'Kỹ năng': cv.skills.map(function (s) { return s.name; }).join(', '),
+          'Ngày cập nhật': fmtDateVN(cv.updatedDate),
+          'Trạng thái': (STATUS_META[cv.status] || STATUS_META.active).label
+        };
+      });
+      var ws = XLSX.utils.json_to_sheet(exportData);
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Danh sách CV');
+      XLSX.writeFile(wb, 'danh_sach_cv_' + new Date().toISOString().slice(0, 19).replace(/:/g, '-') + '.xlsx');
+      showToast('Đã xuất file Excel thành công', 'check_circle', '#16a34a');
+    });
+
+    /* ═══════════════════════════════════════════════
+       MỞ MODAL "XEM CV" — component load động qua fetch
+    ═══════════════════════════════════════════════ */
+    function openCvModal(cvId) {
+      if (typeof window.openModal !== 'function') {
+        showToast('Modal xem CV đang tải, vui lòng thử lại...', 'hourglass_top', '#7e7383');
+        return;
+      }
+      window.openModal(cvId);
+    }
+    window.openCvModal = openCvModal;
+
+    async function loadCvModalComponent() {
+      try {
+        const res = await fetch('../Component/ModalCV.html');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const html = await res.text();
+
+        const temp = document.createElement('div');
+        temp.innerHTML = html;
+
+        const container = document.getElementById('cvModalContainer');
+        Array.from(temp.childNodes).forEach(function (node) {
+          if (node.nodeName !== 'SCRIPT') container.appendChild(node);
+        });
+        temp.querySelectorAll('script').forEach(function (oldScript) {
+          const script = document.createElement('script');
+          for (const attr of oldScript.attributes) script.setAttribute(attr.name, attr.value);
+          script.textContent = oldScript.textContent;
+          document.body.appendChild(script);
+        });
+        console.log('✅ Đã load ModalCV.html');
+      } catch (err) {
+        console.error('[Modal CV] Load thất bại:', err);
+        showToast('Không tải được modal xem CV', 'error', '#dc2626');
+      }
+    }
+
+    /* ═══════════════════════════════════════════════
+       INIT
+    ═══════════════════════════════════════════════ */
+    loadCvModalComponent().then(function () { renderTable(); });
+  </script>
+</body>
+
+</html>

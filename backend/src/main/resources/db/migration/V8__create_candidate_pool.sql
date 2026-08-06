@@ -1,0 +1,5 @@
+-- ============================================================
+-- V8__create_candidate_pool.sql
+-- Bang: SAVED_CANDIDATE, CANDIDATE_REVIEW
+-- TODO: viet CREATE TABLE theo cu phap PostgreSQL
+-- ============================================================
