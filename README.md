@@ -84,8 +84,16 @@ VietJob/
 
 ### Frontend (React)
 - [x] Dời HTML/CSS/JS cũ vào `frontend/legacy-static/` để tham chiếu
-- [ ] Khởi tạo project React (Vite + TS + Tailwind) trong `frontend/`
-- [ ] Toàn bộ `features/*` — chưa bắt đầu
+- [x] Khởi tạo project React (Vite + TypeScript, template `react-ts`)
+- [x] Cài Tailwind CSS (`@tailwindcss/vite`, cấu hình qua `@import "tailwindcss"` trong `index.css`)
+- [x] Cài thư viện chính: `react-router-dom`, `axios`, `@reduxjs/toolkit` + `react-redux`, `react-hook-form` + `zod` + `@hookform/resolvers`, `lucide-react`, `@stomp/stompjs` + `sockjs-client` (WebSocket), `clsx`
+- [x] Đổi tên project trong `package.json` → `vietjob-frontend`
+- [x] **Scaffold khung thư mục + file rỗng đúng theo thiết kế** (script `scaffold-frontend.sh`) — 186 file `.ts`/`.tsx` (184 file scaffold mới + `App.tsx`, `main.tsx` có sẵn từ Vite): `app/`, `shared/` (component/hook/util/type/schema/constant/api), 12 module `features/*`, `layouts/`, `pages/`
+- [x] Phát hiện 2 nhóm trang chưa có backend tương ứng (Cẩm nang nghề nghiệp, Công cụ) — tạm scaffold `features/content/` dạng trang tĩnh, không gọi API, chờ quyết định sau
+- [ ] Viết logic thật cho từng feature (đang là stub `// TODO`)
+- [ ] Nối `axiosClient.ts` với backend Spring Boot thật
+- [ ] Nối `useWebSocket.ts` với `messaging/` (WebSocket STOMP) để chạy real-time
+- [ ] Route thật trong `app/router.tsx` (`react-router-dom`)
 
 ### Tài liệu
 - [x] Schema SQL gốc (MySQL, 43 bảng) — đã có
@@ -125,6 +133,8 @@ docker compose stop         # tắt container, GIỮ dữ liệu
 
 > Ghi theo thứ tự mới nhất lên trên. Mỗi dòng: ngày — việc đã làm.
 
+- **2026-08-07** — Scaffold khung frontend: khởi tạo React + Vite + TypeScript (`react-ts` template), cài Tailwind CSS v4 (qua `@tailwindcss/vite`), cài `react-router-dom`, `axios`, Redux Toolkit, `react-hook-form` + `zod`, `lucide-react`, `@stomp/stompjs` + `sockjs-client` (chuẩn bị cho WebSocket). Chạy `scaffold-frontend.sh` tạo 184 file rỗng khớp cấu trúc thiết kế, verify tổng 186 file (184 + `App.tsx`/`main.tsx` có sẵn từ Vite). Phát hiện 2 trang "Cẩm nang nghề nghiệp" + "Công cụ" trong `legacy-static/` chưa có bảng DB tương ứng — tạm xử lý như trang tĩnh trong `features/content/`.
+- **2026-08-06** — Commit + push lên GitHub: `chore: scaffold backend structure (242 java files + 13 flyway migrations)` (commit `a85c93e`). 390 file thay đổi (9301 dòng thêm, 1648 dòng xoá) — bao gồm scaffold backend + xác nhận lại toàn bộ HTML cũ đã nằm đúng trong `frontend/legacy-static/`.
 - **2026-08-XX** — Scaffold khung backend: chạy `scaffold-backend.sh` (tạo 242 file `.java` rỗng — 39 Entity, 39 Repository, 10 file config, 8 file shared, 12 module nghiệp vụ) và `scaffold-migrations.sh` (tạo 13 file Flyway `V1`–`V13` chỉ có header comment). Verify bằng `find ... | wc -l` ra đúng 243 file `.java` (242 + `BackendApplication.java` có sẵn) và 13 file `.sql`.
 - **2026-08-XX** — Cài xong Docker Desktop (qua winget, sau khi gặp lỗi "installer already running" và vướng WSL2/virtualization chưa bật). 3 container `vietjob-postgres`, `vietjob-redis`, `vietjob-pgadmin` chạy thành công.
 - **2026-08-XX** — Phát hiện và xoá thư mục `backend/` chứa project .NET/C# không liên quan (nhầm lẫn từ trước), xoá luôn `backend_new/` rỗng tạo nhầm.
@@ -137,10 +147,13 @@ docker compose stop         # tắt container, GIỮ dữ liệu
 
 ## 6. Việc cần làm tiếp theo (ưu tiên gần nhất)
 
-1. Cập nhật `backend/src/main/resources/application.yaml` — kết nối Postgres (`localhost:5432/vietjob`) + Redis (`localhost:6379`)
-2. Chạy `./mvnw spring-boot:run` verify kết nối OK
-3. Viết nội dung thật cho `V1__create_user_auth.sql` (Flyway) + `User.java` (Entity đầu tiên, hiện đang rỗng) — bắt đầu module `auth/`
-4. Từ đó build tiếp theo đúng thứ tự ở mục **4** trong file `vietjob-project-structure.md`
+1. Chạy `scaffold-frontend.sh` thành công, verify 184 file
+2. Cập nhật `backend/src/main/resources/application.yaml` — kết nối Postgres (`localhost:5432/vietjob`) + Redis (`localhost:6379`)
+3. Chạy `./mvnw spring-boot:run` verify kết nối OK
+4. Viết nội dung thật cho `V1__create_user_auth.sql` (Flyway) + `User.java` (Entity đầu tiên, hiện đang rỗng) — bắt đầu module `auth/` backend
+5. Viết logic thật cho `features/auth/` frontend, nối `axiosClient.ts` gọi thử API `auth/` vừa xong
+6. Từ đó build tiếp theo đúng thứ tự ở mục **4** trong file `vietjob-project-structure.md` — module nào xong backend thì nối frontend module đó luôn, tránh code dồn 1 phía
+7. Module `messaging/` làm sau cùng (khi các module nền tảng đã xong) — nối WebSocket STOMP giữa `ChatWebSocketController` (backend) và `useWebSocket.ts` (frontend)
 
 ---
 
