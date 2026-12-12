@@ -13,9 +13,9 @@
 | Database | PostgreSQL 16 | Chạy qua Docker container `vietjob-postgres` |
 | Cache | Redis 7 | Chạy qua Docker container `vietjob-redis` |
 | DB Admin UI | pgAdmin 4 | Chạy qua Docker container `vietjob-pgadmin`, truy cập `localhost:5050` |
-| Frontend | React 18 + TypeScript + Tailwind | **CHƯA khởi tạo project thật**, hiện chỉ có bản HTML/CSS/JS tĩnh cũ trong `frontend/legacy-static/` để tham chiếu UI |
-| Migration | Flyway | Sẽ viết version `V1`...`V13` theo schema 43 bảng |
-| Containerize | Docker Desktop (WSL2 backend) | Đã cài và verify OK trên máy dev |
+| Frontend | React 19 + TypeScript + Vite + Tailwind CSS 4 | Ứng dụng nằm trong `frontend/src/`, chia theo `features/`, `shared/`, `layouts/` và `app/` |
+| Migration | Flyway | Có 13 file migration dạng khung; chưa có câu lệnh tạo bảng hoàn chỉnh |
+| Containerize | Docker Compose | Cấu hình PostgreSQL, Redis và pgAdmin nằm trong `backend/docker-compose.yml` |
 
 ---
 
@@ -23,37 +23,36 @@
 
 ```
 VietJob/
-├── .claude/                  # Cấu hình Claude Code (không phải code app)
-├── .git/
-├── backend/                  # Spring Boot project — ĐÃ tạo khung, CHƯA có code nghiệp vụ
-│   ├── .mvn/
-│   ├── src/main/java/com/vietjob/backend/BackendApplication.java
-│   ├── src/main/resources/application.yaml   # CHƯA cấu hình kết nối DB
-│   ├── src/main/resources/db/migration/       # RỖNG — chưa có file Flyway nào
-│   ├── src/test/java/.../BackendApplicationTests.java
-│   ├── docker-compose.yml    # postgres + redis + pgadmin — ĐÃ chạy OK
+├── backend/                              # Spring Boot 4 + Java 21 + Maven
+│   ├── src/main/java/com/vietjob/backend/
+│   │   ├── admin/, ai/, application/, auth/
+│   │   ├── candidate/, candidatepool/, company/, cv/, job/
+│   │   ├── messaging/, notification/, payment/
+│   │   ├── config/, domain/, repository/, shared/
+│   │   └── BackendApplication.java
+│   ├── src/main/resources/
+│   │   ├── db/migration/                 # V1–V13 (khung SQL)
+│   │   └── application.yaml
+│   ├── src/test/java/
+│   ├── docker-compose.yml                # PostgreSQL + Redis + pgAdmin
 │   ├── pom.xml
-│   ├── mvnw / mvnw.cmd
-│   └── HELP.md
-├── frontend/
-│   └── legacy-static/        # Bản HTML/CSS/JS cũ dời từ root vào, CHỈ để tham khảo UI
-│       ├── Admin/            # 16 trang quản trị viên
-│       ├── Component/        # Header/Footer + các Modal dùng chung
-│       ├── NhaTuyenDung/     # 15 trang nhà tuyển dụng
-│       ├── Page/             # 9 nhóm trang: auth, việc làm, công ty, CV, hồ sơ, ứng tuyển...
-│       ├── img/
-│       ├── index.html / main.js / style.css
-│   # src/ (project React thật) — CHƯA khởi tạo
-├── database/
-│   ├── vietjob_schema_mysql.sql        # bản gốc, chỉ để đối chiếu ERD
-│   └── vietjob_schema_sqlserver.sql    # bản convert SQL Server, KHÔNG dùng trực tiếp (backend chạy Postgres)
-├── docs/                     # CHƯA có nội dung
-└── README.md                 # file này
+│   └── mvnw / mvnw.cmd
+├── frontend/                             # React + TypeScript + Vite
+│   ├── src/
+│   │   ├── app/                          # store, router, query client
+│   │   ├── features/                     # auth, job, CV, employer, admin...
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   └── shared/                       # API, components, hooks, types, schemas
+│   ├── legacy-static/                    # UI HTML/CSS/JS cũ, chỉ để tham khảo
+│   ├── package.json
+│   └── vite.config.ts
+├── docs/
+└── README.md
 ```
 
-> **Lưu ý:** trước đây có nhầm 1 thư mục `backend/` chứa project **.NET/C#** không liên quan tới VietJob
-> (dính do OneDrive hoặc thao tác nhầm) — đã xác nhận và **xoá sạch**. Cũng có 1 lần gõ lệnh sai tạo ra
-> `backend_new/` rỗng — đã xoá. Thư mục `backend/` hiện tại là Spring Boot project mới, sạch, tạo lại từ đầu.
+Frontend và backend là hai ứng dụng riêng, kết nối qua HTTP API. Thư mục `legacy-static/`
+chỉ lưu giao diện cũ để tham khảo; đây không phải frontend đang chạy.
 
 ---
 
@@ -65,16 +64,16 @@ VietJob/
 - [x] Cài Docker Desktop (qua `winget install Docker.DockerDesktop`, bản 29.6.2)
 - [x] Tạo `docker-compose.yml` (postgres 16 + redis 7 + pgadmin4)
 - [x] `docker compose up -d` chạy thành công, 3 container đều `Up`
-- [ ] Cập nhật `application.yaml` để Spring Boot kết nối Postgres + Redis (**đang làm dở**)
-- [ ] Chạy `./mvnw spring-boot:run` verify kết nối DB thành công
+- [ ] Cấu hình kết nối Spring Boot tới PostgreSQL (hiện `application.yaml` chỉ có tên ứng dụng)
+- [ ] Thêm cấu hình Redis vào backend nếu các tính năng cần dùng cache
+- [ ] Chạy backend và xác minh kết nối database sau khi hoàn tất cấu hình
 
 ### Backend (Spring Boot)
 - [x] Khởi tạo project qua Spring Initializr (Web, Data JPA, Security, PostgreSQL Driver, Validation, Flyway, DevTools)
 - [x] Giải nén đúng vào `backend/` (đã sửa lỗi lồng thư mục `backend/backend/`)
-- [x] **Scaffold khung thư mục + file rỗng đúng theo thiết kế** (script `scaffold-backend.sh` + `scaffold-migrations.sh`)
-  - 243 file `.java` (242 file scaffold mới + `BackendApplication.java` có sẵn từ Initializr)
-  - 13 file Flyway migration `V1`–`V13` (mới có header comment, CHƯA có `CREATE TABLE` thật)
-- [ ] Viết nội dung SQL thật cho 13 file Flyway migration
+- [x] Tổ chức backend theo module nghiệp vụ (`auth/`, `job/`, `company/`, `application/`...) và lớp dùng chung (`domain/`, `repository/`, `shared/`)
+- [x] Tạo khung 13 file Flyway migration `V1`–`V13`
+- [ ] Hoàn thiện SQL migration (hiện các file mới là ghi chú TODO, chưa có `CREATE TABLE`)
 - [ ] Viết nội dung 39 Entity (`domain/`) — hiện là class rỗng
 - [ ] Viết custom query method cho 39 Repository — hiện chỉ có `extends JpaRepository`
 - [ ] Module `auth/` (User, OAuth, OTP, PasswordReset) — khung đã có, chưa có logic
@@ -84,16 +83,16 @@ VietJob/
 
 ### Frontend (React)
 - [x] Dời HTML/CSS/JS cũ vào `frontend/legacy-static/` để tham chiếu
-- [x] Khởi tạo project React (Vite + TypeScript, template `react-ts`)
+- [x] Khởi tạo project React 19 (Vite + TypeScript)
 - [x] Cài Tailwind CSS (`@tailwindcss/vite`, cấu hình qua `@import "tailwindcss"` trong `index.css`)
 - [x] Cài thư viện chính: `react-router-dom`, `axios`, `@reduxjs/toolkit` + `react-redux`, `react-hook-form` + `zod` + `@hookform/resolvers`, `lucide-react`, `@stomp/stompjs` + `sockjs-client` (WebSocket), `clsx`
 - [x] Đổi tên project trong `package.json` → `vietjob-frontend`
-- [x] **Scaffold khung thư mục + file rỗng đúng theo thiết kế** (script `scaffold-frontend.sh`) — 186 file `.ts`/`.tsx` (184 file scaffold mới + `App.tsx`, `main.tsx` có sẵn từ Vite): `app/`, `shared/` (component/hook/util/type/schema/constant/api), 12 module `features/*`, `layouts/`, `pages/`
+- [x] Tổ chức frontend theo `app/`, `features/`, `shared/`, `layouts/` và `pages/`
 - [x] Phát hiện 2 nhóm trang chưa có backend tương ứng (Cẩm nang nghề nghiệp, Công cụ) — tạm scaffold `features/content/` dạng trang tĩnh, không gọi API, chờ quyết định sau
 - [ ] Viết logic thật cho từng feature (đang là stub `// TODO`)
 - [ ] Nối `axiosClient.ts` với backend Spring Boot thật
 - [ ] Nối `useWebSocket.ts` với `messaging/` (WebSocket STOMP) để chạy real-time
-- [ ] Route thật trong `app/router.tsx` (`react-router-dom`)
+- [ ] Thay màn hình mặc định Vite trong `App.tsx` bằng ứng dụng VietJob và hoàn thiện route trong `app/router.tsx`
 
 ### Tài liệu
 - [x] Schema SQL gốc (MySQL, 43 bảng) — đã có
@@ -103,27 +102,33 @@ VietJob/
 
 ---
 
-## 4. Hướng dẫn chạy project (cho lần sau / máy khác)
+## 4. Chạy project
 
 ```bash
-# 1. Bật Docker Desktop trước (mở app, đợi icon cá voi ổn định)
-
-# 2. Bật database + cache
-cd backend
-docker compose start        # nếu lần đầu thì dùng: docker compose up -d
-docker ps                   # kiểm tra 3 container đều Up
-
-# 3. Chạy backend
-./mvnw spring-boot:run
+# Frontend
+cd frontend
+npm install
+npm run dev
 ```
 
-Truy cập:
-- API: `http://localhost:8080`
-- pgAdmin: `http://localhost:5050` (đăng nhập `admin@vietjob.com` / `admin123`)
+Frontend chạy bằng Vite; các màn hình và API của VietJob vẫn đang trong giai đoạn scaffold.
+
+```powershell
+# Backend dependencies
+cd backend
+docker compose up -d
+
+# Backend (sau khi cấu hình datasource trong application.yaml)
+.\mvnw.cmd spring-boot:run
+```
+
+`application.yaml` hiện chưa có cấu hình kết nối PostgreSQL, nên cần hoàn thiện datasource trước khi chạy backend.
+pgAdmin, nếu cần, được phục vụ tại `http://localhost:5050`.
 
 **Tắt khi xong việc:**
 ```bash
-docker compose stop         # tắt container, GIỮ dữ liệu
+cd backend
+docker compose stop         # tắt container, giữ dữ liệu
 # (không dùng "docker compose down -v" trừ khi muốn XOÁ SẠCH dữ liệu DB)
 ```
 
