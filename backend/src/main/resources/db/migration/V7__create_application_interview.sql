@@ -1,5 +1,0 @@
--- ============================================================
--- V7__create_application_interview.sql
--- Bang: APPLICATION, APPLICATION_HISTORY, INTERVIEW_SCHEDULE
--- TODO: viet CREATE TABLE theo cu phap PostgreSQL
--- ============================================================

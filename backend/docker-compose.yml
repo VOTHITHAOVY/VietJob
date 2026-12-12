@@ -1,16 +1,16 @@
 services:
-  postgres:
-    image: postgres:16
-    container_name: vietjob-postgres
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: vietjob-sqlserver
     restart: unless-stopped
     environment:
-      POSTGRES_DB: vietjob
-      POSTGRES_USER: vietjob
-      POSTGRES_PASSWORD: vietjob123
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in backend/.env}
     ports:
-      - "5432:5432"
+      - "1433:1433"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - sqlserverdata:/var/opt/mssql
 
   redis:
     image: redis:7
@@ -19,17 +19,5 @@ services:
     ports:
       - "6379:6379"
 
-  pgadmin:
-    image: dpage/pgadmin4
-    container_name: vietjob-pgadmin
-    restart: unless-stopped
-    environment:
-      PGADMIN_DEFAULT_EMAIL: admin@vietjob.com
-      PGADMIN_DEFAULT_PASSWORD: admin123
-    ports:
-      - "5050:80"
-    depends_on:
-      - postgres
-
 volumes:
-  pgdata:
+  sqlserverdata:

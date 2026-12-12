@@ -1,5 +1,0 @@
--- ============================================================
--- V1__create_user_auth.sql
--- Bang: USER, OAUTH_ACCOUNT, OTP_VERIFICATION, PASSWORD_RESET_TOKEN
--- TODO: viet CREATE TABLE theo cu phap PostgreSQL
--- ============================================================

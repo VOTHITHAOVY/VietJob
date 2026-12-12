@@ -1,5 +1,0 @@
--- ============================================================
--- V5__create_company_profile.sql
--- Bang: COMPANY_PROFILE (co cot moderation), COMPANY_IMAGE, COMPANY_BENEFIT
--- TODO: viet CREATE TABLE theo cu phap PostgreSQL
--- ============================================================

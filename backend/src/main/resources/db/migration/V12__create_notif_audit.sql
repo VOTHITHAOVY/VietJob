@@ -1,5 +1,0 @@
--- ============================================================
--- V12__create_notif_audit.sql
--- Bang: NOTIFICATION, AUDIT_LOG
--- TODO: viet CREATE TABLE theo cu phap PostgreSQL
--- ============================================================

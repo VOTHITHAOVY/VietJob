@@ -1,5 +1,0 @@
--- ============================================================
--- V11__create_payment.sql
--- Bang: SERVICE_PLAN, SUBSCRIPTION, TRANSACTION + seed plans
--- TODO: viet CREATE TABLE theo cu phap PostgreSQL
--- ============================================================

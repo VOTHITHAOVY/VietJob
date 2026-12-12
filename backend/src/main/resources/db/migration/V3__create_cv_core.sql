@@ -1,5 +1,0 @@
--- ============================================================
--- V3__create_cv_core.sql
--- Bang: CV_TEMPLATE, CV, CV_FILE + seed templates
--- TODO: viet CREATE TABLE theo cu phap PostgreSQL
--- ============================================================
